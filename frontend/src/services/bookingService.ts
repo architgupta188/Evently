@@ -1,6 +1,14 @@
 import { apiRequest } from "./api";
 import type { Booking, BookingStatus } from "../types/domain";
 
+interface ApiBookingSeat {
+  event_seat_id: string;
+  label: string;
+  section_name: string;
+  zone_type: string;
+  price: number;
+}
+
 interface ApiBooking {
   id: string;
   event_id: string;
@@ -13,6 +21,8 @@ interface ApiBooking {
   total_price: number;
   booked_at: string;
   status: BookingStatus;
+  seats?: ApiBookingSeat[];
+  qr_payload?: string;
 }
 
 function mapApiBooking(raw: ApiBooking): Booking {
@@ -28,18 +38,35 @@ function mapApiBooking(raw: ApiBooking): Booking {
     totalPrice: Number(raw.total_price),
     bookedAt: raw.booked_at,
     status: raw.status,
+    seats: (raw.seats ?? []).map((s) => ({
+      eventSeatId: s.event_seat_id,
+      label: s.label,
+      sectionName: s.section_name,
+      zoneType: s.zone_type,
+      price: Number(s.price),
+    })),
+    qrPayload: raw.qr_payload,
   };
 }
 
+export type BookPayload = number | { tickets?: number; seatIds?: string[] };
+
 export async function bookTickets(
   eventId: string,
-  tickets: number,
+  payload: BookPayload,
   token: string
 ): Promise<Booking> {
+  const body =
+    typeof payload === "number"
+      ? { tickets: payload }
+      : payload.seatIds && payload.seatIds.length > 0
+        ? { seat_ids: payload.seatIds }
+        : { tickets: payload.tickets };
+
   const raw = await apiRequest<ApiBooking>(`/api/events/${eventId}/book`, {
     method: "POST",
     token,
-    body: JSON.stringify({ tickets }),
+    body: JSON.stringify(body),
   });
   return mapApiBooking(raw);
 }

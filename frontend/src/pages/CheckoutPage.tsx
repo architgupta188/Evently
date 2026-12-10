@@ -5,10 +5,11 @@ import { OrderSummary } from "../components/bookings/OrderSummary";
 import { SimulatedCheckoutNotice } from "../components/bookings/SimulatedCheckoutNotice";
 import { TicketQuantitySelector } from "../components/bookings/TicketQuantitySelector";
 import { ErrorState, LoadingState } from "../components/common/StatusStates";
+import { SeatMapContainer } from "../components/seats/SeatMapContainer";
 import { useAuth } from "../context/AuthContext";
 import { bookTickets } from "../services/bookingService";
-import { getEventById } from "../services/eventService";
-import type { Event } from "../types/domain";
+import { getEventById, getEventSeats } from "../services/eventService";
+import type { Event, EventSeatsResponse, SeatItem } from "../types/domain";
 import { formatEventDate, isEventStarted } from "../utils/format";
 
 export function CheckoutPage() {
@@ -17,6 +18,8 @@ export function CheckoutPage() {
   const navigate = useNavigate();
 
   const [event, setEvent] = useState<Event | null>(null);
+  const [seatMap, setSeatMap] = useState<EventSeatsResponse | null>(null);
+  const [selectedSeats, setSelectedSeats] = useState<SeatItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
 
@@ -30,10 +33,17 @@ export function CheckoutPage() {
     let active = true;
     setLoading(true);
     setLoadError(null);
+    setSelectedSeats([]);
 
-    getEventById(eventId)
-      .then((data) => {
-        if (active) setEvent(data);
+    Promise.all([
+      getEventById(eventId),
+      getEventSeats(eventId).catch(() => null),
+    ])
+      .then(([eventData, seatData]) => {
+        if (active) {
+          setEvent(eventData);
+          setSeatMap(seatData && seatData.seats.length > 0 ? seatData : null);
+        }
       })
       .catch((err) => {
         if (active) {
@@ -65,9 +75,21 @@ export function CheckoutPage() {
     );
   }
 
+  const hasSeatMap = Boolean(seatMap && seatMap.seats.length > 0);
   const parsedQty = Number(quantityInput);
   const started = isEventStarted(event.startsAt);
   const soldOut = event.availableSeats <= 0;
+
+  const handleToggleSeat = (seat: SeatItem) => {
+    if (seat.status !== "available") return;
+    setValidationError(null);
+    setSubmitError(null);
+    setSelectedSeats((prev) =>
+      prev.some((item) => item.id === seat.id)
+        ? prev.filter((item) => item.id !== seat.id)
+        : [...prev, seat]
+    );
+  };
 
   const validateQuantity = (raw: string): number | null => {
     if (!raw.trim()) {
@@ -105,25 +127,50 @@ export function CheckoutPage() {
       setSubmitError("This event has already started.");
       return;
     }
-    const validQty = validateQuantity(quantityInput);
-    if (validQty === null) return;
+
+    let payload: number | { seatIds: string[] };
+    if (hasSeatMap) {
+      if (selectedSeats.length === 0) {
+        setValidationError("Please select at least one available seat.");
+        return;
+      }
+      setValidationError(null);
+      payload = { seatIds: selectedSeats.map((s) => s.id) };
+    } else {
+      const validQty = validateQuantity(quantityInput);
+      if (validQty === null) return;
+      payload = validQty;
+    }
 
     setSubmitting(true);
     try {
-      const booking = await bookTickets(event.id, validQty, token);
+      const booking = await bookTickets(event.id, payload, token);
       navigate(`/booking/success/${booking.id}`, {
         replace: true,
         state: { booking },
       });
     } catch (err) {
       setSubmitError(err instanceof Error ? err.message : "Booking failed");
+      if (hasSeatMap) {
+        getEventSeats(event.id)
+          .then((freshMap) => {
+            setSeatMap(freshMap);
+            const availableIds = new Set(
+              freshMap.seats
+                .filter((s) => s.status === "available")
+                .map((s) => s.id)
+            );
+            setSelectedSeats((prev) => prev.filter((s) => availableIds.has(s.id)));
+          })
+          .catch(() => null);
+      }
     } finally {
       setSubmitting(false);
     }
   };
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6">
+    <div className={`mx-auto px-4 py-8 sm:px-6 ${hasSeatMap ? "max-w-6xl" : "max-w-4xl"}`}>
       <Link
         to={`/events/${event.id}`}
         className="inline-flex items-center gap-1.5 text-sm font-medium text-[#737373] hover:text-[#171717]"
@@ -139,22 +186,37 @@ export function CheckoutPage() {
         {event.name} • {event.venue} • {formatEventDate(event.startsAt)}
       </p>
 
-      <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-5">
+      <div className={`mt-6 grid grid-cols-1 gap-6 ${hasSeatMap ? "lg:grid-cols-12" : "lg:grid-cols-5"}`}>
         <form
           onSubmit={handleConfirm}
-          className="space-y-6 rounded-2xl border border-[#E7E5E4] bg-white p-6 shadow-xs lg:col-span-3"
+          className={`space-y-6 rounded-2xl border border-[#E7E5E4] bg-white p-6 shadow-xs ${hasSeatMap ? "lg:col-span-8" : "lg:col-span-3"}`}
           noValidate
         >
           <SimulatedCheckoutNotice />
 
           {submitError ? <ErrorState message={submitError} /> : null}
 
-          <TicketQuantitySelector
-            value={quantityInput}
-            maxSeats={event.availableSeats}
-            onChange={handleQuantityChange}
-            error={validationError}
-          />
+          {hasSeatMap && seatMap ? (
+            <div className="space-y-3">
+              <SeatMapContainer
+                seatMap={seatMap}
+                selectedSeats={selectedSeats}
+                onToggleSeat={handleToggleSeat}
+              />
+              {validationError ? (
+                <p className="text-xs font-medium text-red-600" role="alert">
+                  {validationError}
+                </p>
+              ) : null}
+            </div>
+          ) : (
+            <TicketQuantitySelector
+              value={quantityInput}
+              maxSeats={event.availableSeats}
+              onChange={handleQuantityChange}
+              error={validationError}
+            />
+          )}
 
           <button
             type="submit"
@@ -165,8 +227,12 @@ export function CheckoutPage() {
           </button>
         </form>
 
-        <div className="lg:col-span-2">
-          <OrderSummary event={event} quantity={parsedQty} />
+        <div className={hasSeatMap ? "lg:col-span-4" : "lg:col-span-2"}>
+          <OrderSummary
+            event={event}
+            quantity={parsedQty}
+            selectedSeats={hasSeatMap ? selectedSeats : undefined}
+          />
         </div>
       </div>
     </div>

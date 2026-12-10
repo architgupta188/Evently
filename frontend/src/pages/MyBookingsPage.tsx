@@ -1,7 +1,9 @@
+import { X } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { BookingCard } from "../components/bookings/BookingCard";
 import { CancelConfirmationDialog } from "../components/bookings/CancelConfirmationDialog";
+import { DigitalTicket } from "../components/bookings/DigitalTicket";
 import { EmptyState, ErrorState, LoadingState } from "../components/common/StatusStates";
 import { useAuth } from "../context/AuthContext";
 import { cancelBooking, listMyBookings } from "../services/bookingService";
@@ -15,6 +17,7 @@ export function MyBookingsPage() {
   const [actionError, setActionError] = useState<string | null>(null);
   const [pendingCancel, setPendingCancel] = useState<Booking | null>(null);
   const [cancelling, setCancelling] = useState(false);
+  const [ticketBooking, setTicketBooking] = useState<Booking | null>(null);
 
   const loadBookings = useCallback(async () => {
     if (!token) return;
@@ -75,7 +78,7 @@ export function MyBookingsPage() {
       ) : bookings.length === 0 ? (
         <EmptyState
           title="No bookings yet"
-          description="Explore upcoming concerts and book your first ticket in seconds."
+          description="Explore upcoming concerts and stand-up comedy shows to book your first ticket in seconds."
           action={
             <Link
               to="/"
@@ -92,10 +95,32 @@ export function MyBookingsPage() {
               key={booking.id}
               booking={booking}
               onRequestCancel={setPendingCancel}
+              onViewTicket={setTicketBooking}
             />
           ))}
         </div>
       )}
+
+      {ticketBooking ? (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-xs"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Digital booking ticket"
+        >
+          <div className="relative w-full max-w-2xl">
+            <button
+              type="button"
+              onClick={() => setTicketBooking(null)}
+              aria-label="Close digital ticket"
+              className="absolute -top-3 -right-3 z-10 flex h-9 w-9 items-center justify-center rounded-full border border-[#E7E5E4] bg-white text-[#171717] shadow-md transition hover:bg-stone-100"
+            >
+              <X className="h-4 w-4" />
+            </button>
+            <DigitalTicket booking={ticketBooking} />
+          </div>
+        </div>
+      ) : null}
 
       <CancelConfirmationDialog
         booking={pendingCancel}

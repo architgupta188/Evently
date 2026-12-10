@@ -12,10 +12,12 @@ export interface EventFormInput {
   eventCode: string;
   name: string;
   venue: string;
+  venueId?: string | null;
   category: string;
   startsAt: string;
   ticketPrice: number;
   availableSeats: number;
+  zonePrices?: Record<string, number>;
   description?: string;
 }
 
@@ -46,10 +48,12 @@ export async function createEvent(
       event_code: input.eventCode,
       name: input.name,
       venue: input.venue,
+      venue_id: input.venueId || null,
       category: input.category,
       starts_at: input.startsAt,
       ticket_price: input.ticketPrice,
       available_seats: input.availableSeats,
+      zone_prices: input.zonePrices ?? null,
       description: input.description || null,
     }),
   });
@@ -68,10 +72,12 @@ export async function updateEvent(
       event_code: input.eventCode,
       name: input.name,
       venue: input.venue,
+      venue_id: input.venueId || null,
       category: input.category,
       starts_at: input.startsAt,
       ticket_price: input.ticketPrice,
       available_seats: input.availableSeats,
+      zone_prices: input.zonePrices ?? null,
       description: input.description || null,
     }),
   });

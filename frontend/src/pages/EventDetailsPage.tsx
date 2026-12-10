@@ -4,14 +4,16 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { ErrorState, LoadingState } from "../components/common/StatusStates";
 import { AvailabilityLabel } from "../components/events/AvailabilityLabel";
 import { EventPoster } from "../components/events/EventPoster";
-import { getEventById } from "../services/eventService";
-import type { Event } from "../types/domain";
+import { SeatAvailabilityIndicator } from "../components/events/SeatAvailabilityIndicator";
+import { getEventById, getEventSeats } from "../services/eventService";
+import type { Event, EventSeatsResponse } from "../types/domain";
 import { formatCurrency, formatEventDate, isEventStarted } from "../utils/format";
 
 export function EventDetailsPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const [event, setEvent] = useState<Event | null>(null);
+  const [seatMap, setSeatMap] = useState<EventSeatsResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -21,9 +23,12 @@ export function EventDetailsPage() {
     setLoading(true);
     setError(null);
 
-    getEventById(id)
-      .then((data) => {
-        if (active) setEvent(data);
+    Promise.all([getEventById(id), getEventSeats(id).catch(() => null)])
+      .then(([data, seatsData]) => {
+        if (active) {
+          setEvent(data);
+          setSeatMap(seatsData && seatsData.seats.length > 0 ? seatsData : null);
+        }
       })
       .catch((err) => {
         if (active) {
@@ -121,12 +126,20 @@ export function EventDetailsPage() {
                 {event.description}
               </p>
             ) : null}
+
+            <div className="mt-5">
+              <SeatAvailabilityIndicator
+                availableSeats={seatMap?.availableSeats ?? event.availableSeats}
+                totalSeats={seatMap?.totalSeats}
+                sections={seatMap?.sections}
+              />
+            </div>
           </div>
 
           <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-[#E7E5E4] pt-6">
             <div>
               <span className="block text-xs font-medium text-[#737373]">
-                Ticket price
+                {seatMap ? "Starting ticket price" : "Ticket price"}
               </span>
               <span className="text-2xl font-bold text-[#171717]">
                 {formatCurrency(event.ticketPrice)}
@@ -139,7 +152,13 @@ export function EventDetailsPage() {
               onClick={() => navigate(`/checkout/${event.id}`)}
               className="rounded-xl bg-[#F97316] px-6 py-3 text-sm font-semibold text-white shadow-xs transition hover:bg-[#EA580C] disabled:cursor-not-allowed disabled:bg-stone-200 disabled:text-stone-500"
             >
-              {started ? "Event Started" : soldOut ? "Sold Out" : "Book Tickets"}
+              {started
+                ? "Event Started"
+                : soldOut
+                  ? "Sold Out"
+                  : seatMap
+                    ? "Select Seats & Book"
+                    : "Book Tickets"}
             </button>
           </div>
         </div>

@@ -8,17 +8,85 @@ export interface User {
   role: UserRole;
 }
 
+export interface VenueSectionSummary {
+  id: string;
+  name: string;
+  zoneType: string;
+  priceMultiplier: number;
+  colorHex: string;
+  seatCount: number;
+}
+
+export interface VenueTemplate {
+  id: string;
+  name: string;
+  city: string | null;
+  stageLabel: string;
+  layoutType: string;
+  totalSeats: number;
+  sections: VenueSectionSummary[];
+}
+
+export interface EventSectionAvailability {
+  id: string;
+  name: string;
+  zoneType: string;
+  colorHex: string;
+  availableCount: number;
+  totalCount: number;
+  minPrice: number;
+  maxPrice: number;
+}
+
+export interface SeatItem {
+  id: string;
+  seatId: string;
+  sectionId: string;
+  sectionName: string;
+  zoneType: string;
+  colorHex: string;
+  rowLabel: string;
+  seatNumber: number;
+  label: string;
+  price: number;
+  status: "available" | "booked";
+  posX: number;
+  posY: number;
+  posZ: number;
+}
+
+export interface EventSeatsResponse {
+  eventId: string;
+  venueName: string;
+  stageLabel: string;
+  layoutType: string;
+  totalSeats: number;
+  availableSeats: number;
+  bookedSeats: number;
+  sections: EventSectionAvailability[];
+  seats: SeatItem[];
+}
+
 export interface Event {
   id: string;
   eventCode: string;
   name: string;
   venue: string;
+  venueId?: string | null;
   category: string;
   startsAt: string;
   ticketPrice: number;
   availableSeats: number;
   posterUrl: string | null;
   description?: string | null;
+}
+
+export interface BookingSeatItem {
+  eventSeatId: string;
+  label: string;
+  sectionName: string;
+  zoneType: string;
+  price: number;
 }
 
 export interface Booking {
@@ -33,6 +101,8 @@ export interface Booking {
   totalPrice: number;
   bookedAt: string;
   status: BookingStatus;
+  seats?: BookingSeatItem[];
+  qrPayload?: string;
 }
 
 export interface AdminMetrics {

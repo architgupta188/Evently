@@ -1,11 +1,17 @@
 import { apiRequest } from "./api";
-import type { Event, EventSearchFilters } from "../types/domain";
+import type {
+  Event,
+  EventSearchFilters,
+  EventSeatsResponse,
+  VenueTemplate,
+} from "../types/domain";
 
 export interface ApiEvent {
   id: string;
   event_code: string;
   name: string;
   venue: string;
+  venue_id?: string | null;
   category: string;
   starts_at: string;
   ticket_price: number;
@@ -14,12 +20,68 @@ export interface ApiEvent {
   description?: string | null;
 }
 
+interface ApiVenueSection {
+  id: string;
+  name: string;
+  zone_type: string;
+  price_multiplier: number;
+  color_hex: string;
+  seat_count: number;
+}
+
+interface ApiVenue {
+  id: string;
+  name: string;
+  city: string | null;
+  stage_label: string;
+  layout_type: string;
+  total_seats: number;
+  sections: ApiVenueSection[];
+}
+
+interface ApiEventSeats {
+  event_id: string;
+  venue_name: string;
+  stage_label: string;
+  layout_type: string;
+  total_seats: number;
+  available_seats: number;
+  booked_seats: number;
+  sections: Array<{
+    id: string;
+    name: string;
+    zone_type: string;
+    color_hex: string;
+    available_count: number;
+    total_count: number;
+    min_price: number;
+    max_price: number;
+  }>;
+  seats: Array<{
+    id: string;
+    seat_id: string;
+    section_id: string;
+    section_name: string;
+    zone_type: string;
+    color_hex: string;
+    row_label: string;
+    seat_number: number;
+    label: string;
+    price: number;
+    status: "available" | "booked";
+    pos_x: number;
+    pos_y: number;
+    pos_z: number;
+  }>;
+}
+
 export function mapApiEvent(raw: ApiEvent): Event {
   return {
     id: raw.id,
     eventCode: raw.event_code,
     name: raw.name,
     venue: raw.venue,
+    venueId: raw.venue_id ?? null,
     category: raw.category,
     startsAt: raw.starts_at,
     ticketPrice: Number(raw.ticket_price),
@@ -55,4 +117,63 @@ export async function searchEvents(filters: EventSearchFilters): Promise<Event[]
 export async function getEventById(eventId: string): Promise<Event> {
   const item = await apiRequest<ApiEvent>(`/api/events/${eventId}`);
   return mapApiEvent(item);
+}
+
+export async function listVenues(): Promise<VenueTemplate[]> {
+  const items = await apiRequest<ApiVenue[]>("/api/venues");
+  return items.map((v) => ({
+    id: v.id,
+    name: v.name,
+    city: v.city,
+    stageLabel: v.stage_label,
+    layoutType: v.layout_type,
+    totalSeats: v.total_seats,
+    sections: v.sections.map((s) => ({
+      id: s.id,
+      name: s.name,
+      zoneType: s.zone_type,
+      priceMultiplier: Number(s.price_multiplier),
+      colorHex: s.color_hex,
+      seatCount: s.seat_count,
+    })),
+  }));
+}
+
+export async function getEventSeats(eventId: string): Promise<EventSeatsResponse> {
+  const raw = await apiRequest<ApiEventSeats>(`/api/events/${eventId}/seats`);
+  return {
+    eventId: raw.event_id,
+    venueName: raw.venue_name,
+    stageLabel: raw.stage_label,
+    layoutType: raw.layout_type,
+    totalSeats: raw.total_seats,
+    availableSeats: raw.available_seats,
+    bookedSeats: raw.booked_seats,
+    sections: raw.sections.map((sec) => ({
+      id: sec.id,
+      name: sec.name,
+      zoneType: sec.zone_type,
+      colorHex: sec.color_hex,
+      availableCount: sec.available_count,
+      totalCount: sec.total_count,
+      minPrice: Number(sec.min_price),
+      maxPrice: Number(sec.max_price),
+    })),
+    seats: raw.seats.map((seat) => ({
+      id: seat.id,
+      seatId: seat.seat_id,
+      sectionId: seat.section_id,
+      sectionName: seat.section_name,
+      zoneType: seat.zone_type,
+      colorHex: seat.color_hex,
+      rowLabel: seat.row_label,
+      seatNumber: seat.seat_number,
+      label: seat.label,
+      price: Number(seat.price),
+      status: seat.status,
+      posX: seat.pos_x,
+      posY: seat.pos_y,
+      posZ: seat.pos_z,
+    })),
+  };
 }

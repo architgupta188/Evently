@@ -1,3 +1,5 @@
+const PRIMARY_CATEGORIES = ["Live Concerts", "Stand-up Comedy"];
+
 export function CategoryFilter({
   categories,
   selected,
@@ -7,15 +9,19 @@ export function CategoryFilter({
   selected: string;
   onSelect: (category: string) => void;
 }) {
-  const uniqueOptions = Array.from(
-    new Set(["Concert", ...categories.filter(Boolean)])
+  const extras = categories.filter(
+    (cat) => cat && !PRIMARY_CATEGORIES.includes(cat) && cat !== "Concert"
   );
+  const options = [...PRIMARY_CATEGORIES, ...Array.from(new Set(extras))];
 
   return (
-    <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Event categories">
-      {uniqueOptions.map((cat) => {
+    <div
+      className="flex flex-wrap items-center gap-2"
+      role="group"
+      aria-label="Event categories"
+    >
+      {options.map((cat) => {
         const active = selected === cat;
-        const label = cat === "Concert" ? "Concerts" : cat;
         return (
           <button
             key={cat}
@@ -27,7 +33,7 @@ export function CategoryFilter({
                 : "border border-[#E7E5E4] bg-white text-[#171717] hover:border-[#F97316]/50 hover:text-[#F97316]"
             }`}
           >
-            {label}
+            {cat}
           </button>
         );
       })}
