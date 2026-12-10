@@ -47,6 +47,7 @@ class Booking(Base):
     user = relationship("User", back_populates="bookings")
     event = relationship("Event", back_populates="bookings")
     history = relationship("BookingHistory", back_populates="booking")
+    booking_seats = relationship("BookingSeat", back_populates="booking")
 
 
 class BookingHistory(Base):

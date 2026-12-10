@@ -46,7 +46,7 @@ def db_session(migrated_database):
         with engine.begin() as connection:
             connection.execute(
                 text(
-                    "TRUNCATE TABLE booking_history, bookings, events, users RESTART IDENTITY CASCADE"
+                    "TRUNCATE TABLE booking_seats, booking_history, bookings, event_seats, events, seats, seating_sections, venues, users RESTART IDENTITY CASCADE"
                 )
             )
 
