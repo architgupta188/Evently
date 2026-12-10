@@ -1,0 +1,12 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand-orange: #F97316;
+  --color-brand-orange-dark: #EA580C;
+  --color-warm-white: #FAFAF9;
+  --color-ink: #171717;
+  --color-muted: #737373;
+  --color-border-stone: #E7E5E4;
+  --color-admin-bg: #0F172A;
+  --color-admin-surface: #1E293B;
+}

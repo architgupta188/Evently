@@ -1,0 +1,75 @@
+from unittest.mock import MagicMock, patch
+
+from fastapi.testclient import TestClient
+from sqlalchemy.exc import OperationalError
+
+from app.core.config import Settings
+from app.database import check_database_connection, engine
+from app.main import app
+
+
+def test_settings_loads_expected_defaults(monkeypatch):
+    monkeypatch.setenv("DATABASE_URL", "postgresql+psycopg://u:p@localhost:5432/db")
+    monkeypatch.setenv("JWT_SECRET_KEY", "super-secret-value")
+    monkeypatch.setenv("FRONTEND_ORIGIN", "http://localhost:5173, https://evently.vercel.app")
+
+    settings = Settings()
+
+    assert settings.database_url == "postgresql+psycopg://u:p@localhost:5432/db"
+    assert settings.jwt_algorithm == "HS256"
+    assert settings.access_token_expire_minutes == 60
+    assert settings.cors_origins == [
+        "http://localhost:5173",
+        "https://evently.vercel.app",
+    ]
+
+
+def test_check_database_connection_returns_true_on_select_1():
+    mock_conn = MagicMock()
+    mock_ctx = MagicMock()
+    mock_ctx.__enter__.return_value = mock_conn
+    mock_ctx.__exit__.return_value = False
+
+    with patch("app.database.engine.connect", return_value=mock_ctx):
+        assert check_database_connection() is True
+    mock_conn.execute.assert_called_once()
+
+
+def test_check_database_connection_returns_false_on_sqlalchemy_error():
+    with patch(
+        "app.database.engine.connect",
+        side_effect=OperationalError("SELECT 1", {}, Exception("connection refused")),
+    ):
+        assert check_database_connection() is False
+
+
+def test_health_returns_200_when_database_is_reachable():
+    client = TestClient(app)
+    with patch("app.routes.health.check_database_connection", return_value=True):
+        response = client.get("/api/health")
+
+    assert response.status_code == 200
+    assert response.json() == {"status": "ok", "database": "connected"}
+
+
+def test_health_returns_503_without_leaking_secrets_when_db_unreachable():
+    client = TestClient(app)
+    with patch("app.routes.health.check_database_connection", return_value=False):
+        response = client.get("/api/health")
+
+    assert response.status_code == 503
+    body = response.json()
+    assert body == {"status": "degraded", "database": "unreachable"}
+    assert "postgresql" not in str(body).lower()
+
+
+def test_live_postgresql_connection_and_health_endpoint():
+    assert engine.url.database == "evently_test"
+    assert check_database_connection() is True
+
+    client = TestClient(app)
+    response = client.get("/api/health")
+
+    assert response.status_code == 200
+    assert response.json() == {"status": "ok", "database": "connected"}
+
