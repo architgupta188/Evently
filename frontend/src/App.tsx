@@ -1,22 +1,45 @@
+import { Route, Routes } from "react-router-dom";
+import { AuthProvider } from "./context/AuthContext";
+import { AdminRoute } from "./layouts/AdminRoute";
+import { AppLayout } from "./layouts/AppLayout";
+import { ProtectedRoute } from "./layouts/ProtectedRoute";
+import { AdminDashboardPage } from "./pages/AdminDashboardPage";
+import { BookingSuccessPage } from "./pages/BookingSuccessPage";
+import { CheckoutPage } from "./pages/CheckoutPage";
+import { EventDetailsPage } from "./pages/EventDetailsPage";
+import { HomePage } from "./pages/HomePage";
+import { LoginPage } from "./pages/LoginPage";
+import { MyBookingsPage } from "./pages/MyBookingsPage";
+import { NotFoundPage } from "./pages/NotFoundPage";
+import { RegisterPage } from "./pages/RegisterPage";
+
 export function App() {
   return (
-    <div className="min-h-screen bg-[#FAFAF9] text-[#171717]">
-      <header className="border-b border-[#E7E5E4] bg-white">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
-          <span className="text-xl font-bold tracking-tight text-[#171717]">
-            Event<span className="text-[#F97316]">ly</span>
-          </span>
-        </div>
-      </header>
-      <main className="mx-auto max-w-6xl px-4 py-12">
-        <h1 className="text-3xl font-bold tracking-tight">
-          Live Concert & Event Tickets
-        </h1>
-        <p className="mt-2 text-[#737373]">
-          Discover upcoming concerts and reserve seats cleanly.
-        </p>
-      </main>
-    </div>
+    <AuthProvider>
+      <Routes>
+        <Route element={<AppLayout />}>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/events/:id" element={<EventDetailsPage />} />
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />
+
+          <Route element={<ProtectedRoute />}>
+            <Route path="/checkout/:eventId" element={<CheckoutPage />} />
+            <Route
+              path="/booking/success/:bookingId"
+              element={<BookingSuccessPage />}
+            />
+            <Route path="/my-bookings" element={<MyBookingsPage />} />
+          </Route>
+
+          <Route path="*" element={<NotFoundPage />} />
+        </Route>
+
+        <Route element={<AdminRoute />}>
+          <Route path="/admin" element={<AdminDashboardPage />} />
+        </Route>
+      </Routes>
+    </AuthProvider>
   );
 }
 
