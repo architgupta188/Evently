@@ -28,16 +28,20 @@ Use repositories only if they simplify the code; avoid unnecessary abstraction.
 | POST | `/api/auth/register` | Public | Register user |
 | POST | `/api/auth/login` | Public | Login and issue token |
 
-### Events
+### Events & Venues
 
 | Method | Endpoint | Access | Purpose |
 |---|---|---|---|
+| GET | `/api/venues` | Public | List venue seating templates & sections |
 | GET | `/api/events` | Public | List upcoming events |
 | GET | `/api/events/search` | Public | Search/filter events |
-| POST | `/api/events` | Admin | Create event |
+| GET | `/api/events/{id}` | Public | Get single event details |
+| GET | `/api/events/{id}/seats` | Public | Get stage, zones, coordinates, prices & availability |
+| POST | `/api/events` | Admin | Create event (and provision venue seats if linked) |
 | PUT | `/api/events/{id}` | Admin | Update event |
 | DELETE | `/api/events/{id}` | Admin | Delete eligible event |
 | POST | `/api/events/{id}/add-seats` | Admin | Add seats |
+| POST | `/api/events/{id}/poster` | Admin | Upload event poster image |
 
 Search query parameters:
 - `name`
@@ -92,13 +96,23 @@ Add an admin-only endpoint such as `POST /api/events/{id}/poster`. Accept multip
 
 `POST /api/events/{id}/book`
 
+Supports either explicit interactive seat IDs or quantity-based booking:
+
+```json
+{
+  "seat_ids": ["seat-uuid-1", "seat-uuid-2"]
+}
+```
+
+Or legacy quantity-only booking:
+
 ```json
 {
   "tickets": 2
 }
 ```
 
-The server calculates the total using the event's current ticket price and stores that unit price in the booking record.
+The server locks the target `event_seats` (and `events`) rows inside a PostgreSQL transaction, verifies availability, calculates the total strictly from authoritative DB seat prices, and stores per-seat price snapshots in `booking_seats`.
 
 ### Booking response
 
@@ -139,13 +153,54 @@ The server calculates the total using the event's current ticket price and store
 - `event_code`: string, unique, required
 - `name`: string, required
 - `venue`: string, required
-- `category`: string, required
+- `venue_id`: nullable foreign key to `venues.id`
+- `category`: string, required (`Live Concerts`, `Stand-up Comedy`, extensible)
 - `starts_at`: timezone-aware timestamp, required
 - `ticket_price`: numeric/decimal, non-negative
 - `available_seats`: integer, non-negative
 - `poster_url`: nullable string
 - `description`: nullable text
 - `created_at`, `updated_at`: timestamps
+
+### venues
+- `id`: UUID primary key
+- `name`: string, unique, required
+- `city`: nullable string
+- `stage_label`: string, required
+- `layout_type`: string (`arena`, `comedy_club`, extensible)
+- `created_at`: timezone-aware timestamp
+
+### seating_sections
+- `id`: UUID primary key
+- `venue_id`: foreign key to `venues.id`
+- `name`: string, required (e.g. `VIP`, `Premium`, `General`)
+- `zone_type`: string, required (`VIP`, `Premium`, `General`)
+- `price_multiplier`: numeric/decimal, positive
+- `color_hex`: string
+- `display_order`: integer
+
+### seats
+- `id`: UUID primary key
+- `section_id`: foreign key to `seating_sections.id`
+- `row_label`: string, required
+- `seat_number`: integer, required
+- `label`: string, required (e.g. `VIP-A1`)
+- `pos_x`, `pos_y`, `pos_z`: numeric/float layout coordinates for 2D/3D rendering
+
+### event_seats
+- `id`: UUID primary key
+- `event_id`: foreign key to `events.id`
+- `seat_id`: foreign key to `seats.id`
+- `price`: numeric/decimal, non-negative
+- `status`: `available` or `booked`
+- Unique constraint on `(event_id, seat_id)`
+
+### booking_seats
+- `id`: UUID primary key
+- `booking_id`: foreign key to `bookings.id`
+- `event_seat_id`: foreign key to `event_seats.id`
+- `seat_price_at_booking`: numeric/decimal, non-negative
+- `is_active`: boolean (partial unique index on `(event_seat_id) WHERE is_active = true`)
 
 ### bookings
 - `id`: UUID primary key

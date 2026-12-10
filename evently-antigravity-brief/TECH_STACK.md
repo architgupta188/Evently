@@ -4,11 +4,14 @@
 
 | Area | Choice | Reason |
 |---|---|---|
-| Frontend framework | React | Component-based SPA |
+| Frontend framework | React 19 | Component-based SPA |
 | Language | TypeScript | Safer frontend contracts |
 | Build tool | Vite | Fast development/build |
 | Styling | Tailwind CSS | Consistent responsive UI |
 | Routing | React Router | Client-side routes |
+| 2D Seat Map | Native SVG | Crisp, accessible, responsive 2D seat selection |
+| 3D Seat Map | Three.js + `@react-three/fiber` v9 | Interactive 3D venue stage, zoom, orbit, and touch controls |
+| QR Tickets | `qrcode.react` | Clean SVG digital ticket QR codes |
 | Backend framework | FastAPI | Python REST API |
 | Backend language | Python | Selected project requirement |
 | Database | PostgreSQL | Relational data and transactions |

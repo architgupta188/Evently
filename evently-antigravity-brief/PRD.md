@@ -7,9 +7,9 @@
 
 ## 1. Product overview
 
-Evently is a responsive event discovery and ticket-booking web application. Visitors can browse upcoming events without signing in. Registered users can book tickets, view their bookings and cancel eligible bookings. Administrators use the same login system but receive role-based access to event-management features.
+Evently is a responsive event discovery and ticket-booking web application. Visitors can browse upcoming events without signing in. Registered users can pick interactive seats in 2D or 3D venue views across pricing zones, book tickets, view digital QR-coded tickets, view their bookings, and cancel eligible bookings. Administrators use the same login system and receive role-based access to event and venue-layout management features.
 
-The first release focuses on concerts. The data model should allow additional event categories later without requiring a redesign.
+The release highlights **Live Concerts** and **Stand-up Comedy** as primary categories while keeping the event category field extensible for future event types without schema changes.
 
 ## 2. Goals
 
@@ -64,46 +64,52 @@ Authorization must be enforced by the backend, not only by hiding frontend contr
 - Support user and admin roles.
 - Public event browsing does not require authentication.
 
-### 5.2 Events
+### 5.2 Events & Venue Seating
 - `GET /api/events`: list upcoming events.
 - `GET /api/events/search`: search by name, venue, category, date range and price range.
-- `POST /api/events`: create an event (admin only).
+- `GET /api/events/{id}`: get event details.
+- `GET /api/events/{id}/seats`: fetch venue stage, pricing sections (`VIP`, `Premium`, `General`), individual seat coordinates, zone prices, and authoritative PostgreSQL availability (`available` / `booked`).
+- `GET /api/venues`: list reusable venue seating templates.
+- `POST /api/events`: create an event (admin only), optionally attaching a venue layout and zone pricing.
 - `PUT /api/events/{id}`: update an event (admin only).
 - `DELETE /api/events/{id}`: delete an event (admin only).
 - `POST /api/events/{id}/add-seats`: add seats (admin only).
+- `POST /api/events/{id}/poster`: upload event poster image (admin only).
 
 Each event must have:
 - Unique ID.
 - Unique event code.
 - Name.
-- Venue.
-- Category (initially Concert; support other categories in the model).
+- Venue (display name plus optional linked venue layout ID).
+- Category (`Live Concerts`, `Stand-up Comedy`, and extensible custom categories).
 - Date and time.
-- Ticket price.
-- Number of seats available.
+- Ticket price (base price, with zone-specific pricing on event seats such as `VIP`, `Premium`, and `General`).
+- Number of seats available and seat availability indicator.
 - Poster image reference/URL.
 - Optional description and created/updated timestamps.
 
-### 5.3 Bookings
-- `POST /api/events/{id}/book`: book a requested number of tickets.
-- `GET /api/bookings/me`: list the authenticated user's bookings.
-- `POST /api/bookings/{id}/cancel`: cancel a booking owned by the authenticated user.
+### 5.3 Bookings & Interactive Seat Selection
+- `POST /api/events/{id}/book`: book requested seats (`seat_ids`) or quantity (`tickets` for legacy/general events).
+- `GET /api/bookings/me`: list the authenticated user's bookings with reserved seat details and QR ticket payload.
+- `GET /api/bookings/{id}`: retrieve a specific booking owned by the authenticated user.
+- `POST /api/bookings/{id}/cancel`: cancel a booking owned by the authenticated user and release reserved seats.
 
 Each successful booking stores:
 - Booking ID.
 - User ID.
 - Event ID.
 - Ticket quantity.
-- Total price calculated using the event price at booking time.
+- Total price calculated server-side from locked seat prices (or event price at booking time).
 - Booking timestamp.
 - Status: `confirmed` or `cancelled`.
+- Reserved seat relationships (`booking_seats`) capturing seat reference and price snapshot.
 
-### 5.4 Booking confirmation and simulated checkout
-- User selects a ticket quantity.
-- Show a price summary before confirmation.
-- No real payment gateway is required.
-- Clearly label the action as a simulated checkout/booking confirmation; do not imply that money was charged.
-- On successful booking, show a confirmation page with the booking ID and booking details.
+### 5.4 Interactive 2D/3D Seat Map, Simulated Checkout & Digital QR Ticket
+- Interactive venue seat map with a **2D (SVG)** and **3D (Three.js / React Three Fiber)** view toggle.
+- Displays a stage, clearly organized rows grouped by pricing zone (`VIP`, `Premium`, `General`), and distinct colors for `available`, `selected`, and `booked` seats.
+- Supports hover/focus seat inspection (seat number, section, price), smooth zoom/rotation/selection animations, mobile touch gestures, and live total price calculation.
+- Clearly labels checkout as simulated; no real payment is processed.
+- On successful booking (and in My Bookings), displays a digital ticket with Booking ID, seat details, and a scannable QR code.
 
 ### 5.5 Admin dashboard
 Show these three required metrics:
@@ -164,14 +170,12 @@ Use Red → Green → Refactor. Write a failing test before implementing each im
 - Complete AI chat history in `prompts/`.
 - Live deployment is optional but recommended.
 
-## 9. Out of scope for the first release
+## 9. Out of scope for this release
 
 - Real payment processing.
-- Seat-map selection.
-- QR ticket scanning.
+- Hardware QR scanner / venue turnstile hardware integration.
 - Email/SMS notifications.
 - Refund processing.
-- Multiple event categories in the initial UI beyond Concerts.
 - Complex analytics beyond the three requested admin metrics.
 
 Do not build out-of-scope features before the assessment requirements are complete.

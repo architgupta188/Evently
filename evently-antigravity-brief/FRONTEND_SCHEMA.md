@@ -43,9 +43,9 @@ Redirect unauthenticated users to login when they attempt a protected route. Aft
 ### Homepage
 - `HeroSection`
 - `EventSearch`
-- `CategoryFilter` (Concerts selected/available initially)
+- `CategoryFilter` (`Live Concerts`, `Stand-up Comedy`, `All categories`, extensible)
 - `EventGrid`
-- `EventCard`
+- `EventCard` (with `SeatAvailabilityIndicator`)
 - `EmptyState`
 - `LoadingState`
 - `ErrorState`
@@ -53,23 +53,20 @@ Redirect unauthenticated users to login when they attempt a protected route. Aft
 ### Event details
 - `EventPoster`
 - `EventInformation`
-- `AvailabilityLabel`
+- `SeatAvailabilityIndicator`
 - `TicketPrice`
 - `BookTicketsButton`
 
-### Authentication
-- `LoginForm`
-- `RegisterForm`
-- `FormField`
-- `PasswordField`
-- `AuthError`
-
-### Checkout and confirmation
-- `TicketQuantitySelector`
+### Seat selection, checkout & digital QR ticket
+- `SeatMapContainer` (2D / 3D view toggle, zone legend, selected seat tray)
+- `SeatMap2D` (SVG stage, rows, hover/tap inspection, zoom/pan controls)
+- `SeatMap3D` (Three.js / React Three Fiber interactive 3D venue with orbit & touch support)
+- `TicketQuantitySelector` (fallback for unmapped events)
 - `OrderSummary`
 - `SimulatedCheckoutNotice`
 - `ConfirmBookingButton`
 - `BookingConfirmation`
+- `DigitalTicket` (QR code + Booking ID + reserved seats breakdown)
 - `BookingReference`
 
 ### My bookings
@@ -105,12 +102,39 @@ export interface Event {
   eventCode: string;
   name: string;
   venue: string;
+  venueId?: string | null;
   category: string;
   startsAt: string;
   ticketPrice: number;
   availableSeats: number;
+  totalSeats?: number;
   posterUrl: string | null;
-  description?: string;
+  description?: string | null;
+}
+
+export interface SeatItem {
+  id: string;
+  seatId: string;
+  sectionId: string;
+  sectionName: string;
+  zoneType: string;
+  colorHex: string;
+  rowLabel: string;
+  seatNumber: number;
+  label: string;
+  price: number;
+  status: "available" | "booked";
+  posX: number;
+  posY: number;
+  posZ: number;
+}
+
+export interface BookingSeatItem {
+  eventSeatId: string;
+  label: string;
+  sectionName: string;
+  zoneType: string;
+  price: number;
 }
 
 export interface Booking {
@@ -122,6 +146,8 @@ export interface Booking {
   totalPrice: number;
   bookedAt: string;
   status: BookingStatus;
+  seats?: BookingSeatItem[];
+  qrPayload?: string;
 }
 ```
 
