@@ -128,7 +128,7 @@ export function SeatMap2D({
         }`}
       >
         <div
-          className="relative mx-auto aspect-[16/11] w-full min-h-[340px] origin-center transition-transform duration-200 ease-out"
+          className="relative mx-auto aspect-[4/3] w-full origin-center transition-transform duration-200 ease-out sm:aspect-[16/11] sm:min-h-[340px]"
           style={{
             transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`,
           }}
@@ -136,6 +136,7 @@ export function SeatMap2D({
           {/* SVG Stage & Zone Arc Backdrop */}
           <svg
             viewBox="0 0 800 550"
+            preserveAspectRatio="none"
             className="pointer-events-none absolute inset-0 h-full w-full"
             aria-hidden="true"
           >
@@ -176,7 +177,7 @@ export function SeatMap2D({
           {/* Accessible interactive SVG seat buttons */}
           {seats.map((seat) => {
             const xPct = 10 + ((seat.posX - minX) / spanX) * 80;
-            const yPct = 24 + ((seat.posZ - minZ) / spanZ) * 68;
+            const yPct = 26 + ((seat.posZ - minZ) / spanZ) * 66;
             const isBooked = seat.status === "booked";
             const isSelected = selectedIds.has(seat.id);
 
@@ -220,7 +221,7 @@ export function SeatMap2D({
                   width="24"
                   height="24"
                   viewBox="0 0 24 24"
-                  className="h-5 w-5 sm:h-6 sm:w-6"
+                  className="h-4 w-4 sm:h-6 sm:w-6"
                   aria-hidden="true"
                 >
                   <rect

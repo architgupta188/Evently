@@ -53,8 +53,16 @@ export function BookingCard({
       <div className="mt-4 flex flex-wrap gap-x-6 gap-y-2 border-t border-[#E7E5E4] pt-4 text-sm text-[#737373]">
         <span className="inline-flex items-center gap-1.5">
           <Ticket className="h-4 w-4 text-[#F97316]" />
-          {booking.tickets} {booking.tickets === 1 ? "ticket" : "tickets"} ×{" "}
-          {formatCurrency(booking.unitPriceAtBooking)}
+          {booking.seats && booking.seats.length > 0 ? (
+            <>
+              {booking.tickets} {booking.tickets === 1 ? "seat" : "seats"} reserved
+            </>
+          ) : (
+            <>
+              {booking.tickets} {booking.tickets === 1 ? "ticket" : "tickets"} ×{" "}
+              {formatCurrency(booking.unitPriceAtBooking)}
+            </>
+          )}
         </span>
         {booking.venue ? (
           <span className="inline-flex items-center gap-1.5">

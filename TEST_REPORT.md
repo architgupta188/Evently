@@ -11,14 +11,14 @@
 
 | Layer | Command | Result | Duration | Notes |
 |---|---|---|---|---|
-| Backend integration & unit tests | `cd backend && .venv/bin/pytest` | **37 passed, 0 failed** | 2.17s | Executed against live PostgreSQL 17 `evently_test` with Alembic migration `3a945af6621c` applied; `503` health test mocks DB failure and S3 adapter test verifies missing-config `ValueError` |
-| Frontend component & unit tests | `cd frontend && npm run test` | **17 passed, 0 failed** (8 files) | 1.70s | Service/API modules mocked per `FRONTEND_SCHEMA.md` |
-| Frontend production build | `cd frontend && npm run build` | **Passed** | 769ms | `tsc -b` strict TypeScript check + Vite bundle |
-| Live Chrome E2E & screenshots | Chrome DevTools E2E on `http://localhost:5173` | **6/6 flows passed** | — | Verified discovery/search, details, auth redirect, registration, simulated checkout, booking cancellation, dark `/admin` dashboard, and `390×844` mobile layout against live FastAPI + PostgreSQL 17 |
+| Backend integration & unit tests | `cd backend && .venv/bin/pytest` | **42 passed, 0 failed** | 3.30s | Executed against live PostgreSQL 17 `evently_test` with Alembic migration `01956e4fc6b5` applied; `503` health test mocks DB failure and S3 adapter test verifies missing-config `ValueError` |
+| Frontend component & unit tests | `cd frontend && npm run test` | **20 passed, 0 failed** (9 files) | 1.97s | Service/API modules mocked per `FRONTEND_SCHEMA.md`; WebGL 3D view verified with clean headless fallback in jsdom and full WebGL scene in Chrome |
+| Frontend production build | `cd frontend && npm run build` | **Passed** | 1.29s | `tsc -b` strict TypeScript check + Vite bundle |
+| Live Chrome E2E & screenshots | Chrome DevTools E2E on `http://localhost:5173` | **All core + expansion flows passed** | — | Verified `Live Concerts`/`Stand-up Comedy` filters, zone availability bars, 2D SVG & 3D WebGL seat selection, QR digital tickets, `/my-bookings` QR modal, and `390×844` mobile layout against live FastAPI + PostgreSQL 17 |
 
 ---
 
-## Backend Test Coverage (`37 tests` in `backend/tests/`)
+## Backend Test Coverage (`42 tests` in `backend/tests/`)
 
 ### Health, Configuration & Security (`test_health.py` — 7 tests)
 - `test_settings_loads_expected_defaults`: verifies `.env` settings & multi-origin CORS parsing.
@@ -67,9 +67,16 @@
 - Local storage saves file, updates `event.poster_url`, and serves uploaded image via `/uploads/...`.
 - `S3StorageAdapter` validates required S3 environment variables.
 
+### Venue Hierarchy, Interactive Seat Selection & Double-Booking Prevention (`test_seating_models.py`, `test_seat_booking.py` — 5 tests)
+- `test_seating_hierarchy_and_active_booking_seat_partial_unique_index`: verifies `venues → seating_sections → seats → event_seats → booking_seats` relational constraints and partial unique index `uq_active_booking_seat` (`WHERE is_active = true`).
+- `test_venues_seeded_and_expanded_categories_search`: verifies default venues (`Grand Concert Arena`, `Intimate Comedy Club`) and filtering by `Live Concerts` & `Stand-up Comedy`.
+- `test_seat_map_pricing_zones_booking_qr_and_rebooking_after_cancel`: verifies VIP/Premium/General zone pricing, exact `Decimal` total calculation from backend prices, QR payload generation, cancellation releasing seats cleanly, and subsequent re-booking by another user.
+- **Multi-threaded seat contention & deadlock prevention** (`test_concurrent_users_cannot_book_same_seat_and_opposite_order_no_deadlock`): verifies 6 simultaneous threads competing for the same seat produce exactly 1 confirmed booking and 5 `409 Conflict` errors, and two concurrent requests reserving `[seatA, seatB]` and `[seatB, seatA]` resolve deterministically without PostgreSQL deadlock.
+- `test_add_seats_on_mapped_event_creates_real_event_seats`: verifies adding seats to a mapped event provisions corresponding `event_seats` rows.
+
 ---
 
-## Frontend Test Coverage (`17 tests` across 8 files in `frontend/tests/`)
+## Frontend Test Coverage (`20 tests` across 9 files in `frontend/tests/`)
 
 - `tests/App.test.tsx` (1): Renders Evently shell and hero headline.
 - `tests/format.test.ts` (1): INR (`₹`) formatting (`₹999.00`, `₹1,998.50`, `₹0.00`).
@@ -79,14 +86,14 @@
 - `tests/AuthAndRoutes.test.tsx` (3): Redirects unauthenticated checkout visits to `/login` and returns after login; blocks standard users on `/admin`; navigates cleanly to `/` when logging out from `/my-bookings`.
 - `tests/CheckoutAndBookings.test.tsx` (2): Validates quantity bounds before submit, renders simulated checkout notice and confirmed Booking ID, confirms cancellation via dialog, and handles cancel API errors.
 - `tests/AdminDashboard.test.tsx` (3): Renders admin metrics (`Total Events`, `Total Bookings`, `Available Seats`), adds seats, displays `409` delete conflict errors, creates new events, and uploads event posters via `FormData`.
+- `tests/SeatSelection.test.tsx` (3): Verifies `Live Concerts` and `Stand-up Comedy` category filter pills, 2D SVG seat select/deselect with hover inspector and automatic INR total recalculation, 2D/3D view toggle, seat-level booking payload `{ seatIds }` and QR ticket display, zone availability progress bar on `EventDetailsPage`, and the `My Bookings` Digital Ticket QR modal.
 
 ---
 
-## Live Browser E2E Verification (`6/6` Flows Passed)
+## Live Browser E2E Verification (`2026-12-11`)
 
-1. **Homepage Discovery & Search (`1440×900`):** Verified 4 seeded concerts rendered, `"Jaipur"` filter returned `1` match (`200`), and `Reset` restored all `4` (`docs/screenshots/home-desktop.png`).
-2. **Event Details:** Verified venue, formatted date, `CONCERT-101` code, `₹999.00` pricing, and `180 seats left` badge (`docs/screenshots/event-details.png`).
-3. **Registration & Simulated Checkout:** Verified `/login` redirect, account creation (`201`), explicit `"No real payment is taken"` notice, booking 2 tickets (`201`), and UUID Booking Reference ID display (`docs/screenshots/booking-confirmation.png`).
-4. **My Bookings & Cancellation:** Verified confirmed booking listing (`docs/screenshots/my-bookings.png`) and cancellation confirmation modal restoring seats cleanly (`200`).
-5. **Admin Dashboard:** Signed in as `admin@evently.local` and verified dark-themed `/admin` metrics and event table (`docs/screenshots/admin-dashboard.png`).
-6. **Mobile Responsiveness (`390×844`):** Verified responsive layout with zero horizontal overflow (`docs/screenshots/home-mobile.png`).
+1. **Homepage Categories (`1440×900`):** Verified `Live Concerts` & `Stand-up Comedy` filter pills, stand-up poster placeholders (`docs/screenshots/home-desktop.png`), and clean filtering via `/api/events/search`.
+2. **Event Details & Availability Indicator:** Verified `Seats available` progress bar (`82 / 82 seats left`) and zone pricing badges (`VIP ₹1,999.00`, `Premium ₹1,499.00`, `General ₹999.00`) (`docs/screenshots/event-details.png`).
+3. **2D SVG & 3D Three.js Seat Selection:** Hovered seats to inspect label/section/price, selected `VIP-A1` + `GEN-F1` (`₹2,998.00`) in 2D SVG (`docs/screenshots/seat-map-2d.png`), toggled into interactive 3D WebGL scene (`docs/screenshots/seat-map-3d.png`) and tested zoom/reset controls, and verified selection persistence back in 2D.
+4. **Booking Confirmation & QR Digital Ticket:** Confirmed booking (`5bbdf4d2-92be-4ff2-b1b2-78ce608af350`), rendered QR code (`docs/screenshots/booking-confirmation.png`), and verified `My Bookings` QR ticket modal (`docs/screenshots/my-bookings.png`, `docs/screenshots/my-bookings-qr-modal.png`).
+5. **Mobile Seat Selection (`390×844`):** Verified responsive 2D seat map with stage clearance, zoom controls, newly booked seats marked unavailable (`80 / 82 seats left`), and zero console/network errors (`docs/screenshots/seat-map-mobile.png`).

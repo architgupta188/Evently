@@ -86,6 +86,7 @@ export function EventDetailsPage() {
           <EventPoster
             posterUrl={event.posterUrl}
             name={event.name}
+            category={event.category}
             className="h-72 w-full lg:h-full lg:min-h-[380px]"
           />
         </div>

@@ -1,18 +1,18 @@
 # Evently — Full-Stack Event Ticket Booking System
 
-Evently is a responsive concert and live-event discovery and ticket-booking web application built with **React + TypeScript + Tailwind CSS** on the frontend and **FastAPI + SQLAlchemy 2.x + Alembic + PostgreSQL 17** on the backend.
+Evently is a responsive live-concert and stand-up comedy discovery and interactive seat-booking web application built with **React + TypeScript + Tailwind CSS + Three.js (React Three Fiber)** on the frontend and **FastAPI + SQLAlchemy 2.x + Alembic + PostgreSQL 17** on the backend.
 
 ## Architecture & Key Features
 
 - **Backend (`Router → Service → SQLAlchemy → PostgreSQL`)**
   - **Authentication & RBAC:** Argon2 password hashing (`pwdlib`), HS256 JWT tokens (`PyJWT`), public user registration (`POST /api/auth/register` always assigns `user` role), shared login (`POST /api/auth/login`), and idempotent admin bootstrap CLI (`python -m app.seed_admin`).
-  - **Events & Search:** Upcoming event listing (`GET /api/events`), multi-criteria search (`GET /api/events/search` by name, venue, category, date range, and price range), event details (`GET /api/events/{id}`), and admin-only event creation, update, deletion, and seat additions.
-  - **Concurrency-Safe Booking & Cancellation:** PostgreSQL transactions with `SELECT ... FOR UPDATE` row locking prevent overselling and concurrent double cancellations. Prices are stored and computed in exact `Decimal` (`Numeric(10, 2)`), formatted in INR (`₹`) in the UI, and snapshotted at booking time (`unit_price_at_booking`, `total_price`).
-  - **Event Deletion Integrity:** Events with any confirmed or cancelled booking history cannot be deleted (`409 Conflict` + `ON DELETE RESTRICT`).
+  - **Events, Categories & Venues:** Upcoming event listing (`GET /api/events`), multi-criteria search (`GET /api/events/search` by name, venue, category across `Live Concerts`, `Stand-up Comedy`, and extensible categories, date range, and price range), venue template listing (`GET /api/venues`), event-specific interactive seat map (`GET /api/events/{id}/seats`), and admin-only event creation (with optional venue layout + zone price overrides), update, deletion, and seat additions.
+  - **Seat-Level Transactional Concurrency & Cancellation:** Venue layouts organize `venues → seating_sections (VIP / Premium / General) → seats → event_seats → booking_seats`. PostgreSQL transactions lock selected `event_seats` in sorted ID order using `SELECT ... FOR UPDATE`, backed by partial unique index `uq_active_booking_seat` (`WHERE is_active = true`), preventing concurrent double-booking and lock-order deadlocks without relying on frontend state. Prices are stored in exact `Decimal` (`Numeric(10, 2)`), formatted in INR (`₹`), and snapshotted on each booked seat; cancellation frees booked seats once.
+  - **Digital Ticket QR Payloads & Event Deletion Integrity:** Confirmed bookings return reserved seat details and deterministic verification payloads (`qr_payload`) alongside UUID Booking Reference IDs. Events with any confirmed or cancelled booking history cannot be deleted (`409 Conflict` + `ON DELETE RESTRICT`).
   - **Poster Storage Adapter:** Admin poster uploads (`POST /api/events/{id}/poster`) validate PNG/JPEG/WebP magic bytes and a 5 MB limit via a configurable `StorageAdapter` (`LocalStorageAdapter` for development; `S3StorageAdapter` for production object storage).
 - **Frontend (React 19 + TypeScript + Vite + Tailwind CSS v4)**
-  - **Customer Experience:** Warm white surfaces (`#FAFAF9` / `#FFFFFF`) with orange accents (`#F97316`), `Concerts` first category filter (extensible category model), event details with disabled states for sold-out/started shows, simulated checkout clearly stating no real payment is charged, confirmation page displaying the Booking Reference ID, and `My Bookings` with a cancellation confirmation modal.
-  - **Admin Experience:** Dark slate dashboard (`#0F172A` / `#1E293B`) displaying `Total Events`, `Total Bookings`, and `Available Seats`, event management table, inline seat-addition dialog, create/edit forms, and poster uploader.
+  - **Customer Experience:** Warm white surfaces (`#FAFAF9` / `#FFFFFF`) with orange accents (`#F97316`), prominent `Live Concerts` and `Stand-up Comedy` category filters, seat availability progress bars and per-zone pricing pills on event details, an interactive **2D SVG** and **3D React Three Fiber / Three.js** seat-selection map at checkout (zoom/pan/orbit, hover seat inspector, automatic INR order total updates, mobile touch support), simulated checkout clearly stating no real payment is charged, confirmation and `My Bookings` **Digital Ticket with QR code (`qrcode.react`)**, and cancellation confirmation modal.
+  - **Admin Experience:** Dark slate dashboard (`#0F172A` / `#1E293B`) displaying `Total Events`, `Total Bookings`, and `Available Seats`, event management table, inline seat-addition dialog, create/edit forms with category presets and optional interactive seating layout + zone price overrides, and poster uploader.
 
 ---
 
@@ -25,12 +25,12 @@ Evently is a responsive concert and live-event discovery and ticket-booking web 
 │   ├── alembic/               # Alembic environment & schema migrations
 │   ├── app/
 │   │   ├── core/              # Config, security, exceptions, poster storage adapter
-│   │   ├── models/            # SQLAlchemy User, Event, Booking, BookingHistory models
-│   │   ├── routes/            # Health, auth, events, bookings, admin API routers
+│   │   ├── models/            # SQLAlchemy User, Event, Venue/Seat, Booking models
+│   │   ├── routes/            # Health, auth, venues, events, bookings, admin API routers
 │   │   ├── schemas/           # Pydantic request/response schemas
 │   │   ├── services/          # Business & transactional service layer
 │   │   ├── seed_admin.py      # Admin bootstrap CLI (ADMIN_EMAIL / ADMIN_PASSWORD)
-│   │   └── seed_sample.py     # Optional sample concert seeder for local development
+│   │   └── seed_sample.py     # Optional sample Live Concerts & Stand-up Comedy seeder
 │   ├── tests/                 # Pytest integration & concurrency suite (PostgreSQL 17)
 │   └── .env.example
 ├── frontend/
@@ -72,7 +72,7 @@ cp .env.example .env
 
 alembic upgrade head
 ADMIN_EMAIL=admin@evently.local ADMIN_PASSWORD=ChangeMe123! python -m app.seed_admin
-python -m app.seed_sample   # Optional: adds 4 sample upcoming concerts
+python -m app.seed_sample   # Optional: seeds sample Live Concerts & Stand-up Comedy events with 2D/3D seats
 
 uvicorn app.main:app --reload --port 8000
 ```
@@ -109,28 +109,28 @@ npm run test
 npm run build
 ```
 
-See [TEST_REPORT.md](TEST_REPORT.md) for the complete breakdown of all 37 backend tests and 17 frontend tests.
+See [TEST_REPORT.md](TEST_REPORT.md) for the complete breakdown of all 42 backend tests and 20 frontend tests.
 
 ---
 
 ## Screenshots & Live Verification
 
-All user and admin flows were verified end-to-end in Google Chrome against the local FastAPI + PostgreSQL 17 backend:
+All user, seat-selection, QR ticket, and admin flows were verified end-to-end in Google Chrome against the local FastAPI + PostgreSQL 17 backend:
 
-### Homepage Discovery (Desktop & Mobile)
-| Desktop (`1440×900`) | Mobile (`390×844`) |
+### Homepage Discovery & Availability (Desktop)
+| Homepage (`Live Concerts` & `Stand-up Comedy`) | Event Details & Zone Availability |
 |---|---|
-| ![Evently Homepage Desktop](docs/screenshots/home-desktop.png) | ![Evently Homepage Mobile](docs/screenshots/home-mobile.png) |
+| ![Evently Homepage Desktop](docs/screenshots/home-desktop.png) | ![Evently Event Details](docs/screenshots/event-details.png) |
 
-### Event Details & Booking Confirmation
-| Event Details | Booking Confirmation |
-|---|---|
-| ![Evently Event Details](docs/screenshots/event-details.png) | ![Evently Booking Confirmation](docs/screenshots/booking-confirmation.png) |
+### Interactive 2D SVG & 3D Seat Selection
+| 2D SVG Seat Map & Auto Total | 3D Three.js Venue View | Mobile 2D Seat Map (`390×844`) |
+|---|---|---|
+| ![2D SVG Seat Map](docs/screenshots/seat-map-2d.png) | ![3D WebGL Seat Map](docs/screenshots/seat-map-3d.png) | ![Mobile 2D Seat Map](docs/screenshots/seat-map-mobile.png) |
 
-### My Bookings & Dark-Themed Admin Dashboard
-| My Bookings | Admin Dashboard |
-|---|---|
-| ![Evently My Bookings](docs/screenshots/my-bookings.png) | ![Evently Admin Dashboard](docs/screenshots/admin-dashboard.png) |
+### Digital QR Ticket, My Bookings & Admin Dashboard
+| Confirmation & QR Ticket | My Bookings & Ticket Modal | Admin Dashboard |
+|---|---|---|
+| ![Booking Confirmation QR](docs/screenshots/booking-confirmation.png) | ![My Bookings QR Modal](docs/screenshots/my-bookings-qr-modal.png) | ![Evently Admin Dashboard](docs/screenshots/admin-dashboard.png) |
 
 ---
 

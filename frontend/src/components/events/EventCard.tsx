@@ -12,22 +12,16 @@ export function EventCard({ event }: { event: Event }) {
         <EventPoster
           posterUrl={event.posterUrl}
           name={event.name}
+          category={event.category}
           className="h-48 w-full transition duration-300 group-hover:scale-[1.02]"
         />
       </Link>
 
       <div className="flex flex-1 flex-col p-5">
         <div className="flex items-center justify-between gap-2">
-          <div className="flex flex-wrap items-center gap-1.5">
-            <span className="rounded-full bg-orange-50 px-2.5 py-0.5 text-xs font-semibold text-[#EA580C]">
-              {event.category}
-            </span>
-            {event.venueId ? (
-              <span className="rounded-full border border-[#E7E5E4] bg-[#FAFAF9] px-2 py-0.5 text-[11px] font-medium text-[#57534E]">
-                2D/3D Seats
-              </span>
-            ) : null}
-          </div>
+          <span className="truncate rounded-full bg-orange-50 px-2.5 py-0.5 text-xs font-semibold text-[#EA580C]">
+            {event.category}
+          </span>
           <AvailabilityLabel
             availableSeats={event.availableSeats}
             startsAt={event.startsAt}
@@ -46,7 +40,10 @@ export function EventCard({ event }: { event: Event }) {
         <dl className="mt-3 space-y-1.5 text-sm text-[#737373]">
           <div className="flex items-center gap-2">
             <MapPin className="h-4 w-4 shrink-0 text-[#F97316]" />
-            <dd className="truncate">{event.venue}</dd>
+            <dd className="truncate">
+              {event.venue}
+              {event.venueId ? " • 2D/3D Seats" : ""}
+            </dd>
           </div>
           <div className="flex items-center gap-2">
             <Calendar className="h-4 w-4 shrink-0 text-[#F97316]" />
