@@ -4,6 +4,7 @@ import { MemoryRouter } from "react-router-dom";
 import { vi } from "vitest";
 import App from "../src/App";
 import * as authService from "../src/services/authService";
+import * as bookingService from "../src/services/bookingService";
 import * as eventService from "../src/services/eventService";
 
 describe("Authentication and route protection", () => {
@@ -73,6 +74,35 @@ describe("Authentication and route protection", () => {
 
     expect(
       await screen.findByText(/admin access required/i)
+    ).toBeInTheDocument();
+  });
+
+  it("navigates to homepage when logging out from a protected page", async () => {
+    localStorage.setItem("evently_token", "user-jwt");
+    vi.spyOn(authService, "fetchCurrentUser").mockResolvedValue({
+      id: "user-1",
+      name: "Asha Rao",
+      email: "asha@example.com",
+      role: "user",
+    });
+    vi.spyOn(bookingService, "listMyBookings").mockResolvedValue([]);
+    vi.spyOn(eventService, "listUpcomingEvents").mockResolvedValue([]);
+
+    const user = userEvent.setup();
+    render(
+      <MemoryRouter initialEntries={["/my-bookings"]}>
+        <App />
+      </MemoryRouter>
+    );
+
+    expect(
+      await screen.findByRole("heading", { name: /my bookings/i })
+    ).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: /log out/i }));
+
+    expect(
+      await screen.findByRole("heading", { name: /live concert & event tickets/i })
     ).toBeInTheDocument();
   });
 });

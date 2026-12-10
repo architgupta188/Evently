@@ -109,14 +109,28 @@ npm run test
 npm run build
 ```
 
-See [TEST_REPORT.md](TEST_REPORT.md) for the complete breakdown of all 37 backend tests and 16 frontend tests.
+See [TEST_REPORT.md](TEST_REPORT.md) for the complete breakdown of all 37 backend tests and 17 frontend tests.
 
 ---
 
 ## Screenshots & Live Verification
 
-- Local servers (`uvicorn` on `:8000` and `vite` on `:5173`) and sample data were seeded, and all 53 automated tests (37 backend against PostgreSQL 17 + 16 frontend) pass.
-- Automated Chrome DevTools screenshot capture is ready to run once remote debugging (`chrome://inspect/#remote-debugging`) is enabled; captured screenshots will be placed in `docs/screenshots/`.
+All user and admin flows were verified end-to-end in Google Chrome against the local FastAPI + PostgreSQL 17 backend:
+
+### Homepage Discovery (Desktop & Mobile)
+| Desktop (`1440×900`) | Mobile (`390×844`) |
+|---|---|
+| ![Evently Homepage Desktop](docs/screenshots/home-desktop.png) | ![Evently Homepage Mobile](docs/screenshots/home-mobile.png) |
+
+### Event Details & Booking Confirmation
+| Event Details | Booking Confirmation |
+|---|---|
+| ![Evently Event Details](docs/screenshots/event-details.png) | ![Evently Booking Confirmation](docs/screenshots/booking-confirmation.png) |
+
+### My Bookings & Dark-Themed Admin Dashboard
+| My Bookings | Admin Dashboard |
+|---|---|
+| ![Evently My Bookings](docs/screenshots/my-bookings.png) | ![Evently Admin Dashboard](docs/screenshots/admin-dashboard.png) |
 
 ---
 
@@ -134,4 +148,4 @@ AI assistance was used throughout this assessment in a structured TDD workflow, 
 - **Planning & Specification Alignment:** Reviewed the product requirements, frontend/backend schemas, and stack constraints to map out a 9-phase delivery plan and resolve stack compatibility (`SQLAlchemy + Alembic` instead of TypeScript Drizzle ORM with FastAPI).
 - **Test-Driven Backend Development:** Used AI to draft failing Pytest specs (`test_health.py`, `test_models.py`, `test_auth.py`, `test_events.py`, `test_bookings.py`, `test_poster_upload.py`) before implementing SQLAlchemy models, Alembic migrations, Argon2/JWT authentication, RBAC guards, `SELECT ... FOR UPDATE` booking/cancellation transactions, multi-threaded PostgreSQL concurrency barrier tests, and the poster storage adapter.
 - **Frontend Implementation & Tests:** Used AI to scaffold React + TypeScript + Tailwind components, context-based auth routing, simulated checkout/booking flows, dark-themed admin dashboard views, and corresponding Vitest + React Testing Library specs.
-- **Verification & Review:** Verified every commit incrementally by running `pytest` against live PostgreSQL 17, `vitest run`, and `tsc -b && vite build`. Complete conversation logs are stored in `prompts/`.
+- **Verification & Review:** Verified every commit incrementally by running `pytest` against live PostgreSQL 17, `vitest run`, `tsc -b && vite build`, and end-to-end Chrome verification across desktop and mobile viewports. Complete conversation logs belong in `prompts/`.

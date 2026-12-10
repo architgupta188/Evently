@@ -25,10 +25,15 @@ export function LoginPage() {
     setSubmitting(true);
     try {
       const signedInUser = await login(email, password);
-      if (fromState) {
+      if (signedInUser.role === "admin") {
+        const adminTarget =
+          fromState?.pathname.startsWith("/admin") ||
+          fromState?.pathname.startsWith("/checkout")
+            ? redirectPath
+            : "/admin";
+        navigate(adminTarget, { replace: true });
+      } else if (fromState) {
         navigate(redirectPath, { replace: true });
-      } else if (signedInUser.role === "admin") {
-        navigate("/admin", { replace: true });
       } else {
         navigate("/", { replace: true });
       }

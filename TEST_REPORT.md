@@ -11,10 +11,10 @@
 
 | Layer | Command | Result | Duration | Notes |
 |---|---|---|---|---|
-| Backend integration & unit tests | `cd backend && .venv/bin/pytest` | **37 passed, 0 failed** | 2.10s | Executed against live PostgreSQL 17 `evently_test` with Alembic migration `3a945af6621c` applied; `503` health test mocks DB failure and S3 adapter test verifies missing-config `ValueError` |
-| Frontend component & unit tests | `cd frontend && npm run test` | **16 passed, 0 failed** (8 files) | 1.75s | Service/API modules mocked per `FRONTEND_SCHEMA.md` |
-| Frontend production build | `cd frontend && npm run build` | **Passed** | 779ms | `tsc -b` strict TypeScript check + Vite bundle |
-| Live Chrome E2E & screenshots | `chrome_devtools` browser check | **Pending** | — | Local FastAPI (`:8000`) and Vite (`:5173`) started and DB seeded, but Chrome remote debugging (`chrome://inspect/#remote-debugging`) was not active on host |
+| Backend integration & unit tests | `cd backend && .venv/bin/pytest` | **37 passed, 0 failed** | 2.17s | Executed against live PostgreSQL 17 `evently_test` with Alembic migration `3a945af6621c` applied; `503` health test mocks DB failure and S3 adapter test verifies missing-config `ValueError` |
+| Frontend component & unit tests | `cd frontend && npm run test` | **17 passed, 0 failed** (8 files) | 1.70s | Service/API modules mocked per `FRONTEND_SCHEMA.md` |
+| Frontend production build | `cd frontend && npm run build` | **Passed** | 769ms | `tsc -b` strict TypeScript check + Vite bundle |
+| Live Chrome E2E & screenshots | Chrome DevTools E2E on `http://localhost:5173` | **6/6 flows passed** | — | Verified discovery/search, details, auth redirect, registration, simulated checkout, booking cancellation, dark `/admin` dashboard, and `390×844` mobile layout against live FastAPI + PostgreSQL 17 |
 
 ---
 
@@ -69,13 +69,24 @@
 
 ---
 
-## Frontend Test Coverage (`16 tests` across 8 files in `frontend/tests/`)
+## Frontend Test Coverage (`17 tests` across 8 files in `frontend/tests/`)
 
 - `tests/App.test.tsx` (1): Renders Evently shell and hero headline.
 - `tests/format.test.ts` (1): INR (`₹`) formatting (`₹999.00`, `₹1,998.50`, `₹0.00`).
 - `tests/api.test.ts` (3): Attaches Bearer token & JSON content type, skips JSON content-type for `FormData`, normalizes JSON error payloads into `ApiError`.
 - `tests/HomePage.test.tsx` (2): Renders upcoming event cards with `₹` pricing and seat counts, triggers `searchEvents` filters, and renders API error states.
 - `tests/EventDetailsPage.test.tsx` (2): Disables booking button for sold-out and started events.
-- `tests/AuthAndRoutes.test.tsx` (2): Redirects unauthenticated checkout visits to `/login` and returns after login; blocks standard users on `/admin`.
+- `tests/AuthAndRoutes.test.tsx` (3): Redirects unauthenticated checkout visits to `/login` and returns after login; blocks standard users on `/admin`; navigates cleanly to `/` when logging out from `/my-bookings`.
 - `tests/CheckoutAndBookings.test.tsx` (2): Validates quantity bounds before submit, renders simulated checkout notice and confirmed Booking ID, confirms cancellation via dialog, and handles cancel API errors.
 - `tests/AdminDashboard.test.tsx` (3): Renders admin metrics (`Total Events`, `Total Bookings`, `Available Seats`), adds seats, displays `409` delete conflict errors, creates new events, and uploads event posters via `FormData`.
+
+---
+
+## Live Browser E2E Verification (`6/6` Flows Passed)
+
+1. **Homepage Discovery & Search (`1440×900`):** Verified 4 seeded concerts rendered, `"Jaipur"` filter returned `1` match (`200`), and `Reset` restored all `4` (`docs/screenshots/home-desktop.png`).
+2. **Event Details:** Verified venue, formatted date, `CONCERT-101` code, `₹999.00` pricing, and `180 seats left` badge (`docs/screenshots/event-details.png`).
+3. **Registration & Simulated Checkout:** Verified `/login` redirect, account creation (`201`), explicit `"No real payment is taken"` notice, booking 2 tickets (`201`), and UUID Booking Reference ID display (`docs/screenshots/booking-confirmation.png`).
+4. **My Bookings & Cancellation:** Verified confirmed booking listing (`docs/screenshots/my-bookings.png`) and cancellation confirmation modal restoring seats cleanly (`200`).
+5. **Admin Dashboard:** Signed in as `admin@evently.local` and verified dark-themed `/admin` metrics and event table (`docs/screenshots/admin-dashboard.png`).
+6. **Mobile Responsiveness (`390×844`):** Verified responsive layout with zero horizontal overflow (`docs/screenshots/home-mobile.png`).

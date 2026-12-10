@@ -1,5 +1,5 @@
 import { Menu, Ticket, X } from "lucide-react";
-import { useState } from "react";
+import { startTransition, useState } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 
@@ -14,9 +14,11 @@ export function PublicHeader() {
   const [menuOpen, setMenuOpen] = useState(false);
 
   const handleLogout = () => {
-    logout();
     setMenuOpen(false);
-    navigate("/");
+    navigate("/", { replace: true });
+    startTransition(() => {
+      logout();
+    });
   };
 
   return (

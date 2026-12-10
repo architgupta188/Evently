@@ -1,4 +1,5 @@
 import { ExternalLink, LayoutDashboard, LogOut, PlusCircle, Ticket } from "lucide-react";
+import { startTransition } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 
@@ -14,8 +15,10 @@ export function AdminSidebar() {
   const navigate = useNavigate();
 
   const handleLogout = () => {
-    logout();
-    navigate("/");
+    navigate("/", { replace: true });
+    startTransition(() => {
+      logout();
+    });
   };
 
   return (
