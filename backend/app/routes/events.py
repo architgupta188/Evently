@@ -1,0 +1,120 @@
+import uuid
+from decimal import Decimal
+
+from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
+from sqlalchemy.orm import Session
+
+from app.core.exceptions import BusinessRuleError, ConflictError, NotFoundError
+from app.database import get_db
+from app.dependencies import require_admin
+from app.models.user import User
+from app.schemas.event import AddSeatsRequest, EventCreate, EventResponse, EventUpdate
+from app.services import event_service
+
+router = APIRouter(prefix="/api/events", tags=["events"])
+
+
+@router.get("", response_model=list[EventResponse])
+def list_events(
+    limit: int = Query(default=50, ge=1, le=100),
+    offset: int = Query(default=0, ge=0),
+    db: Session = Depends(get_db),
+):
+    return event_service.list_upcoming_events(db, limit=limit, offset=offset)
+
+
+@router.get("/search", response_model=list[EventResponse])
+def search_events(
+    name: str | None = Query(default=None),
+    venue: str | None = Query(default=None),
+    category: str | None = Query(default=None),
+    start_date: str | None = Query(default=None),
+    end_date: str | None = Query(default=None),
+    min_price: Decimal | None = Query(default=None, ge=Decimal("0")),
+    max_price: Decimal | None = Query(default=None, ge=Decimal("0")),
+    include_past: bool = Query(default=False),
+    limit: int = Query(default=50, ge=1, le=100),
+    offset: int = Query(default=0, ge=0),
+    db: Session = Depends(get_db),
+):
+    try:
+        return event_service.search_events(
+            db,
+            name=name,
+            venue=venue,
+            category=category,
+            start_date=start_date,
+            end_date=end_date,
+            min_price=min_price,
+            max_price=max_price,
+            include_past=include_past,
+            limit=limit,
+            offset=offset,
+        )
+    except BusinessRuleError as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
+
+
+@router.get("/{event_id}", response_model=EventResponse)
+def get_event(event_id: uuid.UUID, db: Session = Depends(get_db)):
+    try:
+        return event_service.get_event_by_id(db, event_id)
+    except NotFoundError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+
+
+@router.post("", response_model=EventResponse, status_code=status.HTTP_201_CREATED)
+def create_event(
+    payload: EventCreate,
+    _: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    try:
+        return event_service.create_event(db, payload)
+    except ConflictError as exc:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
+
+
+@router.put("/{event_id}", response_model=EventResponse)
+def update_event(
+    event_id: uuid.UUID,
+    payload: EventUpdate,
+    _: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    try:
+        return event_service.update_event(db, event_id, payload)
+    except NotFoundError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+    except ConflictError as exc:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
+    except BusinessRuleError as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
+
+
+@router.delete("/{event_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_event(
+    event_id: uuid.UUID,
+    _: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    try:
+        event_service.delete_event(db, event_id)
+    except NotFoundError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+    except ConflictError as exc:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.post("/{event_id}/add-seats", response_model=EventResponse)
+def add_seats(
+    event_id: uuid.UUID,
+    payload: AddSeatsRequest,
+    _: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    try:
+        return event_service.add_event_seats(db, event_id, payload.seats)
+    except NotFoundError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
