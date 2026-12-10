@@ -181,3 +181,15 @@ def delete_event(db: Session, event_id: uuid.UUID) -> None:
     except IntegrityError as exc:
         db.rollback()
         raise ConflictError("Cannot delete an event that has existing bookings") from exc
+
+
+def update_event_poster(
+    db: Session,
+    event_id: uuid.UUID,
+    poster_url: str,
+) -> Event:
+    event = get_event_by_id(db, event_id)
+    event.poster_url = poster_url
+    db.commit()
+    db.refresh(event)
+    return event

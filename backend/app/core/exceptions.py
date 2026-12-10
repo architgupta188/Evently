@@ -20,3 +20,7 @@ class NotFoundError(DomainError):
 
 class BusinessRuleError(DomainError):
     """Raised when input violates domain invariants."""
+
+
+class PayloadTooLargeError(DomainError):
+    """Raised when an uploaded file exceeds size limits."""

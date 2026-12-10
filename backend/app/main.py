@@ -1,12 +1,15 @@
+from pathlib import Path
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 
-from app.core.config import get_settings
+from app.core.config import Settings
 from app.routes import admin, auth, bookings, events, health
 
 
 def create_app() -> FastAPI:
-    settings = get_settings()
+    settings = Settings()
     docs_enabled = settings.app_env != "production"
 
     application = FastAPI(
@@ -29,6 +32,16 @@ def create_app() -> FastAPI:
     application.include_router(events.router)
     application.include_router(bookings.router)
     application.include_router(admin.router)
+
+    if settings.storage_provider.strip().lower() == "local":
+        upload_dir = Path(settings.storage_local_dir)
+        upload_dir.mkdir(parents=True, exist_ok=True)
+        application.mount(
+            "/uploads",
+            StaticFiles(directory=str(upload_dir)),
+            name="uploads",
+        )
+
     return application
 
 
