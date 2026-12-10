@@ -1,9 +1,12 @@
 import { Route, Routes } from "react-router-dom";
 import { AuthProvider } from "./context/AuthContext";
+import { AdminLayout } from "./layouts/AdminLayout";
 import { AdminRoute } from "./layouts/AdminRoute";
 import { AppLayout } from "./layouts/AppLayout";
 import { ProtectedRoute } from "./layouts/ProtectedRoute";
 import { AdminDashboardPage } from "./pages/AdminDashboardPage";
+import { AdminEventEditPage } from "./pages/AdminEventEditPage";
+import { AdminEventNewPage } from "./pages/AdminEventNewPage";
 import { BookingSuccessPage } from "./pages/BookingSuccessPage";
 import { CheckoutPage } from "./pages/CheckoutPage";
 import { EventDetailsPage } from "./pages/EventDetailsPage";
@@ -36,7 +39,11 @@ export function App() {
         </Route>
 
         <Route element={<AdminRoute />}>
-          <Route path="/admin" element={<AdminDashboardPage />} />
+          <Route element={<AdminLayout />}>
+            <Route path="/admin" element={<AdminDashboardPage />} />
+            <Route path="/admin/events/new" element={<AdminEventNewPage />} />
+            <Route path="/admin/events/:id/edit" element={<AdminEventEditPage />} />
+          </Route>
         </Route>
       </Routes>
     </AuthProvider>
