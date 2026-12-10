@@ -35,9 +35,12 @@ def book_event_tickets(
             user_id=current_user.id,
             event_id=event_id,
             tickets=payload.tickets,
+            seat_ids=payload.seat_ids,
         )
     except NotFoundError as exc:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+    except ConflictError as exc:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
     except BusinessRuleError as exc:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
 

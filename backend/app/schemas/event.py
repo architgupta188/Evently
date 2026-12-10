@@ -33,12 +33,26 @@ class EventCreate(BaseModel):
     event_code: str
     name: str
     venue: str
-    category: str = "Concert"
+    venue_id: uuid.UUID | None = None
+    category: str = "Live Concerts"
     starts_at: datetime
     ticket_price: Decimal = Field(ge=Decimal("0.00"), max_digits=10, decimal_places=2)
-    available_seats: int
+    available_seats: int = 0
+    zone_prices: dict[str, Decimal] | None = None
     poster_url: str | None = Field(default=None, max_length=500)
     description: str | None = None
+
+    @field_validator("zone_prices")
+    @classmethod
+    def validate_zone_prices(
+        cls, value: dict[str, Decimal] | None
+    ) -> dict[str, Decimal] | None:
+        if value is None:
+            return None
+        for zone_name, price in value.items():
+            if price < Decimal("0.00"):
+                raise ValueError(f"Zone price for {zone_name} cannot be negative")
+        return value
 
     @field_validator("event_code")
     @classmethod
@@ -143,6 +157,7 @@ class EventResponse(BaseModel):
     event_code: str
     name: str
     venue: str
+    venue_id: uuid.UUID | None = None
     category: str
     starts_at: datetime
     ticket_price: Decimal

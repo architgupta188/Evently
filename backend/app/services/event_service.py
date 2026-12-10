@@ -4,11 +4,12 @@ from decimal import Decimal
 
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, selectinload
 
 from app.core.exceptions import BusinessRuleError, ConflictError, NotFoundError
 from app.models.booking import Booking
 from app.models.event import Event
+from app.models.venue import EventSeat, Seat, SeatingSection, Venue
 from app.schemas.event import EventCreate, EventUpdate
 
 
@@ -120,9 +121,45 @@ def _ensure_unique_event_code(
 
 def create_event(db: Session, payload: EventCreate) -> Event:
     _ensure_unique_event_code(db, payload.event_code)
-    event = Event(**payload.model_dump())
+    data = payload.model_dump(exclude={"zone_prices"})
+    zone_prices = payload.zone_prices or {}
+
+    venue_obj: Venue | None = None
+    if payload.venue_id is not None:
+        venue_obj = db.scalar(
+            select(Venue)
+            .options(selectinload(Venue.sections).selectinload(SeatingSection.seats))
+            .where(Venue.id == payload.venue_id)
+        )
+        if venue_obj is None:
+            raise NotFoundError("Venue not found")
+
+    event = Event(**data)
     db.add(event)
     try:
+        db.flush()
+        if venue_obj is not None:
+            total_provisioned = 0
+            for section in venue_obj.sections:
+                override = zone_prices.get(section.zone_type) or zone_prices.get(section.name)
+                seat_price = (
+                    override.quantize(Decimal("0.01"))
+                    if override is not None
+                    else (payload.ticket_price * section.price_multiplier).quantize(
+                        Decimal("0.01")
+                    )
+                )
+                for seat in section.seats:
+                    db.add(
+                        EventSeat(
+                            event_id=event.id,
+                            seat_id=seat.id,
+                            price=seat_price,
+                            status="available",
+                        )
+                    )
+                    total_provisioned += 1
+            event.available_seats = total_provisioned
         db.commit()
     except IntegrityError as exc:
         db.rollback()
@@ -160,6 +197,49 @@ def add_event_seats(db: Session, event_id: uuid.UUID, seats: int) -> Event:
     event = db.scalar(stmt)
     if event is None:
         raise NotFoundError("Event not found")
+
+    has_mapped_seats = (
+        db.scalar(select(EventSeat.id).where(EventSeat.event_id == event_id).limit(1))
+        is not None
+    )
+    if has_mapped_seats and event.venue_id is not None:
+        target_section = db.scalar(
+            select(SeatingSection)
+            .where(SeatingSection.venue_id == event.venue_id)
+            .order_by(SeatingSection.display_order.desc())
+            .limit(1)
+        )
+        if target_section is not None:
+            current_max = (
+                db.scalar(
+                    select(func.coalesce(func.max(Seat.seat_number), 0)).where(
+                        Seat.section_id == target_section.id,
+                        Seat.row_label == "ADD",
+                    )
+                )
+                or 0
+            )
+            for idx in range(1, seats + 1):
+                seat_num = current_max + idx
+                new_seat = Seat(
+                    section_id=target_section.id,
+                    row_label="ADD",
+                    seat_number=seat_num,
+                    label=f"ADD-{seat_num}",
+                    pos_x=round(((idx - 1) % 12 - 5.5) * 1.15, 2),
+                    pos_y=3.4,
+                    pos_z=round(8.4 + ((idx - 1) // 12) * 1.2, 2),
+                )
+                db.add(new_seat)
+                db.flush()
+                db.add(
+                    EventSeat(
+                        event_id=event.id,
+                        seat_id=new_seat.id,
+                        price=event.ticket_price,
+                        status="available",
+                    )
+                )
 
     event.available_seats += seats
     db.commit()

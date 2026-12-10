@@ -15,7 +15,8 @@ from app.database import get_db
 from app.dependencies import require_admin
 from app.models.user import User
 from app.schemas.event import AddSeatsRequest, EventCreate, EventResponse, EventUpdate
-from app.services import event_service
+from app.schemas.venue import EventSeatsResponse
+from app.services import event_service, venue_service
 
 router = APIRouter(prefix="/api/events", tags=["events"])
 
@@ -69,6 +70,14 @@ def get_event(event_id: uuid.UUID, db: Session = Depends(get_db)):
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
 
 
+@router.get("/{event_id}/seats", response_model=EventSeatsResponse)
+def get_event_seats(event_id: uuid.UUID, db: Session = Depends(get_db)):
+    try:
+        return venue_service.get_event_seats(db, event_id)
+    except NotFoundError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+
+
 @router.post("", response_model=EventResponse, status_code=status.HTTP_201_CREATED)
 def create_event(
     payload: EventCreate,
@@ -77,6 +86,8 @@ def create_event(
 ):
     try:
         return event_service.create_event(db, payload)
+    except NotFoundError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
     except ConflictError as exc:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
 
