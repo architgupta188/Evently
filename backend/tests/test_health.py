@@ -73,3 +73,19 @@ def test_live_postgresql_connection_and_health_endpoint():
     assert response.status_code == 200
     assert response.json() == {"status": "ok", "database": "connected"}
 
+
+def test_unhandled_exception_does_not_leak_stack_trace_or_secrets():
+    from app.main import create_app
+
+    prod_app = create_app()
+
+    @prod_app.get("/_boom")
+    def boom():
+        raise RuntimeError("postgresql://secret_password_leaked")
+
+    client = TestClient(prod_app, raise_server_exceptions=False)
+    res = client.get("/_boom")
+    assert res.status_code == 500
+    assert res.json() == {"detail": "Internal server error"}
+    assert "secret_password_leaked" not in res.text
+
