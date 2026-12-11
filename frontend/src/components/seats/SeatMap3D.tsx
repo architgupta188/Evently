@@ -4,6 +4,7 @@ import { Component, useEffect, useRef, useState, type ReactNode } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import type { EventSeatsResponse, SeatItem } from "../../types/domain";
+import { formatCurrency } from "../../utils/format";
 
 function supportsWebGL(): boolean {
   try {
@@ -49,14 +50,14 @@ function CameraControls({
     const controls = new OrbitControls(camera, gl.domElement);
     controls.enableDamping = true;
     controls.dampingFactor = 0.08;
-    controls.minDistance = 6;
+    controls.minDistance = 6.5;
     controls.maxDistance = 26;
     controls.maxPolarAngle = Math.PI / 2.15;
     controls.touches = {
       ONE: THREE.TOUCH.ROTATE,
       TWO: THREE.TOUCH.DOLLY_PAN,
     };
-    controls.target.set(0, 0.8, 1.8);
+    controls.target.set(0, 0.8, 1.6);
     controls.update();
     controlsRef.current = controls;
     return () => {
@@ -66,8 +67,8 @@ function CameraControls({
 
   useEffect(() => {
     if (!controlsRef.current) return;
-    camera.position.set(0, 10.5, 15.5);
-    controlsRef.current.target.set(0, 0.8, 1.8);
+    camera.position.set(0, 10.5, 16);
+    controlsRef.current.target.set(0, 0.8, 1.6);
     controlsRef.current.update();
   }, [resetCount, camera]);
 
@@ -76,7 +77,7 @@ function CameraControls({
     const offset = camera.position.clone().sub(controlsRef.current.target);
     const factor = zoomAction.dir > 0 ? 0.82 : 1.22;
     offset.multiplyScalar(factor);
-    if (offset.length() >= 6 && offset.length() <= 26) {
+    if (offset.length() >= 6.5 && offset.length() <= 26) {
       camera.position.copy(controlsRef.current.target).add(offset);
       controlsRef.current.update();
     }
@@ -103,23 +104,34 @@ function SeatMesh3D({
   onHover: (seat: SeatItem | null) => void;
 }) {
   const groupRef = useRef<THREE.Group>(null);
+  const pulseRef = useRef<THREE.Mesh>(null);
   const isBooked = seat.status === "booked";
 
-  useFrame((_, delta) => {
+  useFrame((state, delta) => {
     if (!groupRef.current) return;
-    const targetY = seat.posY + (isSelected ? 0.28 : isHovered && !isBooked ? 0.14 : 0);
-    const targetScale = isSelected ? 1.18 : isHovered && !isBooked ? 1.12 : 1;
+    const bob = isSelected ? Math.sin(state.clock.elapsedTime * 3.5) * 0.05 : 0;
+    const targetY =
+      seat.posY + (isSelected ? 0.32 + bob : isHovered && !isBooked ? 0.16 : 0);
+    const targetScale = isSelected ? 1.2 : isHovered && !isBooked ? 1.12 : 1;
     const step = Math.min(1, delta * 12);
     groupRef.current.position.y += (targetY - groupRef.current.position.y) * step;
     const nextScale =
       groupRef.current.scale.x + (targetScale - groupRef.current.scale.x) * step;
     groupRef.current.scale.setScalar(nextScale);
+
+    if (pulseRef.current) {
+      pulseRef.current.visible = isSelected;
+      if (isSelected) {
+        const s = 1 + Math.sin(state.clock.elapsedTime * 4) * 0.1;
+        pulseRef.current.scale.set(s, s, 1);
+      }
+    }
   });
 
   const bodyColor = isBooked
-    ? "#475569"
+    ? "#334155"
     : isSelected
-      ? "#F97316"
+      ? "#FF6B00"
       : seat.colorHex;
 
   return (
@@ -142,26 +154,40 @@ function SeatMesh3D({
         }
       }}
     >
+      {/* Glowing selection halo under selected seats */}
+      <mesh
+        ref={pulseRef}
+        rotation={[-Math.PI / 2, 0, 0]}
+        position={[0, 0.02, 0]}
+        visible={isSelected}
+      >
+        <ringGeometry args={[0.42, 0.56, 24]} />
+        <meshBasicMaterial color="#EC4899" transparent opacity={0.85} />
+      </mesh>
+
       {/* Seat cushion */}
-      <mesh position={[0, 0.18, 0]} castShadow receiveShadow>
-        <boxGeometry args={[0.72, 0.22, 0.65]} />
+      <mesh position={[0, 0.18, 0]}>
+        <boxGeometry args={[0.74, 0.22, 0.66]} />
         <meshStandardMaterial
           color={bodyColor}
-          emissive={isSelected ? "#F97316" : "#000000"}
-          emissiveIntensity={isSelected ? 0.45 : 0}
-          roughness={0.35}
-          metalness={0.15}
+          emissive={
+            isSelected ? "#FF6B00" : isHovered && !isBooked ? seat.colorHex : "#000000"
+          }
+          emissiveIntensity={isSelected ? 0.65 : isHovered ? 0.35 : 0.08}
+          roughness={0.32}
+          metalness={0.22}
         />
       </mesh>
+
       {/* Backrest */}
-      <mesh position={[0, 0.48, 0.26]} castShadow receiveShadow>
-        <boxGeometry args={[0.72, 0.48, 0.14]} />
+      <mesh position={[0, 0.48, 0.26]}>
+        <boxGeometry args={[0.74, 0.48, 0.14]} />
         <meshStandardMaterial
           color={bodyColor}
-          emissive={isSelected ? "#F97316" : "#000000"}
-          emissiveIntensity={isSelected ? 0.35 : 0}
-          roughness={0.4}
-          metalness={0.15}
+          emissive={isSelected ? "#FF6B00" : "#000000"}
+          emissiveIntensity={isSelected ? 0.45 : 0.05}
+          roughness={0.38}
+          metalness={0.22}
         />
       </mesh>
     </group>
@@ -181,15 +207,16 @@ export function SeatMap3D({
   onHoverSeat: (seat: SeatItem | null) => void;
   onFallbackTo2D: () => void;
 }) {
-  const [hoveredId, setHoveredId] = useState<string | null>(null);
+  const [hoveredSeat, setHoveredSeat] = useState<SeatItem | null>(null);
   const [zoomAction, setZoomAction] = useState({ dir: 0, tick: 0 });
   const [resetCount, setResetCount] = useState(0);
 
   const webglOk = supportsWebGL();
+  const isComedy = seatMap.layoutType === "comedy_club";
 
   const fallbackUI = (
-    <div className="flex h-[380px] flex-col items-center justify-center rounded-2xl border border-[#E7E5E4] bg-[#0F172A] p-6 text-center text-white">
-      <p className="text-base font-semibold">3D WebGL view unavailable</p>
+    <div className="flex h-[380px] flex-col items-center justify-center rounded-2xl border border-slate-700 bg-[#0B0F1A] p-6 text-center text-[#F8FAFC]">
+      <p className="font-display text-base font-bold">3D WebGL view unavailable</p>
       <p className="mt-1 max-w-md text-xs text-slate-400">
         Your current browser context does not expose a WebGL canvas. Switch back
         to 2D SVG view to pick seats smoothly.
@@ -197,7 +224,7 @@ export function SeatMap3D({
       <button
         type="button"
         onClick={onFallbackTo2D}
-        className="mt-4 rounded-xl bg-[#F97316] px-4 py-2 text-xs font-semibold text-white hover:bg-[#EA580C]"
+        className="neon-gradient-btn mt-4 rounded-xl px-4 py-2 text-xs font-semibold text-white"
       >
         Switch to 2D View
       </button>
@@ -211,23 +238,27 @@ export function SeatMap3D({
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="text-xs font-medium text-[#737373]">
-          Drag to orbit • Pinch or scroll to zoom • Tap a seat to select
+        <span className="text-xs font-medium text-slate-400">
+          Drag to orbit auditorium • Scroll or pinch to zoom • Tap a seat to select
         </span>
         <div className="flex items-center gap-1.5">
           <button
             type="button"
-            onClick={() => setZoomAction((prev) => ({ dir: -1, tick: prev.tick + 1 }))}
+            onClick={() =>
+              setZoomAction((prev) => ({ dir: -1, tick: prev.tick + 1 }))
+            }
             aria-label="Zoom out 3D venue"
-            className="rounded-lg border border-[#E7E5E4] bg-white p-1.5 text-[#171717] transition hover:bg-stone-50"
+            className="rounded-lg border border-slate-700 bg-[#1E293B] p-1.5 text-slate-200 transition hover:border-slate-500 hover:text-white"
           >
             <ZoomOut className="h-4 w-4" />
           </button>
           <button
             type="button"
-            onClick={() => setZoomAction((prev) => ({ dir: 1, tick: prev.tick + 1 }))}
+            onClick={() =>
+              setZoomAction((prev) => ({ dir: 1, tick: prev.tick + 1 }))
+            }
             aria-label="Zoom in 3D venue"
-            className="rounded-lg border border-[#E7E5E4] bg-white p-1.5 text-[#171717] transition hover:bg-stone-50"
+            className="rounded-lg border border-slate-700 bg-[#1E293B] p-1.5 text-slate-200 transition hover:border-slate-500 hover:text-white"
           >
             <ZoomIn className="h-4 w-4" />
           </button>
@@ -235,7 +266,7 @@ export function SeatMap3D({
             type="button"
             onClick={() => setResetCount((c) => c + 1)}
             aria-label="Reset 3D camera"
-            className="rounded-lg border border-[#E7E5E4] bg-white p-1.5 text-[#737373] transition hover:text-[#171717]"
+            className="rounded-lg border border-slate-700 bg-[#1E293B] p-1.5 text-slate-400 transition hover:border-slate-500 hover:text-white"
           >
             <RotateCcw className="h-4 w-4" />
           </button>
@@ -243,48 +274,140 @@ export function SeatMap3D({
       </div>
 
       <CanvasErrorBoundary fallback={fallbackUI}>
-        <div className="h-[420px] w-full overflow-hidden rounded-2xl border border-slate-800 bg-[#0B1120]">
-          <Canvas
-            shadows
-            camera={{ position: [0, 10.5, 15.5], fov: 45 }}
-            dpr={[1, 2]}
-          >
-            <color attach="background" args={["#0B1120"]} />
-            <ambientLight intensity={0.65} />
-            <directionalLight position={[8, 15, 10]} intensity={1.1} castShadow />
-            <pointLight position={[0, 4.5, -5.5]} intensity={18} color="#F97316" />
+        <div className="relative h-[430px] w-full overflow-hidden rounded-2xl border border-slate-700/80 bg-[#070A12]">
+          {/* Live 3D Hover HUD */}
+          {hoveredSeat ? (
+            <div className="pointer-events-none absolute left-3 top-3 z-10 rounded-xl border border-[#FF6B00]/50 bg-[#0B0F1A]/90 px-3 py-1.5 text-xs text-[#F8FAFC] backdrop-blur">
+              <strong className="text-[#FF6B00]">{hoveredSeat.label}</strong> •{" "}
+              {hoveredSeat.sectionName} • {formatCurrency(hoveredSeat.price)}
+            </div>
+          ) : null}
 
-            {/* Venue Floor */}
-            <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.02, 2]} receiveShadow>
-              <planeGeometry args={[26, 22]} />
+          <Canvas camera={{ position: [0, 10.5, 16], fov: 44 }} dpr={[1, 2]}>
+            <color attach="background" args={["#070A12"]} />
+            <fog attach="fog" args={["#070A12", 18, 38]} />
+            <ambientLight intensity={0.65} />
+            <directionalLight position={[8, 15, 10]} intensity={1.1} />
+            <pointLight position={[0, 5.2, -5.8]} intensity={24} color="#FF6B00" />
+            <pointLight position={[-6, 4.5, -4.5]} intensity={14} color="#8B5CF6" />
+            <pointLight position={[6, 4.5, -4.5]} intensity={14} color="#EC4899" />
+
+            {/* Auditorium Floor */}
+            <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.02, 2]}>
+              <planeGeometry args={[30, 26]} />
+              <meshStandardMaterial color="#0B0F1A" roughness={0.88} />
+            </mesh>
+
+            {/* Acoustic Side & Rear Auditorium Walls */}
+            <mesh position={[-12, 3.2, 2]}>
+              <boxGeometry args={[0.3, 6.4, 24]} />
+              <meshStandardMaterial color="#111827" roughness={0.85} />
+            </mesh>
+            <mesh position={[12, 3.2, 2]}>
+              <boxGeometry args={[0.3, 6.4, 24]} />
+              <meshStandardMaterial color="#111827" roughness={0.85} />
+            </mesh>
+            <mesh position={[0, 3.2, 11.5]}>
+              <boxGeometry args={[24, 6.4, 0.3]} />
               <meshStandardMaterial color="#0F172A" roughness={0.9} />
             </mesh>
 
-            {/* Stage Platform */}
-            <group position={[0, 0.35, -5.6]}>
-              <mesh receiveShadow castShadow>
-                <boxGeometry args={[10.5, 0.7, 3.2]} />
-                <meshStandardMaterial color="#1E293B" roughness={0.5} />
+            {/* Illuminated Stage Platform + Velvet Drapes / LED Backdrop */}
+            <group position={[0, 0.35, -5.8]}>
+              <mesh>
+                <boxGeometry args={[12.5, 0.72, 3.6]} />
+                <meshStandardMaterial color="#1E293B" roughness={0.45} metalness={0.2} />
               </mesh>
-              <mesh position={[0, 0.37, 1.56]}>
-                <boxGeometry args={[10.5, 0.08, 0.12]} />
+              <mesh position={[0, 0.38, 1.76]}>
+                <boxGeometry args={[12.5, 0.1, 0.12]} />
                 <meshStandardMaterial
-                  color="#F97316"
-                  emissive="#F97316"
-                  emissiveIntensity={1.2}
+                  color="#FF6B00"
+                  emissive="#FF6B00"
+                  emissiveIntensity={1.5}
                 />
               </mesh>
+
+              {/* Glowing Stage Backdrop */}
+              <mesh position={[0, 2.2, -1.65]}>
+                <boxGeometry args={[10.5, 3.3, 0.18]} />
+                <meshStandardMaterial
+                  color="#1E1B4B"
+                  emissive={isComedy ? "#EC4899" : "#8B5CF6"}
+                  emissiveIntensity={0.45}
+                  roughness={0.4}
+                />
+              </mesh>
+
+              {/* Dramatic Volumetric Light Cones */}
+              <mesh position={[-3.2, 2.5, 0.2]} rotation={[0.15, 0, -0.15]}>
+                <coneGeometry args={[1.6, 4.4, 20, 1, true]} />
+                <meshBasicMaterial
+                  color="#8B5CF6"
+                  transparent
+                  opacity={0.08}
+                  side={THREE.DoubleSide}
+                />
+              </mesh>
+              <mesh position={[0, 2.6, 0.3]} rotation={[0.12, 0, 0]}>
+                <coneGeometry args={[1.8, 4.5, 20, 1, true]} />
+                <meshBasicMaterial
+                  color="#FF6B00"
+                  transparent
+                  opacity={0.09}
+                  side={THREE.DoubleSide}
+                />
+              </mesh>
+              <mesh position={[3.2, 2.5, 0.2]} rotation={[0.15, 0, 0.15]}>
+                <coneGeometry args={[1.6, 4.4, 20, 1, true]} />
+                <meshBasicMaterial
+                  color="#EC4899"
+                  transparent
+                  opacity={0.08}
+                  side={THREE.DoubleSide}
+                />
+              </mesh>
+
+              {/* Comedy Mic Stand or Concert Speaker Stacks */}
+              {isComedy ? (
+                <group position={[0, 0.95, 0.7]}>
+                  <mesh position={[0, 0.55, 0]}>
+                    <cylinderGeometry args={[0.04, 0.04, 1.15, 10]} />
+                    <meshStandardMaterial color="#E2E8F0" metalness={0.7} roughness={0.2} />
+                  </mesh>
+                  <mesh position={[0, 1.16, 0]}>
+                    <sphereGeometry args={[0.11, 12, 12]} />
+                    <meshStandardMaterial color="#F8FAFC" emissive="#EC4899" emissiveIntensity={0.4} />
+                  </mesh>
+                </group>
+              ) : (
+                <>
+                  <mesh position={[-5.1, 1.35, 0]}>
+                    <boxGeometry args={[1.1, 2.0, 0.9]} />
+                    <meshStandardMaterial color="#0F172A" metalness={0.3} roughness={0.6} />
+                  </mesh>
+                  <mesh position={[5.1, 1.35, 0]}>
+                    <boxGeometry args={[1.1, 2.0, 0.9]} />
+                    <meshStandardMaterial color="#0F172A" metalness={0.3} roughness={0.6} />
+                  </mesh>
+                </>
+              )}
             </group>
+
+            {/* Neon Center Aisle Strip */}
+            <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, 2.4]}>
+              <planeGeometry args={[0.14, 10.5]} />
+              <meshBasicMaterial color="#EC4899" transparent opacity={0.45} />
+            </mesh>
 
             {seatMap.seats.map((seat) => (
               <SeatMesh3D
                 key={seat.id}
                 seat={seat}
                 isSelected={selectedIds.has(seat.id)}
-                isHovered={hoveredId === seat.id}
+                isHovered={hoveredSeat?.id === seat.id}
                 onToggle={onToggleSeat}
                 onHover={(hovered) => {
-                  setHoveredId(hovered ? hovered.id : null);
+                  setHoveredSeat(hovered);
                   onHoverSeat(hovered);
                 }}
               />

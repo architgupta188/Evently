@@ -9,7 +9,7 @@ export function AvailabilityLabel({
 }) {
   if (isEventStarted(startsAt)) {
     return (
-      <span className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full bg-stone-100 px-2.5 py-1 text-xs font-medium text-[#737373]">
+      <span className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full border border-slate-700 bg-slate-800/80 px-2.5 py-1 text-xs font-medium text-slate-400">
         Event started
       </span>
     );
@@ -17,7 +17,7 @@ export function AvailabilityLabel({
 
   if (availableSeats <= 0) {
     return (
-      <span className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full bg-red-50 px-2.5 py-1 text-xs font-semibold text-red-700">
+      <span className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full border border-red-500/40 bg-red-500/15 px-2.5 py-1 text-xs font-semibold text-red-300">
         Sold out
       </span>
     );
@@ -26,10 +26,10 @@ export function AvailabilityLabel({
   const lowStock = availableSeats <= 10;
   return (
     <span
-      className={`inline-flex shrink-0 items-center whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold ${
+      className={`inline-flex shrink-0 items-center whitespace-nowrap rounded-full border px-2.5 py-1 text-xs font-semibold ${
         lowStock
-          ? "bg-orange-50 text-[#EA580C]"
-          : "bg-emerald-50 text-emerald-700"
+          ? "border-[#FF6B00]/50 bg-[#FF6B00]/15 text-[#FDBA74]"
+          : "border-emerald-500/40 bg-emerald-500/15 text-emerald-300"
       }`}
     >
       {availableSeats} seats left

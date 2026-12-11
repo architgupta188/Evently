@@ -11,10 +11,10 @@
 
 | Layer | Command | Result | Duration | Notes |
 |---|---|---|---|---|
-| Backend integration & unit tests | `cd backend && .venv/bin/pytest` | **42 passed, 0 failed** | 3.30s | Executed against live PostgreSQL 17 `evently_test` with Alembic migration `01956e4fc6b5` applied; `503` health test mocks DB failure and S3 adapter test verifies missing-config `ValueError` |
-| Frontend component & unit tests | `cd frontend && npm run test` | **20 passed, 0 failed** (9 files) | 1.97s | Service/API modules mocked per `FRONTEND_SCHEMA.md`; WebGL 3D view verified with clean headless fallback in jsdom and full WebGL scene in Chrome |
-| Frontend production build | `cd frontend && npm run build` | **Passed** | 1.29s | `tsc -b` strict TypeScript check + Vite bundle |
-| Live Chrome E2E & screenshots | Chrome DevTools E2E on `http://localhost:5173` | **All core + expansion flows passed** | — | Verified `Live Concerts`/`Stand-up Comedy` filters, zone availability bars, 2D SVG & 3D WebGL seat selection, QR digital tickets, `/my-bookings` QR modal, and `390×844` mobile layout against live FastAPI + PostgreSQL 17 |
+| Backend integration & unit tests | `cd backend && .venv/bin/pytest` | **42 passed, 0 failed** | 3.23s | Executed against live PostgreSQL 17 `evently_test` with Alembic migration `01956e4fc6b5` applied; `503` health test mocks DB failure and S3 adapter test verifies missing-config `ValueError` |
+| Frontend component & unit tests | `cd frontend && npm run test` | **23 passed, 0 failed** (10 files) | 2.25s | Service/API modules mocked per `FRONTEND_SCHEMA.md`; WebGL 3D view verified with clean headless fallback in jsdom |
+| Frontend production build | `cd frontend && npm run build` | **Passed** | 1.52s | `tsc -b` strict TypeScript check + Vite bundle (Dark Neon UI + Framer Motion + Three.js) |
+| Live Chrome E2E (Pre-redesign functional baseline) | Chrome DevTools E2E on `http://localhost:5173` | **All core + expansion flows passed** | — | Verified category filtering, zone availability, 2D/3D seat selection, QR ticket & mobile layout prior to Dark Neon UI redesign; post-redesign Chrome DevTools run was blocked on `chrome://inspect/#remote-debugging` (`DevToolsActivePort` not active) |
 
 ---
 
@@ -76,7 +76,7 @@
 
 ---
 
-## Frontend Test Coverage (`20 tests` across 9 files in `frontend/tests/`)
+## Frontend Test Coverage (`23 tests` across 10 files in `frontend/tests/`)
 
 - `tests/App.test.tsx` (1): Renders Evently shell and hero headline.
 - `tests/format.test.ts` (1): INR (`₹`) formatting (`₹999.00`, `₹1,998.50`, `₹0.00`).
@@ -87,6 +87,7 @@
 - `tests/CheckoutAndBookings.test.tsx` (2): Validates quantity bounds before submit, renders simulated checkout notice and confirmed Booking ID, confirms cancellation via dialog, and handles cancel API errors.
 - `tests/AdminDashboard.test.tsx` (3): Renders admin metrics (`Total Events`, `Total Bookings`, `Available Seats`), adds seats, displays `409` delete conflict errors, creates new events, and uploads event posters via `FormData`.
 - `tests/SeatSelection.test.tsx` (3): Verifies `Live Concerts` and `Stand-up Comedy` category filter pills, 2D SVG seat select/deselect with hover inspector and automatic INR total recalculation, 2D/3D view toggle, seat-level booking payload `{ seatIds }` and QR ticket display, zone availability progress bar on `EventDetailsPage`, and the `My Bookings` Digital Ticket QR modal.
+- `tests/ModernizationFeatures.test.tsx` (3): Verifies Dark Neon separate `Live Concerts` & `Stand-up Comedy` sections, Featured Spotlight banner, curated event posters, Wishlist toggle + filter, smart `For You` recommendations, Event Countdown blocks, Waitlist alert signup + Header Bell notifications popover, `2 Together` Group Booking adjacent seat selection, Stage Sightline Preview, and `Download QR` export.
 
 ---
 

@@ -1,6 +1,6 @@
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { OrderSummary } from "../components/bookings/OrderSummary";
 import { SimulatedCheckoutNotice } from "../components/bookings/SimulatedCheckoutNotice";
 import { TicketQuantitySelector } from "../components/bookings/TicketQuantitySelector";
@@ -14,6 +14,7 @@ import { formatEventDate, isEventStarted } from "../utils/format";
 
 export function CheckoutPage() {
   const { eventId } = useParams<{ eventId: string }>();
+  const [searchParams] = useSearchParams();
   const { token } = useAuth();
   const navigate = useNavigate();
 
@@ -28,6 +29,8 @@ export function CheckoutPage() {
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
+  const preselectedParam = searchParams.get("seats") ?? "";
+
   useEffect(() => {
     if (!eventId) return;
     let active = true;
@@ -40,9 +43,18 @@ export function CheckoutPage() {
       getEventSeats(eventId).catch(() => null),
     ])
       .then(([eventData, seatData]) => {
-        if (active) {
-          setEvent(eventData);
-          setSeatMap(seatData && seatData.seats.length > 0 ? seatData : null);
+        if (!active) return;
+        setEvent(eventData);
+        const validMap = seatData && seatData.seats.length > 0 ? seatData : null;
+        setSeatMap(validMap);
+        if (validMap && preselectedParam) {
+          const requestedIds = new Set(preselectedParam.split(","));
+          const matched = validMap.seats.filter(
+            (s) => s.status === "available" && requestedIds.has(s.id)
+          );
+          if (matched.length > 0) {
+            setSelectedSeats(matched);
+          }
         }
       })
       .catch((err) => {
@@ -57,19 +69,19 @@ export function CheckoutPage() {
     return () => {
       active = false;
     };
-  }, [eventId]);
+  }, [eventId, preselectedParam]);
 
   if (loading) {
     return (
-      <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
-        <LoadingState message="Preparing checkout..." />
+      <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
+        <LoadingState message="Loading interactive auditorium & seat map..." />
       </div>
     );
   }
 
   if (loadError || !event) {
     return (
-      <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
+      <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
         <ErrorState message={loadError ?? "Event not found"} />
       </div>
     );
@@ -89,6 +101,12 @@ export function CheckoutPage() {
         ? prev.filter((item) => item.id !== seat.id)
         : [...prev, seat]
     );
+  };
+
+  const handleSelectGroup = (group: SeatItem[]) => {
+    setValidationError(null);
+    setSubmitError(null);
+    setSelectedSeats(group);
   };
 
   const validateQuantity = (raw: string): number | null => {
@@ -169,27 +187,72 @@ export function CheckoutPage() {
     }
   };
 
-  return (
-    <div className={`mx-auto px-4 py-8 sm:px-6 ${hasSeatMap ? "max-w-6xl" : "max-w-4xl"}`}>
-      <Link
-        to={`/events/${event.id}`}
-        className="inline-flex items-center gap-1.5 text-sm font-medium text-[#737373] hover:text-[#171717]"
-      >
-        <ArrowLeft className="h-4 w-4" />
-        Back to event details
-      </Link>
+  const reviewReady = hasSeatMap ? selectedSeats.length > 0 : parsedQty > 0;
 
-      <h1 className="mt-4 text-2xl font-bold tracking-tight text-[#171717] sm:text-3xl">
+  return (
+    <div
+      className={`mx-auto px-4 py-8 sm:px-6 ${hasSeatMap ? "max-w-6xl" : "max-w-5xl"}`}
+    >
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <Link
+          to={`/events/${event.id}`}
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-400 transition hover:text-white"
+        >
+          <ArrowLeft className="h-4 w-4" />
+          Back to event details
+        </Link>
+
+        {/* Reference-inspired 3-step Checkout Stepper */}
+        <ol
+          aria-label="Checkout progress"
+          className="flex items-center gap-2 text-xs font-semibold sm:gap-4"
+        >
+          <li className="flex items-center gap-1.5 text-[#F8FAFC]">
+            <span className="neon-gradient-btn flex h-5 w-5 items-center justify-center rounded-full text-[11px] text-white">
+              {reviewReady ? <Check className="h-3 w-3" /> : "1"}
+            </span>
+            <span>Select Seats</span>
+          </li>
+          <span className="h-px w-6 bg-slate-700" aria-hidden="true" />
+          <li
+            className={`flex items-center gap-1.5 ${
+              reviewReady ? "text-[#F8FAFC]" : "text-slate-500"
+            }`}
+          >
+            <span
+              className={`flex h-5 w-5 items-center justify-center rounded-full text-[11px] ${
+                reviewReady
+                  ? "bg-[#8B5CF6] text-white"
+                  : "border border-slate-700 bg-[#1E293B] text-slate-400"
+              }`}
+            >
+              2
+            </span>
+            <span>Review</span>
+          </li>
+          <span className="h-px w-6 bg-slate-700" aria-hidden="true" />
+          <li className="flex items-center gap-1.5 text-slate-500">
+            <span className="flex h-5 w-5 items-center justify-center rounded-full border border-slate-700 bg-[#1E293B] text-[11px] text-slate-400">
+              3
+            </span>
+            <span>Confirm</span>
+          </li>
+        </ol>
+      </div>
+
+      <h1 className="mt-4 font-display text-2xl font-extrabold tracking-tight text-[#F8FAFC] sm:text-3xl">
         Complete your reservation
       </h1>
-      <p className="mt-1 text-sm text-[#737373]">
+      <p className="mt-1 text-sm text-slate-400">
         {event.name} • {event.venue} • {formatEventDate(event.startsAt)}
       </p>
 
-      <div className={`mt-6 grid grid-cols-1 gap-6 ${hasSeatMap ? "lg:grid-cols-12" : "lg:grid-cols-5"}`}>
+      <div
+        className={`mt-6 grid grid-cols-1 gap-6 ${hasSeatMap ? "lg:grid-cols-12" : "lg:grid-cols-5"}`}
+      >
         <form
           onSubmit={handleConfirm}
-          className={`space-y-6 rounded-2xl border border-[#E7E5E4] bg-white p-6 shadow-xs ${hasSeatMap ? "lg:col-span-8" : "lg:col-span-3"}`}
+          className={`space-y-6 rounded-3xl border border-slate-700/70 bg-[#111827]/90 p-5 shadow-2xl backdrop-blur-xl sm:p-6 ${hasSeatMap ? "lg:col-span-8" : "lg:col-span-3"}`}
           noValidate
         >
           <SimulatedCheckoutNotice />
@@ -202,9 +265,10 @@ export function CheckoutPage() {
                 seatMap={seatMap}
                 selectedSeats={selectedSeats}
                 onToggleSeat={handleToggleSeat}
+                onSelectGroup={handleSelectGroup}
               />
               {validationError ? (
-                <p className="text-xs font-medium text-red-600" role="alert">
+                <p className="text-xs font-medium text-red-400" role="alert">
                   {validationError}
                 </p>
               ) : null}
@@ -221,9 +285,12 @@ export function CheckoutPage() {
           <button
             type="submit"
             disabled={submitting || started || soldOut}
-            className="w-full rounded-xl bg-[#F97316] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#EA580C] disabled:cursor-not-allowed disabled:opacity-50"
+            className="neon-gradient-btn flex w-full items-center justify-center gap-2 rounded-2xl px-6 py-3.5 text-sm font-bold text-white shadow-[0_0_26px_rgba(255,107,0,0.35)] transition hover:scale-[1.01] disabled:cursor-not-allowed disabled:bg-none disabled:bg-slate-800 disabled:text-slate-500 disabled:shadow-none"
           >
             {submitting ? "Confirming seats..." : "Confirm Booking"}
+            {!submitting && !started && !soldOut ? (
+              <ArrowRight className="h-4 w-4" />
+            ) : null}
           </button>
         </form>
 

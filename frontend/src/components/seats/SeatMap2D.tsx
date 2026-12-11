@@ -42,7 +42,8 @@ export function SeatMap2D({
   const spanX = Math.max(maxX - minX, 1);
   const spanZ = Math.max(maxZ - minZ, 1);
 
-  const handleZoomIn = () => setZoom((z) => Math.min(2.2, Number((z + 0.25).toFixed(2))));
+  const handleZoomIn = () =>
+    setZoom((z) => Math.min(2.2, Number((z + 0.25).toFixed(2))));
   const handleZoomOut = () => {
     setZoom((z) => {
       const next = Math.max(1, Number((z - 0.25).toFixed(2)));
@@ -73,7 +74,10 @@ export function SeatMap2D({
     const dy = e.clientY - dragRef.current.startY;
     if (Math.abs(dx) > 4 || Math.abs(dy) > 4) {
       dragRef.current.moved = true;
-      setPan({ x: dragRef.current.originX + dx, y: dragRef.current.originY + dy });
+      setPan({
+        x: dragRef.current.originX + dx,
+        y: dragRef.current.originY + dy,
+      });
     }
   };
 
@@ -84,26 +88,26 @@ export function SeatMap2D({
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="text-xs font-medium text-[#737373]">
-          Tap or click seats to select • Zoom to inspect rows
+        <span className="text-xs font-medium text-slate-400">
+          Tap or click any glowing seat • Pinch or zoom to inspect seat numbers
         </span>
         <div className="flex items-center gap-1.5">
           <button
             type="button"
             onClick={handleZoomOut}
             aria-label="Zoom out 2D map"
-            className="rounded-lg border border-[#E7E5E4] bg-white p-1.5 text-[#171717] transition hover:bg-stone-50"
+            className="rounded-lg border border-slate-700 bg-[#1E293B] p-1.5 text-slate-200 transition hover:border-slate-500 hover:text-white"
           >
             <ZoomOut className="h-4 w-4" />
           </button>
-          <span className="min-w-[3rem] text-center text-xs font-semibold text-[#171717]">
+          <span className="min-w-[3rem] text-center text-xs font-semibold tabular-nums text-[#F8FAFC]">
             {Math.round(zoom * 100)}%
           </span>
           <button
             type="button"
             onClick={handleZoomIn}
             aria-label="Zoom in 2D map"
-            className="rounded-lg border border-[#E7E5E4] bg-white p-1.5 text-[#171717] transition hover:bg-stone-50"
+            className="rounded-lg border border-slate-700 bg-[#1E293B] p-1.5 text-slate-200 transition hover:border-slate-500 hover:text-white"
           >
             <ZoomIn className="h-4 w-4" />
           </button>
@@ -111,7 +115,7 @@ export function SeatMap2D({
             type="button"
             onClick={handleReset}
             aria-label="Reset 2D map view"
-            className="rounded-lg border border-[#E7E5E4] bg-white p-1.5 text-[#737373] transition hover:text-[#171717]"
+            className="rounded-lg border border-slate-700 bg-[#1E293B] p-1.5 text-slate-400 transition hover:border-slate-500 hover:text-white"
           >
             <RotateCcw className="h-4 w-4" />
           </button>
@@ -123,17 +127,17 @@ export function SeatMap2D({
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerUp}
-        className={`relative overflow-hidden rounded-2xl border border-[#E7E5E4] bg-[#0F172A] p-3 select-none ${
+        className={`relative overflow-hidden rounded-2xl border border-slate-700/80 bg-[#0B0F1A] p-3 select-none shadow-inner ${
           zoom > 1 ? "cursor-grab active:cursor-grabbing touch-none" : ""
         }`}
       >
         <div
-          className="relative mx-auto aspect-[4/3] w-full origin-center transition-transform duration-200 ease-out sm:aspect-[16/11] sm:min-h-[340px]"
+          className="relative mx-auto aspect-[4/3] w-full origin-center transition-transform duration-200 ease-out sm:aspect-[16/11] sm:min-h-[360px]"
           style={{
             transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`,
           }}
         >
-          {/* SVG Stage & Zone Arc Backdrop */}
+          {/* SVG Stage & Illuminated Auditorium Backdrop */}
           <svg
             viewBox="0 0 800 550"
             preserveAspectRatio="none"
@@ -141,51 +145,88 @@ export function SeatMap2D({
             aria-hidden="true"
           >
             <defs>
-              <linearGradient id="stageGlow" x1="0%" y1="0%" x2="0%" y2="100%">
-                <stop offset="0%" stopColor="#F97316" stopOpacity="0.85" />
-                <stop offset="100%" stopColor="#F97316" stopOpacity="0.15" />
+              <linearGradient id="stageNeonGlow" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stopColor="#EC4899" stopOpacity="0.9" />
+                <stop offset="45%" stopColor="#FF6B00" stopOpacity="0.45" />
+                <stop offset="100%" stopColor="#8B5CF6" stopOpacity="0.1" />
               </linearGradient>
+              <radialGradient id="auditoriumAmbience" cx="50%" cy="15%" r="80%">
+                <stop offset="0%" stopColor="#FF6B00" stopOpacity="0.18" />
+                <stop offset="55%" stopColor="#8B5CF6" stopOpacity="0.08" />
+                <stop offset="100%" stopColor="#0B0F1A" stopOpacity="0" />
+              </radialGradient>
             </defs>
+
+            <rect width="800" height="550" fill="url(#auditoriumAmbience)" />
+
+            {/* Curved Auditorium Stage */}
             <path
-              d="M 180 28 Q 400 72 620 28 L 590 78 Q 400 112 210 78 Z"
-              fill="url(#stageGlow)"
-              stroke="#F97316"
-              strokeWidth="2"
+              d="M 165 24 Q 400 70 635 24 L 600 84 Q 400 116 200 84 Z"
+              fill="url(#stageNeonGlow)"
+              stroke="#FF6B00"
+              strokeWidth="2.5"
             />
             <text
               x="400"
-              y="62"
+              y="60"
               textAnchor="middle"
-              fill="#FFFFFF"
+              fill="#F8FAFC"
               fontSize="15"
-              fontWeight="700"
-              letterSpacing="4"
+              fontWeight="800"
+              letterSpacing="5"
             >
               {seatMap.stageLabel}
             </text>
+
+            {/* Zone Divider Bands */}
+            <path
+              d="M 80 250 Q 400 285 720 250"
+              fill="none"
+              stroke="#334155"
+              strokeDasharray="5 5"
+              strokeWidth="1.2"
+            />
+            <path
+              d="M 60 390 Q 400 425 740 390"
+              fill="none"
+              stroke="#334155"
+              strokeDasharray="5 5"
+              strokeWidth="1.2"
+            />
+            <text x="58" y="135" fill="#FF6B00" fontSize="11" fontWeight="700" opacity="0.85">
+              VIP
+            </text>
+            <text x="48" y="295" fill="#38BDF8" fontSize="11" fontWeight="700" opacity="0.85">
+              PREMIUM
+            </text>
+            <text x="46" y="435" fill="#10B981" fontSize="11" fontWeight="700" opacity="0.85">
+              GENERAL
+            </text>
+
+            {/* Center Walkway */}
             <line
               x1="400"
-              y1="105"
+              y1="108"
               x2="400"
-              y2="525"
+              y2="530"
               stroke="#334155"
               strokeDasharray="6 6"
               strokeWidth="1.5"
             />
           </svg>
 
-          {/* Accessible interactive SVG seat buttons */}
+          {/* Interactive Seats */}
           {seats.map((seat) => {
-            const xPct = 10 + ((seat.posX - minX) / spanX) * 80;
+            const xPct = 12 + ((seat.posX - minX) / spanX) * 78;
             const yPct = 26 + ((seat.posZ - minZ) / spanZ) * 66;
             const isBooked = seat.status === "booked";
             const isSelected = selectedIds.has(seat.id);
 
             const fillColor = isBooked
-              ? "#334155"
+              ? "#1E293B"
               : isSelected
-                ? "#F97316"
-                : "#1E293B";
+                ? "#FF6B00"
+                : "#111827";
             const strokeColor = isBooked
               ? "#475569"
               : isSelected
@@ -211,37 +252,47 @@ export function SeatMap2D({
                 style={{ left: `${xPct}%`, top: `${yPct}%` }}
                 className={`group absolute -translate-x-1/2 -translate-y-1/2 rounded-md p-0.5 transition duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
                   isBooked
-                    ? "cursor-not-allowed opacity-55"
+                    ? "cursor-not-allowed opacity-45"
                     : isSelected
-                      ? "z-10 scale-125 drop-shadow-[0_0_8px_rgba(249,115,22,0.8)]"
+                      ? "z-10 scale-125 drop-shadow-[0_0_10px_rgba(255,107,0,0.9)]"
                       : "hover:z-10 hover:scale-125"
                 }`}
               >
                 <svg
-                  width="24"
-                  height="24"
-                  viewBox="0 0 24 24"
-                  className="h-4 w-4 sm:h-6 sm:w-6"
+                  width="26"
+                  height="26"
+                  viewBox="0 0 26 26"
+                  className="h-5 w-5 sm:h-6 sm:w-6"
                   aria-hidden="true"
                 >
                   <rect
                     x="3"
-                    y="4"
-                    width="18"
-                    height="13"
-                    rx="4"
+                    y="3"
+                    width="20"
+                    height="15"
+                    rx="5"
                     fill={fillColor}
                     stroke={strokeColor}
                     strokeWidth="2"
                   />
                   <rect
                     x="5"
-                    y="17"
-                    width="14"
+                    y="19"
+                    width="16"
                     height="4"
                     rx="2"
                     fill={strokeColor}
                   />
+                  <text
+                    x="13"
+                    y="13.5"
+                    textAnchor="middle"
+                    fill={isBooked ? "#64748B" : "#F8FAFC"}
+                    fontSize="8.5"
+                    fontWeight="700"
+                  >
+                    {seat.seatNumber}
+                  </text>
                 </svg>
               </button>
             );

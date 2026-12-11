@@ -10,8 +10,10 @@ Evently is a responsive live-concert and stand-up comedy discovery and interacti
   - **Seat-Level Transactional Concurrency & Cancellation:** Venue layouts organize `venues → seating_sections (VIP / Premium / General) → seats → event_seats → booking_seats`. PostgreSQL transactions lock selected `event_seats` in sorted ID order using `SELECT ... FOR UPDATE`, backed by partial unique index `uq_active_booking_seat` (`WHERE is_active = true`), preventing concurrent double-booking and lock-order deadlocks without relying on frontend state. Prices are stored in exact `Decimal` (`Numeric(10, 2)`), formatted in INR (`₹`), and snapshotted on each booked seat; cancellation frees booked seats once.
   - **Digital Ticket QR Payloads & Event Deletion Integrity:** Confirmed bookings return reserved seat details and deterministic verification payloads (`qr_payload`) alongside UUID Booking Reference IDs. Events with any confirmed or cancelled booking history cannot be deleted (`409 Conflict` + `ON DELETE RESTRICT`).
   - **Poster Storage Adapter:** Admin poster uploads (`POST /api/events/{id}/poster`) validate PNG/JPEG/WebP magic bytes and a 5 MB limit via a configurable `StorageAdapter` (`LocalStorageAdapter` for development; `S3StorageAdapter` for production object storage).
-- **Frontend (React 19 + TypeScript + Vite + Tailwind CSS v4)**
-  - **Customer Experience:** Warm white surfaces (`#FAFAF9` / `#FFFFFF`) with orange accents (`#F97316`), prominent `Live Concerts` and `Stand-up Comedy` category filters, seat availability progress bars and per-zone pricing pills on event details, an interactive **2D SVG** and **3D React Three Fiber / Three.js** seat-selection map at checkout (zoom/pan/orbit, hover seat inspector, automatic INR order total updates, mobile touch support), simulated checkout clearly stating no real payment is charged, confirmation and `My Bookings` **Digital Ticket with QR code (`qrcode.react`)**, and cancellation confirmation modal.
+- **Frontend (React 19 + TypeScript + Vite + Tailwind CSS v4 + Framer Motion + Three.js)**
+  - **Cinematic Dark Neon Theme:** Deep midnight canvas (`#0B0F1A`), dark slate surfaces (`#1E293B` / `#111827`), `#FF6B00` primary orange, `#EC4899` neon pink, `#8B5CF6` electric violet, `Plus Jakarta Sans` headings, and `Inter` body text.
+  - **Homepage Discovery & Personalization:** Concert & comedy hero with showcase cards and curated event artwork (`frontend/public/posters/`), Featured Event Spotlight with live countdown, separate **Live Concerts** and **Stand-up Comedy** sections, trending indicators, wishlist heart toggles + filter, smart `For You` recommendations, and Framer Motion transitions & loading skeletons.
+  - **Event Details, Auditorium Seat Maps & Digital Tickets:** Large cover hero with live countdown (`Days/Hrs/Min/Sec`), `Add to Calendar` (`.ics` + Google Calendar), waitlist seat alerts synced with the navigation bell, animated VIP / Premium / General tier availability cards, top-down **2D SVG** auditorium + **3D React Three Fiber / Three.js** auditorium with **Group Booking** (`2 Together` / `4 Together` + share link) & **Stage Sightline Preview**, animated `Your selection` checkout summary, and downloadable **QR Digital Tickets**.
   - **Admin Experience:** Dark slate dashboard (`#0F172A` / `#1E293B`) displaying `Total Events`, `Total Bookings`, and `Available Seats`, event management table, inline seat-addition dialog, create/edit forms with category presets and optional interactive seating layout + zone price overrides, and poster uploader.
 
 ---
@@ -109,7 +111,7 @@ npm run test
 npm run build
 ```
 
-See [TEST_REPORT.md](TEST_REPORT.md) for the complete breakdown of all 42 backend tests and 20 frontend tests.
+See [TEST_REPORT.md](TEST_REPORT.md) for the complete breakdown of all 42 backend tests and 23 frontend tests.
 
 ---
 

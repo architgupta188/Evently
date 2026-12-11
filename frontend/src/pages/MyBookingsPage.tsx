@@ -60,12 +60,11 @@ export function MyBookingsPage() {
   return (
     <div className="mx-auto max-w-4xl space-y-6 px-4 py-8 sm:px-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-[#171717] sm:text-3xl">
+        <h1 className="font-display text-2xl font-extrabold tracking-tight text-[#F8FAFC] sm:text-3xl">
           My Bookings
         </h1>
-        <p className="mt-1 text-sm text-[#737373]">
-          Review your confirmed reservations or cancel eligible tickets before an
-          event starts.
+        <p className="mt-1 text-sm text-slate-400">
+          Review your confirmed reservations, download QR entry passes, or cancel eligible tickets before an event starts.
         </p>
       </div>
 
@@ -78,11 +77,11 @@ export function MyBookingsPage() {
       ) : bookings.length === 0 ? (
         <EmptyState
           title="No bookings yet"
-          description="Explore upcoming concerts and stand-up comedy shows to book your first ticket in seconds."
+          description="Explore upcoming concerts and stand-up comedy shows to reserve your first seats in seconds."
           action={
             <Link
               to="/"
-              className="rounded-xl bg-[#F97316] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#EA580C]"
+              className="neon-gradient-btn rounded-xl px-5 py-2.5 text-sm font-semibold text-white transition"
             >
               Browse events
             </Link>
@@ -103,7 +102,7 @@ export function MyBookingsPage() {
 
       {ticketBooking ? (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
           role="dialog"
           aria-modal="true"
           aria-label="Digital booking ticket"
@@ -113,7 +112,7 @@ export function MyBookingsPage() {
               type="button"
               onClick={() => setTicketBooking(null)}
               aria-label="Close digital ticket"
-              className="absolute -top-3 -right-3 z-10 flex h-9 w-9 items-center justify-center rounded-full border border-[#E7E5E4] bg-white text-[#171717] shadow-md transition hover:bg-stone-100"
+              className="absolute -top-3 -right-3 z-10 flex h-9 w-9 items-center justify-center rounded-full border border-slate-700 bg-[#1E293B] text-white shadow-md transition hover:bg-slate-700"
             >
               <X className="h-4 w-4" />
             </button>

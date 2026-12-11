@@ -19,7 +19,7 @@ export function TicketQuantitySelector({
     <div>
       <label
         htmlFor="ticket-quantity"
-        className="block text-sm font-medium text-[#171717]"
+        className="block text-sm font-medium text-slate-200"
       >
         Ticket quantity
       </label>
@@ -29,7 +29,7 @@ export function TicketQuantitySelector({
           onClick={() => onChange(String(Math.max(1, (numeric || 1) - 1)))}
           disabled={!canDecrease}
           aria-label="Decrease ticket quantity"
-          className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#E7E5E4] bg-white text-[#171717] transition hover:bg-stone-50 disabled:cursor-not-allowed disabled:opacity-40"
+          className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-700 bg-[#1E293B] text-[#F8FAFC] transition hover:border-slate-500 disabled:cursor-not-allowed disabled:opacity-40"
         >
           <Minus className="h-4 w-4" />
         </button>
@@ -40,7 +40,7 @@ export function TicketQuantitySelector({
           inputMode="numeric"
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          className="h-10 w-24 rounded-xl border border-[#E7E5E4] bg-white px-3 text-center text-base font-semibold text-[#171717] focus:border-[#F97316] focus:outline-none focus:ring-2 focus:ring-[#F97316]/20"
+          className="h-10 w-24 rounded-xl border border-slate-700 bg-[#0B0F1A] px-3 text-center text-base font-semibold text-[#F8FAFC] focus:border-[#FF6B00] focus:outline-none focus:ring-2 focus:ring-[#FF6B00]/25"
         />
 
         <button
@@ -48,18 +48,18 @@ export function TicketQuantitySelector({
           onClick={() => onChange(String((numeric || 0) + 1))}
           disabled={!canIncrease}
           aria-label="Increase ticket quantity"
-          className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#E7E5E4] bg-white text-[#171717] transition hover:bg-stone-50 disabled:cursor-not-allowed disabled:opacity-40"
+          className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-700 bg-[#1E293B] text-[#F8FAFC] transition hover:border-slate-500 disabled:cursor-not-allowed disabled:opacity-40"
         >
           <Plus className="h-4 w-4" />
         </button>
 
-        <span className="text-xs text-[#737373]">
+        <span className="text-xs text-slate-400">
           {maxSeats} seats available
         </span>
       </div>
 
       {error ? (
-        <p role="alert" className="mt-2 text-sm font-medium text-red-600">
+        <p role="alert" className="mt-2 text-sm font-medium text-red-400">
           {error}
         </p>
       ) : null}
