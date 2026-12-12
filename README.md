@@ -1,6 +1,6 @@
 # Evently — Full-Stack Event Ticket Booking System
 
-Evently is a responsive live-concert and stand-up comedy discovery and interactive seat-booking web application built with **React + TypeScript + Tailwind CSS + Three.js (React Three Fiber)** on the frontend and **FastAPI + SQLAlchemy 2.x + Alembic + PostgreSQL 17** on the backend.
+Evently is a responsive live-concert and stand-up comedy discovery and interactive seat-booking web application built with **React + TypeScript + Tailwind CSS + Framer Motion** on the frontend and **FastAPI + SQLAlchemy 2.x + Alembic + PostgreSQL 17** on the backend.
 
 ## Architecture & Key Features
 
@@ -11,11 +11,11 @@ Evently is a responsive live-concert and stand-up comedy discovery and interacti
   - **Seat View Preview, 5-Minute Seat Locks & Smart Waitlist:** `GET /api/events/{id}/seats/{seat_id}/preview` returns seat stage-distance and view-angle metadata; selecting seats acquires a 5-minute PostgreSQL-enforced lock (`POST /api/events/{id}/seat-locks`, `uq_active_seat_lock`, `SEAT_LOCK_SECONDS=300`) converted atomically upon booking or expired cleanly by inline checks & the 30s background worker; sold-out events/sections accept FIFO waitlist requests (`POST /api/events/{id}/waitlist`, up to 4 tickets) with 15-minute in-app notification windows (`WAITLIST_NOTIFICATION_MINUTES=15`, `/api/notifications/me`) without auto-booking.
   - **Digital Ticket QR Payloads & Event Deletion Integrity:** Confirmed bookings return reserved seat details and deterministic verification payloads (`qr_payload`) alongside UUID Booking Reference IDs. Events with any confirmed or cancelled booking history cannot be deleted (`409 Conflict` + `ON DELETE RESTRICT`).
   - **Poster Storage Adapter:** Admin poster uploads (`POST /api/events/{id}/poster`) validate PNG/JPEG/WebP magic bytes and a 5 MB limit via a configurable `StorageAdapter` (`LocalStorageAdapter` for development; `S3StorageAdapter` for production object storage).
-- **Frontend (React 19 + TypeScript + Vite + Tailwind CSS v4 + Framer Motion + Three.js)**
-  - **Cinematic Dark Neon Theme:** Deep midnight canvas (`#0B0F1A`), dark slate surfaces (`#1E293B` / `#111827`), `#FF6B00` primary orange, `#EC4899` neon pink, `#8B5CF6` electric violet, `Plus Jakarta Sans` headings, and `Inter` body text.
-  - **Homepage Discovery & Personalization:** Concert & comedy hero with showcase cards and curated event artwork (`frontend/public/posters/`), Featured Event Spotlight with live countdown, separate **Live Concerts** and **Stand-up Comedy** sections, trending indicators, wishlist heart toggles + filter, smart `For You` recommendations, and Framer Motion transitions & loading skeletons.
-  - **Event Details, Auditorium Seat Maps & Digital Tickets:** Large cover hero with live countdown (`Days/Hrs/Min/Sec`), `Add to Calendar` (`.ics` + Google Calendar), Smart Waitlist & priority notification alerts synced across the Header Bell and My Bookings Waitlist Dashboard, animated VIP / Premium / General tier availability cards, top-down **2D SVG** auditorium + **3D React Three Fiber / Three.js** auditorium with **View from Seat** stage preview modal + sightline ray/POV camera, **SeatLockTimer** 5-minute hold countdown, **Group Booking** (`2 Together` / `4 Together` + share link), animated `Your selection` checkout summary, and downloadable **QR Digital Tickets**.
-  - **Admin Experience:** Dark slate dashboard (`#0F172A` / `#1E293B`) displaying `Total Events`, `Total Bookings`, and `Available Seats`, event management table, inline seat-addition dialog, create/edit forms with category presets and optional interactive seating layout + zone price overrides, and poster uploader.
+- **Frontend (React 19 + TypeScript + Vite + Tailwind CSS v4 + Framer Motion)**
+  - **Warm Cream & Wine Editorial Theme:** Cream canvas (`#F5EDDD`), golden batter highlight surfaces (`#E8D1A7`), elevated card panels (`#FFF9EF`), cocoa ink (`#442D1C`), muted bronze secondary text (`#746347`), terracotta-wine primary CTAs (`#743014`), warm borders (`#D7C5A5`), and `Newsreader` editorial serif + `Plus Jakarta Sans` + `Inter` typography.
+  - **Homepage Discovery & Personalization:** Concert & comedy hero with real live-performance photography (`frontend/public/posters/`), Featured Spotlight with live countdown, separate **Live Concerts** and **Stand-up Comedy** sections, trending indicators, wishlist heart toggles + filter, smart `For You` recommendations, and Framer Motion transitions & loading skeletons.
+  - **Event Details, 2D Seat Map & Digital Tickets:** Large cover hero with live countdown (`Days/Hrs/Min/Sec`), `Add to Calendar` (`.ics` + Google Calendar), Smart Waitlist & priority notification alerts synced across the Header Bell and My Bookings Waitlist Dashboard, animated VIP / Premium / General tier availability cards, top-down **2D SVG** auditorium with **View from Seat** stage sightline preview modal, **SeatLockTimer** 5-minute hold countdown, **Group Booking** (`2 Together` / `4 Together` + share link), animated `Your selection` checkout summary, and downloadable **QR Digital Tickets**.
+  - **Admin Experience:** Espresso cocoa sidebar (`#442D1C`) over warm cream workspace displaying `Total Events`, `Total Bookings`, and `Available Seats`, event management table, inline seat-addition dialog, create/edit forms with category presets and optional interactive seating layout + zone price overrides, and poster uploader.
 
 ---
 
@@ -125,13 +125,13 @@ All user, seat-selection, QR ticket, and admin flows were verified end-to-end in
 |---|---|
 | ![Evently Homepage Desktop](docs/screenshots/home-desktop.png) | ![Evently Event Details](docs/screenshots/event-details.png) |
 
-### Interactive 2D SVG & 3D Seat Selection
-| 2D SVG Seat Map & Auto Total | 3D Three.js Venue View | Mobile 2D Seat Map (`390×844`) |
+### Interactive 2D Seat Selection, Seat Locks & Stage Sightline Preview
+| 2D SVG Seat Map & 5-Min Lock Timer | View from Seat Sightline Modal | Mobile 2D Seat Map (`390×844`) |
 |---|---|---|
-| ![2D SVG Seat Map](docs/screenshots/seat-map-2d.png) | ![3D WebGL Seat Map](docs/screenshots/seat-map-3d.png) | ![Mobile 2D Seat Map](docs/screenshots/seat-map-mobile.png) |
+| ![2D SVG Seat Map](docs/screenshots/seat-map-2d.png) | ![View from Seat Modal](docs/screenshots/seat-view-preview.png) | ![Mobile 2D Seat Map](docs/screenshots/seat-map-mobile.png) |
 
-### Digital QR Ticket, My Bookings & Admin Dashboard
-| Confirmation & QR Ticket | My Bookings & Ticket Modal | Admin Dashboard |
+### Digital QR Ticket, My Bookings Waitlist Dashboard & Admin Dashboard
+| Confirmation & QR Ticket | My Bookings & QR Ticket Modal | Admin Dashboard |
 |---|---|---|
 | ![Booking Confirmation QR](docs/screenshots/booking-confirmation.png) | ![My Bookings QR Modal](docs/screenshots/my-bookings-qr-modal.png) | ![Evently Admin Dashboard](docs/screenshots/admin-dashboard.png) |
 
