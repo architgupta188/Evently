@@ -68,7 +68,7 @@ export function HeroSection() {
               <img
                 src="/posters/concert-indie.jpg"
                 alt=""
-                className="h-56 w-full object-cover sm:h-64"
+                className="h-56 w-full object-cover object-[50%_20%] sm:h-64"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-[#442D1C]/95 via-[#442D1C]/35 to-transparent" />
               <div className="absolute bottom-3 left-3.5 right-3.5">
@@ -89,7 +89,7 @@ export function HeroSection() {
               <img
                 src="/posters/comedy-standup.jpg"
                 alt=""
-                className="h-52 w-full object-cover sm:h-60"
+                className="h-52 w-full object-cover object-top sm:h-60"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-[#442D1C]/95 via-[#442D1C]/35 to-transparent" />
               <div className="absolute bottom-3 left-3.5 right-3.5">

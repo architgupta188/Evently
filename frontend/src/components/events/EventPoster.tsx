@@ -22,7 +22,7 @@ export function EventPoster({
       src={src}
       alt={`${name} poster`}
       loading="lazy"
-      className={`object-cover ${className}`}
+      className={`object-cover object-[50%_20%] ${className}`}
     />
   );
 }
