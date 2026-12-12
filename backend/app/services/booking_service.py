@@ -250,6 +250,11 @@ def book_tickets(
                 .values(status="released")
             )
 
+        from app.services import waitlist_service
+
+        waitlist_service.mark_user_waitlist_fulfilled(
+            db, user_id=user_id, event_id=event.id
+        )
         db.add(BookingHistory(booking_id=booking.id, action="created"))
         db.commit()
     except IntegrityError as exc:
@@ -357,6 +362,10 @@ def cancel_booking(
     except Exception:
         db.rollback()
         raise
+
+    from app.services import waitlist_service
+
+    waitlist_service.process_waitlist_for_event(db, event_id=event.id)
 
     loaded = _load_booking_with_details(db, booking.id)
     return loaded if loaded is not None else booking

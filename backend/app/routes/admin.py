@@ -1,14 +1,18 @@
-from fastapi import APIRouter, Depends, Query
+import uuid
+
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from app.core.exceptions import NotFoundError
 from app.database import get_db
 from app.dependencies import require_admin
 from app.models.booking import Booking
 from app.models.event import Event
 from app.models.user import User
 from app.schemas.event import EventResponse
-from app.services import event_service
+from app.schemas.waitlist import WaitlistProcessResponse
+from app.services import event_service, waitlist_service
 
 router = APIRouter(prefix="/api/admin", tags=["admin"])
 
@@ -40,3 +44,20 @@ def list_admin_events(
     db: Session = Depends(get_db),
 ):
     return event_service.list_all_events(db, limit=limit, offset=offset)
+
+
+@router.post(
+    "/events/{event_id}/waitlist/process",
+    response_model=WaitlistProcessResponse,
+)
+def process_event_waitlist(
+    event_id: uuid.UUID,
+    _: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    try:
+        return waitlist_service.process_waitlist_for_event(db, event_id=event_id)
+    except NotFoundError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)
+        ) from exc

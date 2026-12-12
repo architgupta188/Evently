@@ -17,7 +17,7 @@ from app.schemas.seat_lock import (
     SeatLockReleaseResponse,
     SeatLockResponse,
 )
-from app.services import seat_lock_service
+from app.services import seat_lock_service, waitlist_service
 
 router = APIRouter(tags=["seat-locks"])
 
@@ -69,9 +69,10 @@ def release_my_seat_lock(
     db: Session = Depends(get_db),
 ):
     try:
-        _, result = seat_lock_service.release_seat_lock(
+        event_id, result = seat_lock_service.release_seat_lock(
             db, user_id=current_user.id, lock_id=lock_id
         )
+        waitlist_service.process_waitlist_for_event(db, event_id=event_id)
         return result
     except NotFoundError as exc:
         raise HTTPException(

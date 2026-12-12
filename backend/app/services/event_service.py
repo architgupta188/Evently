@@ -251,6 +251,9 @@ def add_event_seats(db: Session, event_id: uuid.UUID, seats: int) -> Event:
     event.available_seats += seats
     db.commit()
     db.refresh(event)
+    from app.services import waitlist_service
+
+    waitlist_service.process_waitlist_for_event(db, event_id=event.id)
     return event
 
 
