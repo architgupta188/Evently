@@ -49,12 +49,23 @@ export interface SeatItem {
   seatNumber: number;
   label: string;
   price: number;
-  status: "available" | "booked";
+  status: "available" | "booked" | "locked";
   posX: number;
   posY: number;
   posZ: number;
   viewAngle?: number | null;
   stageDistance?: number | null;
+  lockedByMe?: boolean;
+  lockExpiresAt?: string | null;
+}
+
+export interface SeatLockData {
+  lockId: string;
+  eventId: string;
+  seatIds: string[];
+  expiresAt: string;
+  remainingSeconds: number;
+  status: string;
 }
 
 export interface SeatPreviewData {

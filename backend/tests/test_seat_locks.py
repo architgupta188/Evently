@@ -203,3 +203,50 @@ def test_concurrent_seat_lock_requests_allow_only_one_holder(
 
     assert results.count("locked") == 1
     assert results.count("conflict") == 5
+
+
+def test_lock_replacement_and_failed_booking_rollback_preserves_inventory(
+    client, db_session, user_token_factory, admin_headers
+):
+    from sqlalchemy import select
+    from app.models.seat_lock import SeatLock
+
+    event, seats = _create_mapped_event_and_seats(client, admin_headers, code="LOCK-RB")
+    seat1 = seats[0]["id"]
+    seat2 = seats[1]["id"]
+    seat3 = seats[2]["id"]
+
+    u1_headers = user_token_factory(email="replace1@example.com")
+
+    # Lock seat1, then extend/replace selection to [seat1, seat2]
+    first = client.post(
+        f"/api/events/{event['id']}/seat-locks",
+        json={"seat_ids": [seat1]},
+        headers=u1_headers,
+    )
+    assert first.status_code == 201
+
+    second = client.post(
+        f"/api/events/{event['id']}/seat-locks",
+        json={"seat_ids": [seat1, seat2]},
+        headers=u1_headers,
+    )
+    assert second.status_code == 201
+    second_lock_id = second.json()["lock_id"]
+    assert set(second.json()["seat_ids"]) == {seat1, seat2}
+
+    # Attempt booking with seat3 which isn't covered by second_lock_id -> must fail cleanly & roll back
+    fail_book = client.post(
+        f"/api/events/{event['id']}/book",
+        json={"seat_ids": [seat1, seat3], "lock_id": second_lock_id},
+        headers=u1_headers,
+    )
+    assert fail_book.status_code == 409
+
+    # Lock for seat1+seat2 remains intact/active and event available_seats wasn't decremented
+    active_rows = db_session.scalars(
+        select(SeatLock).where(SeatLock.status == "active")
+    ).all()
+    assert {str(r.seat_id) for r in active_rows} == {seat1, seat2}
+    event_after = client.get(f"/api/events/{event['id']}").json()
+    assert event_after["available_seats"] == event["available_seats"]

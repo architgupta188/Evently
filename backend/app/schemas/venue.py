@@ -1,4 +1,5 @@
 import uuid
+from datetime import datetime
 from decimal import Decimal
 
 from pydantic import BaseModel, field_serializer
@@ -59,6 +60,8 @@ class EventSeatItem(BaseModel):
     pos_z: float
     view_angle: float | None = None
     stage_distance: float | None = None
+    locked_by_me: bool = False
+    lock_expires_at: datetime | None = None
 
     @field_serializer("price", when_used="json")
     def serialize_price(self, value: Decimal) -> float:

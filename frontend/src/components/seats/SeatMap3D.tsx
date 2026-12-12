@@ -139,13 +139,15 @@ function SeatMesh3D({
   const groupRef = useRef<THREE.Group>(null);
   const pulseRef = useRef<THREE.Mesh>(null);
   const isBooked = seat.status === "booked";
+  const isLockedOther = seat.status === "locked" && !seat.lockedByMe;
+  const isUnavailable = isBooked || isLockedOther;
 
   useFrame((state, delta) => {
     if (!groupRef.current) return;
     const bob = isSelected ? Math.sin(state.clock.elapsedTime * 3.5) * 0.05 : 0;
     const targetY =
-      seat.posY + (isSelected ? 0.32 + bob : isHovered && !isBooked ? 0.16 : 0);
-    const targetScale = isSelected ? 1.2 : isHovered && !isBooked ? 1.12 : 1;
+      seat.posY + (isSelected ? 0.32 + bob : isHovered && !isUnavailable ? 0.16 : 0);
+    const targetScale = isSelected ? 1.2 : isHovered && !isUnavailable ? 1.12 : 1;
     const step = Math.min(1, delta * 12);
     groupRef.current.position.y += (targetY - groupRef.current.position.y) * step;
     const nextScale =
@@ -163,9 +165,11 @@ function SeatMesh3D({
 
   const bodyColor = isBooked
     ? "#334155"
-    : isSelected
-      ? "#FF6B00"
-      : seat.colorHex;
+    : isLockedOther
+      ? "#6D28D9"
+      : isSelected
+        ? "#FF6B00"
+        : seat.colorHex;
 
   return (
     <group
@@ -173,7 +177,7 @@ function SeatMesh3D({
       position={[seat.posX, seat.posY, seat.posZ]}
       onPointerOver={(e) => {
         e.stopPropagation();
-        document.body.style.cursor = isBooked ? "not-allowed" : "pointer";
+        document.body.style.cursor = isUnavailable ? "not-allowed" : "pointer";
         onHover(seat);
       }}
       onPointerOut={() => {
@@ -182,7 +186,7 @@ function SeatMesh3D({
       }}
       onClick={(e) => {
         e.stopPropagation();
-        if (!isBooked) {
+        if (!isUnavailable) {
           onToggle(seat);
         }
       }}
@@ -206,7 +210,7 @@ function SeatMesh3D({
         <meshStandardMaterial
           color={bodyColor}
           emissive={
-            isSelected ? "#FF6B00" : isHovered && !isBooked ? seat.colorHex : "#000000"
+            isSelected ? "#FF6B00" : isHovered && !isUnavailable ? seat.colorHex : "#000000"
           }
           emissiveIntensity={isSelected ? 0.65 : isHovered ? 0.35 : 0.08}
           roughness={0.32}

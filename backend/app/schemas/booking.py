@@ -12,6 +12,7 @@ from app.schemas.event import parse_strict_int
 class BookingCreate(BaseModel):
     tickets: int | None = None
     seat_ids: list[uuid.UUID] | None = None
+    lock_id: uuid.UUID | None = None
 
     @field_validator("tickets", mode="before")
     @classmethod

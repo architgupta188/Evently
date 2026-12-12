@@ -36,6 +36,7 @@ def book_event_tickets(
             event_id=event_id,
             tickets=payload.tickets,
             seat_ids=payload.seat_ids,
+            lock_id=payload.lock_id,
         )
     except NotFoundError as exc:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc

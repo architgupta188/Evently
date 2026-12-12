@@ -1,5 +1,6 @@
 import math
 import uuid
+from datetime import UTC, datetime
 from decimal import Decimal
 
 from sqlalchemy import or_, select
@@ -7,6 +8,7 @@ from sqlalchemy.orm import Session, joinedload, selectinload
 
 from app.core.exceptions import NotFoundError
 from app.models.event import Event
+from app.models.seat_lock import SeatLock
 from app.models.venue import EventSeat, Seat, SeatingSection, Venue
 from app.schemas.venue import (
     EventSeatItem,
@@ -209,7 +211,14 @@ def list_venues(db: Session) -> list[VenueResponse]:
     return results
 
 
-def get_event_seats(db: Session, event_id: uuid.UUID) -> EventSeatsResponse:
+def get_event_seats(
+    db: Session,
+    event_id: uuid.UUID,
+    *,
+    current_user_id: uuid.UUID | None = None,
+) -> EventSeatsResponse:
+    from app.services.seat_lock_service import expire_stale_seat_locks
+
     event = db.scalar(
         select(Event)
         .options(joinedload(Event.venue_ref))
@@ -217,6 +226,20 @@ def get_event_seats(db: Session, event_id: uuid.UUID) -> EventSeatsResponse:
     )
     if event is None:
         raise NotFoundError("Event not found")
+
+    expire_stale_seat_locks(db, event_id=event_id, commit=True)
+
+    now = datetime.now(UTC)
+    active_locks = {
+        lock.seat_id: lock
+        for lock in db.scalars(
+            select(SeatLock).where(
+                SeatLock.event_id == event_id,
+                SeatLock.status == "active",
+                SeatLock.expires_at > now,
+            )
+        ).all()
+    }
 
     event_seats = list(
         db.scalars(
@@ -239,6 +262,20 @@ def get_event_seats(db: Session, event_id: uuid.UUID) -> EventSeatsResponse:
 
     for es in event_seats:
         sec = es.seat.section
+        lock = active_locks.get(es.id)
+        if es.status == "booked":
+            effective_status = "booked"
+        elif lock is not None:
+            effective_status = "locked"
+        else:
+            effective_status = "available"
+
+        locked_by_me = bool(
+            lock is not None
+            and current_user_id is not None
+            and lock.user_id == current_user_id
+        )
+
         if sec.id not in section_buckets:
             section_buckets[sec.id] = {
                 "id": sec.id,
@@ -252,7 +289,7 @@ def get_event_seats(db: Session, event_id: uuid.UUID) -> EventSeatsResponse:
             }
         bucket = section_buckets[sec.id]
         bucket["total_count"] += 1
-        if es.status == "available":
+        if effective_status == "available":
             bucket["available_count"] += 1
         bucket["prices"].append(es.price)
 
@@ -268,12 +305,14 @@ def get_event_seats(db: Session, event_id: uuid.UUID) -> EventSeatsResponse:
                 seat_number=es.seat.seat_number,
                 label=es.seat.label,
                 price=es.price,
-                status=es.status,
+                status=effective_status,
                 pos_x=es.seat.pos_x,
                 pos_y=es.seat.pos_y,
                 pos_z=es.seat.pos_z,
                 view_angle=es.seat.view_angle,
                 stage_distance=es.seat.stage_distance,
+                locked_by_me=locked_by_me,
+                lock_expires_at=lock.expires_at if lock is not None else None,
             )
         )
 
@@ -292,6 +331,7 @@ def get_event_seats(db: Session, event_id: uuid.UUID) -> EventSeatsResponse:
     ]
 
     total_count = len(seat_items)
+    booked_count = sum(1 for item in seat_items if item.status == "booked")
     available_count = sum(1 for item in seat_items if item.status == "available")
 
     return EventSeatsResponse(
@@ -301,7 +341,7 @@ def get_event_seats(db: Session, event_id: uuid.UUID) -> EventSeatsResponse:
         layout_type=event.venue_ref.layout_type if event.venue_ref else "arena",
         total_seats=total_count,
         available_seats=available_count,
-        booked_seats=total_count - available_count,
+        booked_seats=booked_count,
         sections=sections_out,
         seats=seat_items,
     )

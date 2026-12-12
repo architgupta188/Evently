@@ -2,7 +2,7 @@ import uuid
 from datetime import UTC, datetime
 from decimal import Decimal
 
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, joinedload, selectinload
 
@@ -14,6 +14,7 @@ from app.core.exceptions import (
 )
 from app.models.booking import Booking, BookingHistory
 from app.models.event import Event
+from app.models.seat_lock import SeatLock
 from app.models.venue import BookingSeat, EventSeat, Seat
 
 
@@ -39,6 +40,7 @@ def book_tickets(
     event_id: uuid.UUID,
     tickets: int | None = None,
     seat_ids: list[uuid.UUID] | None = None,
+    lock_id: uuid.UUID | None = None,
 ) -> Booking:
     if seat_ids is None and tickets is None:
         raise BusinessRuleError("Provide either tickets or seat_ids")
@@ -50,6 +52,8 @@ def book_tickets(
         raise BusinessRuleError("Ticket quantity must be a whole number of at least 1")
 
     try:
+        from app.services.seat_lock_service import expire_stale_seat_locks
+
         event = db.scalar(
             select(Event).where(Event.id == event_id).with_for_update()
         )
@@ -59,7 +63,10 @@ def book_tickets(
         if event.starts_at <= datetime.now(UTC):
             raise BusinessRuleError("Cannot book tickets for a past event")
 
+        expire_stale_seat_locks(db, event_id=event_id, commit=False)
+
         locked_seats: list[EventSeat] = []
+        now = datetime.now(UTC)
         if seat_ids is not None:
             unique_ids = sorted(set(seat_ids), key=str)
             locked_seats = list(
@@ -89,6 +96,65 @@ def book_tickets(
                     f"Selected seats are no longer available: {', '.join(labels)}"
                 )
 
+            active_seat_locks = list(
+                db.scalars(
+                    select(SeatLock)
+                    .where(
+                        SeatLock.seat_id.in_(unique_ids),
+                        SeatLock.status == "active",
+                        SeatLock.expires_at > now,
+                    )
+                    .with_for_update()
+                ).all()
+            )
+            if any(lock.user_id != user_id for lock in active_seat_locks):
+                raise ConflictError(
+                    "One or more selected seats are temporarily locked by another user"
+                )
+
+            if lock_id is not None:
+                group_locks = list(
+                    db.scalars(
+                        select(SeatLock)
+                        .where(SeatLock.lock_group_id == lock_id)
+                        .with_for_update()
+                    ).all()
+                )
+                valid_ids = {
+                    lock.seat_id
+                    for lock in group_locks
+                    if lock.user_id == user_id
+                    and lock.event_id == event_id
+                    and lock.status == "active"
+                    and lock.expires_at > now
+                }
+                if not set(unique_ids).issubset(valid_ids):
+                    raise ConflictError(
+                        "Your temporary seat reservation has expired or is invalid. Please select your seats again."
+                    )
+            else:
+                active_by_me = {
+                    lock.seat_id for lock in active_seat_locks if lock.user_id == user_id
+                }
+                missing_active = [sid for sid in unique_ids if sid not in active_by_me]
+                if missing_active:
+                    recent_locks = list(
+                        db.scalars(
+                            select(SeatLock)
+                            .where(
+                                SeatLock.event_id == event_id,
+                                SeatLock.user_id == user_id,
+                                SeatLock.seat_id.in_(missing_active),
+                                SeatLock.status.in_(["active", "expired"]),
+                            )
+                            .order_by(SeatLock.created_at.desc())
+                        ).all()
+                    )
+                    if any(r.status == "expired" for r in recent_locks):
+                        raise ConflictError(
+                            "Your temporary seat lock has expired. Please select your seats again."
+                        )
+
             ticket_count = len(locked_seats)
             if event.available_seats < ticket_count:
                 raise ConflictError("Insufficient seats available")
@@ -107,16 +173,24 @@ def book_tickets(
                 is not None
             )
             if has_seat_map:
+                held_seat_ids = list(
+                    db.scalars(
+                        select(SeatLock.seat_id).where(
+                            SeatLock.event_id == event_id,
+                            SeatLock.status == "active",
+                            SeatLock.expires_at > now,
+                        )
+                    ).all()
+                )
+                stmt = select(EventSeat).where(
+                    EventSeat.event_id == event_id,
+                    EventSeat.status == "available",
+                )
+                if held_seat_ids:
+                    stmt = stmt.where(EventSeat.id.not_in(held_seat_ids))
                 locked_seats = list(
                     db.scalars(
-                        select(EventSeat)
-                        .where(
-                            EventSeat.event_id == event_id,
-                            EventSeat.status == "available",
-                        )
-                        .order_by(EventSeat.id)
-                        .limit(ticket_count)
-                        .with_for_update()
+                        stmt.order_by(EventSeat.id).limit(ticket_count).with_for_update()
                     ).all()
                 )
                 if len(locked_seats) < ticket_count or event.available_seats < ticket_count:
@@ -152,6 +226,28 @@ def book_tickets(
                     seat_price_at_booking=es.price,
                     is_active=True,
                 )
+            )
+
+        if locked_seats:
+            booked_es_ids = [es.id for es in locked_seats]
+            db.execute(
+                update(SeatLock)
+                .where(
+                    SeatLock.event_id == event_id,
+                    SeatLock.user_id == user_id,
+                    SeatLock.seat_id.in_(booked_es_ids),
+                    SeatLock.status == "active",
+                )
+                .values(status="converted")
+            )
+            db.execute(
+                update(SeatLock)
+                .where(
+                    SeatLock.event_id == event_id,
+                    SeatLock.user_id == user_id,
+                    SeatLock.status == "active",
+                )
+                .values(status="released")
             )
 
         db.add(BookingHistory(booking_id=booking.id, action="created"))

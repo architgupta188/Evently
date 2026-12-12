@@ -28,6 +28,8 @@ class Settings(BaseSettings):
     admin_name: str = "Evently Admin"
     admin_email: str | None = None
     admin_password: str | None = None
+    seat_lock_seconds: int = 300
+    waitlist_notification_minutes: int = 15
 
     @property
     def cors_origins(self) -> list[str]:

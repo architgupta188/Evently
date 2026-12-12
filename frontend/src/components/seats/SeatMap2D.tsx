@@ -251,40 +251,52 @@ export function SeatMap2D({
           {seats.map((seat) => {
             const { xPct, yPct } = getSeatPct(seat);
             const isBooked = seat.status === "booked";
+            const isLockedOther = seat.status === "locked" && !seat.lockedByMe;
+            const isDisabled = isBooked || isLockedOther;
             const isSelected = selectedIds.has(seat.id);
             const isPreviewed = previewSeat?.id === seat.id;
 
             const fillColor = isBooked
               ? "#1E293B"
-              : isSelected
-                ? "#FF6B00"
-                : "#111827";
+              : isLockedOther
+                ? "#3B0764"
+                : isSelected
+                  ? "#FF6B00"
+                  : "#111827";
             const strokeColor = isBooked
               ? "#475569"
-              : isSelected || isPreviewed
-                ? "#FFFFFF"
-                : seat.colorHex;
+              : isLockedOther
+                ? "#A855F7"
+                : isSelected || isPreviewed
+                  ? "#FFFFFF"
+                  : seat.colorHex;
+
+            const statusText = isLockedOther
+              ? "locked by another user"
+              : seat.status === "locked" && seat.lockedByMe
+                ? "reserved by you"
+                : seat.status;
 
             return (
               <button
                 key={seat.id}
                 type="button"
-                disabled={isBooked}
+                disabled={isDisabled}
                 aria-pressed={isSelected}
-                aria-label={`${seat.label} • ${seat.sectionName} • ${formatCurrency(seat.price)} • ${seat.status}`}
+                aria-label={`${seat.label} • ${seat.sectionName} • ${formatCurrency(seat.price)} • ${statusText}`}
                 onMouseEnter={() => onHoverSeat(seat)}
                 onMouseLeave={() => onHoverSeat(null)}
                 onFocus={() => onHoverSeat(seat)}
                 onBlur={() => onHoverSeat(null)}
                 onClick={() => {
-                  if (!dragRef.current.moved && !isBooked) {
+                  if (!dragRef.current.moved && !isDisabled) {
                     onToggleSeat(seat);
                   }
                 }}
                 style={{ left: `${xPct}%`, top: `${yPct}%` }}
                 className={`group absolute -translate-x-1/2 -translate-y-1/2 rounded-md p-0.5 transition duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
-                  isBooked
-                    ? "cursor-not-allowed opacity-45"
+                  isDisabled
+                    ? "cursor-not-allowed opacity-50"
                     : isSelected || isPreviewed
                       ? "z-10 scale-125 drop-shadow-[0_0_10px_rgba(255,107,0,0.9)]"
                       : "hover:z-10 hover:scale-125"
@@ -319,7 +331,7 @@ export function SeatMap2D({
                     x="13"
                     y="13.5"
                     textAnchor="middle"
-                    fill={isBooked ? "#64748B" : "#F8FAFC"}
+                    fill={isDisabled ? "#94A3B8" : "#F8FAFC"}
                     fontSize="8.5"
                     fontWeight="700"
                   >

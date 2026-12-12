@@ -12,7 +12,7 @@ from app.core.exceptions import (
 )
 from app.core.storage import MAX_POSTER_BYTES, get_storage_adapter, validate_poster_image
 from app.database import get_db
-from app.dependencies import require_admin
+from app.dependencies import get_optional_current_user, require_admin
 from app.models.user import User
 from app.schemas.event import AddSeatsRequest, EventCreate, EventResponse, EventUpdate
 from app.schemas.venue import EventSeatsResponse, SeatPreviewResponse
@@ -71,9 +71,33 @@ def get_event(event_id: uuid.UUID, db: Session = Depends(get_db)):
 
 
 @router.get("/{event_id}/seats", response_model=EventSeatsResponse)
-def get_event_seats(event_id: uuid.UUID, db: Session = Depends(get_db)):
+def get_event_seats(
+    event_id: uuid.UUID,
+    current_user: User | None = Depends(get_optional_current_user),
+    db: Session = Depends(get_db),
+):
     try:
-        return venue_service.get_event_seats(db, event_id)
+        return venue_service.get_event_seats(
+            db,
+            event_id,
+            current_user_id=current_user.id if current_user else None,
+        )
+    except NotFoundError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+
+
+@router.get("/{event_id}/seats/availability", response_model=EventSeatsResponse)
+def get_event_seat_availability(
+    event_id: uuid.UUID,
+    current_user: User | None = Depends(get_optional_current_user),
+    db: Session = Depends(get_db),
+):
+    try:
+        return venue_service.get_event_seats(
+            db,
+            event_id,
+            current_user_id=current_user.id if current_user else None,
+        )
     except NotFoundError as exc:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
 

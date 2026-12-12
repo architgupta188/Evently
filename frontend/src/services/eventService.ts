@@ -69,12 +69,14 @@ interface ApiEventSeats {
     seat_number: number;
     label: string;
     price: number;
-    status: "available" | "booked";
+    status: "available" | "booked" | "locked";
     pos_x: number;
     pos_y: number;
     pos_z: number;
     view_angle?: number | null;
     stage_distance?: number | null;
+    locked_by_me?: boolean;
+    lock_expires_at?: string | null;
   }>;
 }
 
@@ -158,8 +160,29 @@ export async function listVenues(): Promise<VenueTemplate[]> {
   }));
 }
 
-export async function getEventSeats(eventId: string): Promise<EventSeatsResponse> {
-  const raw = await apiRequest<ApiEventSeats>(`/api/events/${eventId}/seats`);
+export async function getEventSeats(
+  eventId: string,
+  token?: string
+): Promise<EventSeatsResponse> {
+  const raw = await apiRequest<ApiEventSeats>(
+    `/api/events/${eventId}/seats`,
+    token ? { token } : {}
+  );
+  return mapEventSeatsResponse(raw);
+}
+
+export async function getEventSeatAvailability(
+  eventId: string,
+  token?: string
+): Promise<EventSeatsResponse> {
+  const raw = await apiRequest<ApiEventSeats>(
+    `/api/events/${eventId}/seats/availability`,
+    token ? { token } : {}
+  );
+  return mapEventSeatsResponse(raw);
+}
+
+function mapEventSeatsResponse(raw: ApiEventSeats): EventSeatsResponse {
   return {
     eventId: raw.event_id,
     venueName: raw.venue_name,
@@ -195,6 +218,8 @@ export async function getEventSeats(eventId: string): Promise<EventSeatsResponse
       posZ: seat.pos_z,
       viewAngle: seat.view_angle ?? null,
       stageDistance: seat.stage_distance ?? null,
+      lockedByMe: Boolean(seat.locked_by_me),
+      lockExpiresAt: seat.lock_expires_at ?? null,
     })),
   };
 }

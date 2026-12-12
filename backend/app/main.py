@@ -7,7 +7,7 @@ from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from app.core.config import Settings
-from app.routes import admin, auth, bookings, events, health, venues
+from app.routes import admin, auth, bookings, events, health, seat_locks, venues
 
 logger = logging.getLogger(__name__)
 
@@ -45,6 +45,7 @@ def create_app() -> FastAPI:
     application.include_router(auth.router)
     application.include_router(venues.router)
     application.include_router(events.router)
+    application.include_router(seat_locks.router)
     application.include_router(bookings.router)
     application.include_router(admin.router)
 

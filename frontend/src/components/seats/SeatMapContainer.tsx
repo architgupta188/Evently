@@ -4,6 +4,8 @@ import type { EventSeatsResponse, SeatItem } from "../../types/domain";
 import { formatCurrency } from "../../utils/format";
 import { findAdjacentSeats } from "../../utils/recommendations";
 import { SeatAvailabilityIndicator } from "../events/SeatAvailabilityIndicator";
+import { SeatLegend } from "./SeatLegend";
+import { SeatLockTimer } from "./SeatLockTimer";
 import { SeatMap2D } from "./SeatMap2D";
 import { SeatMap3D } from "./SeatMap3D";
 import { SeatPreviewModal } from "./SeatPreviewModal";
@@ -14,12 +16,20 @@ export function SeatMapContainer({
   selectedSeats,
   onToggleSeat,
   onSelectGroup,
+  lockExpiresAt,
+  onLockExpire,
+  onReleaseLock,
+  expiredMessage,
 }: {
   eventId?: string;
   seatMap: EventSeatsResponse;
   selectedSeats: SeatItem[];
   onToggleSeat: (seat: SeatItem) => void;
   onSelectGroup?: (seats: SeatItem[]) => void;
+  lockExpiresAt?: string | null;
+  onLockExpire?: () => void;
+  onReleaseLock?: () => void;
+  expiredMessage?: string | null;
 }) {
   const [viewMode, setViewMode] = useState<"2d" | "3d">("2d");
   const [hoveredSeat, setHoveredSeat] = useState<SeatItem | null>(null);
@@ -175,21 +185,14 @@ export function SeatMapContainer({
         sections={seatMap.sections}
       />
 
-      {/* Status Legend */}
-      <div className="flex flex-wrap items-center gap-4 text-xs text-slate-400">
-        <span className="inline-flex items-center gap-1.5">
-          <span className="h-3 w-3 rounded border-2 border-emerald-400 bg-[#111827]" />
-          Available (zone color rim)
-        </span>
-        <span className="inline-flex items-center gap-1.5">
-          <span className="h-3 w-3 rounded border border-white bg-[#FF6B00]" />
-          Selected / Held by You
-        </span>
-        <span className="inline-flex items-center gap-1.5">
-          <span className="h-3 w-3 rounded border border-slate-600 bg-[#1E293B] opacity-60" />
-          Booked
-        </span>
-      </div>
+      <SeatLockTimer
+        expiresAt={lockExpiresAt ?? null}
+        onExpire={() => onLockExpire?.()}
+        onRelease={onReleaseLock}
+        expiredMessage={expiredMessage}
+      />
+
+      <SeatLegend />
 
       {viewMode === "2d" ? (
         <SeatMap2D
@@ -219,6 +222,11 @@ export function SeatMapContainer({
               <span className="font-bold text-[#FF6B00]">{hoveredSeat.label}</span>
               <span className="ml-2 text-slate-300">
                 Section: <strong className="text-[#F8FAFC]">{hoveredSeat.sectionName}</strong> • Row {hoveredSeat.rowLabel}, Seat {hoveredSeat.seatNumber}
+                {hoveredSeat.status === "locked" && !hoveredSeat.lockedByMe
+                  ? " • Held by another user"
+                  : hoveredSeat.status === "booked"
+                    ? " • Booked"
+                    : ""}
               </span>
             </div>
             <span className="font-display font-bold text-[#F8FAFC]">

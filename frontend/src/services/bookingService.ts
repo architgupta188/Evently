@@ -49,7 +49,9 @@ function mapApiBooking(raw: ApiBooking): Booking {
   };
 }
 
-export type BookPayload = number | { tickets?: number; seatIds?: string[] };
+export type BookPayload =
+  | number
+  | { tickets?: number; seatIds?: string[]; lockId?: string };
 
 export async function bookTickets(
   eventId: string,
@@ -60,7 +62,10 @@ export async function bookTickets(
     typeof payload === "number"
       ? { tickets: payload }
       : payload.seatIds && payload.seatIds.length > 0
-        ? { seat_ids: payload.seatIds }
+        ? {
+            seat_ids: payload.seatIds,
+            ...(payload.lockId ? { lock_id: payload.lockId } : {}),
+          }
         : { tickets: payload.tickets };
 
   const raw = await apiRequest<ApiBooking>(`/api/events/${eventId}/book`, {

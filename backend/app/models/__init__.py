@@ -1,5 +1,6 @@
 from app.models.booking import Booking, BookingHistory
 from app.models.event import Event
+from app.models.seat_lock import SeatLock
 from app.models.user import User
 from app.models.venue import BookingSeat, EventSeat, Seat, SeatingSection, Venue
 
@@ -13,4 +14,5 @@ __all__ = [
     "Seat",
     "EventSeat",
     "BookingSeat",
+    "SeatLock",
 ]
