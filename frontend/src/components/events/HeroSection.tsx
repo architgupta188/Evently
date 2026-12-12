@@ -1,32 +1,5 @@
 import { motion } from "framer-motion";
-import { ArrowRight, Compass, MapPinned, QrCode, Sparkles, Zap } from "lucide-react";
-
-const FEATURE_PILLARS = [
-  {
-    icon: Zap,
-    title: "Instant Booking",
-    desc: "Confirm seats in seconds",
-    accent: "text-[#FF6B00] bg-[#FF6B00]/15 border-[#FF6B00]/30",
-  },
-  {
-    icon: MapPinned,
-    title: "Interactive Seat Map",
-    desc: "2D SVG & 3D auditorium view",
-    accent: "text-[#8B5CF6] bg-[#8B5CF6]/15 border-[#8B5CF6]/30",
-  },
-  {
-    icon: QrCode,
-    title: "Digital Tickets",
-    desc: "Scannable QR entry pass",
-    accent: "text-[#EC4899] bg-[#EC4899]/15 border-[#EC4899]/30",
-  },
-  {
-    icon: Compass,
-    title: "Curated Lineups",
-    desc: "Concerts, comedy & live shows",
-    accent: "text-emerald-400 bg-emerald-500/15 border-emerald-500/30",
-  },
-];
+import { ArrowRight, Sparkles } from "lucide-react";
 
 export function HeroSection() {
   const scrollToDiscover = () => {
@@ -139,33 +112,6 @@ export function HeroSection() {
               </div>
             </motion.div>
           </motion.div>
-        </div>
-
-        {/* Bottom 4 feature strip matching reference */}
-        <div className="mt-10 grid grid-cols-2 gap-3 border-t border-slate-800/80 pt-7 lg:grid-cols-4">
-          {FEATURE_PILLARS.map((item) => {
-            const Icon = item.icon;
-            return (
-              <div
-                key={item.title}
-                className="flex items-center gap-3 rounded-2xl border border-slate-800/80 bg-[#111827]/70 px-3.5 py-3 backdrop-blur"
-              >
-                <span
-                  className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border ${item.accent}`}
-                >
-                  <Icon className="h-4 w-4" />
-                </span>
-                <div className="min-w-0">
-                  <p className="truncate font-display text-xs font-bold text-[#F8FAFC] sm:text-sm">
-                    {item.title}
-                  </p>
-                  <p className="truncate text-[11px] text-slate-400">
-                    {item.desc}
-                  </p>
-                </div>
-              </div>
-            );
-          })}
         </div>
       </div>
     </section>
