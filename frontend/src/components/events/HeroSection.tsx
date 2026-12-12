@@ -29,8 +29,8 @@ export function HeroSection() {
               </span>
             </h1>
 
-            <p className="mt-4 max-w-xl text-base leading-relaxed text-[#746347] sm:text-lg">
-              Discover intimate acoustic concerts and late-night stand-up shows. Preview venues in 2D or 3D, lock exact seats across VIP, Premium, and General zones, and carry instant QR digital tickets.
+            <p className="mt-4 max-w-md text-sm leading-relaxed text-[#746347] sm:text-base">
+              From intimate acoustic sessions to headline concerts and comedy nights — reserve your evening effortlessly.
             </p>
 
             <div className="mt-7 flex flex-wrap items-center gap-3.5">
