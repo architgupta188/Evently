@@ -90,7 +90,7 @@ export function EventDetailsPage() {
       <div className="mx-auto max-w-5xl space-y-4 px-4 py-10 sm:px-6">
         <Link
           to="/"
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-400 hover:text-white"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-[#746347] hover:text-[#743014]"
         >
           <ArrowLeft className="h-4 w-4" />
           Back to events
@@ -125,7 +125,7 @@ export function EventDetailsPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
           to="/"
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-400 transition hover:text-white"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-[#746347] transition hover:text-[#743014]"
         >
           <ArrowLeft className="h-4 w-4" />
           Back to all events
@@ -138,20 +138,20 @@ export function EventDetailsPage() {
             aria-pressed={saved}
             className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition ${
               saved
-                ? "border-[#EC4899]/60 bg-[#EC4899]/15 text-pink-200"
-                : "border-slate-700 bg-[#1E293B] text-slate-200 hover:border-[#EC4899]/50"
+                ? "border-[#84592B]/60 bg-[#84592B]/15 text-[#442D1C]"
+                : "border-[#D7C5A5] bg-[#E8D1A7] text-[#442D1C] hover:border-[#84592B]/50"
             }`}
           >
-            <Heart className={`h-3.5 w-3.5 ${saved ? "fill-[#EC4899] text-[#EC4899]" : ""}`} />
+            <Heart className={`h-3.5 w-3.5 ${saved ? "fill-[#84592B] text-[#84592B]" : ""}`} />
             {saved ? "Saved" : "Save"}
           </button>
 
           <button
             type="button"
             onClick={() => downloadEventCalendarIcs(event)}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-[#1E293B] px-3 py-1.5 text-xs font-semibold text-slate-200 transition hover:border-[#8B5CF6]/60 hover:text-white"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#D7C5A5] bg-[#E8D1A7] px-3 py-1.5 text-xs font-semibold text-[#442D1C] transition hover:border-[#9D9167]/60 hover:text-[#743014]"
           >
-            <CalendarPlus className="h-3.5 w-3.5 text-[#8B5CF6]" />
+            <CalendarPlus className="h-3.5 w-3.5 text-[#9D9167]" />
             Add to Calendar
           </button>
 
@@ -159,7 +159,7 @@ export function EventDetailsPage() {
             href={buildGoogleCalendarUrl(event)}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-1 rounded-xl border border-slate-700 bg-[#1E293B] px-3 py-1.5 text-xs font-medium text-slate-300 transition hover:border-slate-500 hover:text-white"
+            className="inline-flex items-center gap-1 rounded-xl border border-[#D7C5A5] bg-[#E8D1A7] px-3 py-1.5 text-xs font-medium text-[#442D1C] transition hover:border-[#84592B] hover:text-[#743014]"
           >
             Google Cal
           </a>
@@ -167,11 +167,11 @@ export function EventDetailsPage() {
           <button
             type="button"
             onClick={handleShare}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-[#1E293B] px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:border-slate-500 hover:text-white"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#D7C5A5] bg-[#E8D1A7] px-3 py-1.5 text-xs font-medium text-[#442D1C] transition hover:border-[#84592B] hover:text-[#743014]"
           >
             {copiedShare ? (
               <>
-                <Check className="h-3.5 w-3.5 text-emerald-400" />
+                <Check className="h-3.5 w-3.5 text-emerald-700" />
                 Copied link
               </>
             ) : (
@@ -188,7 +188,7 @@ export function EventDetailsPage() {
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.25 }}
-        className="mt-6 overflow-hidden rounded-3xl border border-slate-700/70 bg-[#111827]/95 shadow-2xl"
+        className="mt-6 overflow-hidden rounded-3xl border border-[#D7C5A5] bg-[#FFF9EF]/95 shadow-2xl"
       >
         {/* Cinematic Cover Hero Image */}
         <div className="relative h-64 w-full overflow-hidden sm:h-80">
@@ -199,12 +199,12 @@ export function EventDetailsPage() {
             eventCode={event.eventCode}
             className="h-full w-full"
           />
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#111827] via-[#111827]/55 to-[#0B0F1A]/40" />
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#E8D1A7] via-[#E8D1A7]/70 to-[#442D1C]/20" />
 
           <div className="absolute inset-x-6 bottom-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                <span className="rounded-full bg-[#FF6B00] px-3 py-1 text-xs font-bold text-white shadow">
+                <span className="rounded-full bg-[#743014] px-3 py-1 text-xs font-bold text-white shadow">
                   {event.category}
                 </span>
                 <AvailabilityLabel
@@ -212,14 +212,14 @@ export function EventDetailsPage() {
                   startsAt={event.startsAt}
                 />
                 {trending ? (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-[#EC4899]/25 px-3 py-1 text-xs font-semibold text-pink-200 backdrop-blur">
-                    <Flame className="h-3.5 w-3.5 text-[#EC4899]" />
+                  <span className="inline-flex items-center gap-1 rounded-full bg-[#84592B]/25 px-3 py-1 text-xs font-semibold text-[#442D1C] backdrop-blur">
+                    <Flame className="h-3.5 w-3.5 text-[#84592B]" />
                     Trending
                   </span>
                 ) : null}
               </div>
 
-              <h1 className="mt-3 font-display text-3xl font-extrabold tracking-tight text-[#F8FAFC] sm:text-4xl">
+              <h1 className="mt-3 font-display text-3xl font-extrabold tracking-tight text-[#442D1C] sm:text-4xl">
                 {event.name}
               </h1>
             </div>
@@ -235,43 +235,43 @@ export function EventDetailsPage() {
         {/* Event Information Body */}
         <div className="space-y-6 p-6 sm:p-8">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <div className="flex items-center gap-3 rounded-2xl border border-slate-800 bg-[#0B0F1A]/80 p-4">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#FF6B00]/15 text-[#FF6B00]">
+            <div className="flex items-center gap-3 rounded-2xl border border-[#D7C5A5] bg-[#F5EDDD]/80 p-4">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#743014]/15 text-[#743014]">
                 <MapPin className="h-5 w-5" />
               </span>
               <div className="min-w-0">
-                <span className="block text-[11px] uppercase tracking-wider text-slate-400">
+                <span className="block text-[11px] uppercase tracking-wider text-[#746347]">
                   Venue
                 </span>
-                <span className="block truncate font-semibold text-[#F8FAFC]">
+                <span className="block truncate font-semibold text-[#442D1C]">
                   {event.venue}
                 </span>
               </div>
             </div>
 
-            <div className="flex items-center gap-3 rounded-2xl border border-slate-800 bg-[#0B0F1A]/80 p-4">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EC4899]/15 text-[#EC4899]">
+            <div className="flex items-center gap-3 rounded-2xl border border-[#D7C5A5] bg-[#F5EDDD]/80 p-4">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#84592B]/15 text-[#84592B]">
                 <Calendar className="h-5 w-5" />
               </span>
               <div className="min-w-0">
-                <span className="block text-[11px] uppercase tracking-wider text-slate-400">
+                <span className="block text-[11px] uppercase tracking-wider text-[#746347]">
                   Date &amp; Time
                 </span>
-                <span className="block truncate font-semibold text-[#F8FAFC]">
+                <span className="block truncate font-semibold text-[#442D1C]">
                   {formatEventDate(event.startsAt)}
                 </span>
               </div>
             </div>
 
-            <div className="flex items-center gap-3 rounded-2xl border border-slate-800 bg-[#0B0F1A]/80 p-4">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#8B5CF6]/15 text-[#8B5CF6]">
+            <div className="flex items-center gap-3 rounded-2xl border border-[#D7C5A5] bg-[#F5EDDD]/80 p-4">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#9D9167]/15 text-[#9D9167]">
                 <Tag className="h-5 w-5" />
               </span>
               <div className="min-w-0">
-                <span className="block text-[11px] uppercase tracking-wider text-slate-400">
+                <span className="block text-[11px] uppercase tracking-wider text-[#746347]">
                   Event Code
                 </span>
-                <span className="block font-mono text-sm font-bold text-[#F8FAFC]">
+                <span className="block font-mono text-sm font-bold text-[#442D1C]">
                   {event.eventCode}
                 </span>
               </div>
@@ -279,7 +279,7 @@ export function EventDetailsPage() {
           </div>
 
           {event.description ? (
-            <p className="text-sm leading-relaxed text-slate-300 sm:text-base">
+            <p className="text-sm leading-relaxed text-[#442D1C] sm:text-base">
               {event.description}
             </p>
           ) : null}
@@ -291,7 +291,7 @@ export function EventDetailsPage() {
           />
 
           {soldOutSections.length > 0 && !soldOut && !started ? (
-            <div className="flex flex-wrap items-center gap-2 text-xs text-amber-200">
+            <div className="flex flex-wrap items-center gap-2 text-xs text-amber-900">
               <span className="font-semibold">Sold-out sections:</span>
               {soldOutSections.map((sec) => (
                 <button
@@ -301,7 +301,7 @@ export function EventDetailsPage() {
                     setPreferredSection(sec.zoneType);
                     setWaitlistOpen(true);
                   }}
-                  className="rounded-lg border border-amber-500/40 bg-amber-500/10 px-2.5 py-1 font-semibold text-amber-200 transition hover:bg-amber-500/20"
+                  className="rounded-lg border border-amber-500/40 bg-amber-500/10 px-2.5 py-1 font-semibold text-amber-900 transition hover:bg-amber-500/20"
                 >
                   Join {sec.zoneType} Waitlist
                 </button>
@@ -323,18 +323,18 @@ export function EventDetailsPage() {
             />
           ) : null}
 
-          <div className="flex flex-wrap items-center justify-between gap-4 border-t border-slate-800 pt-6">
+          <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#D7C5A5] pt-6">
             <div>
-              <span className="block text-xs font-medium uppercase tracking-wider text-slate-400">
+              <span className="block text-xs font-medium uppercase tracking-wider text-[#746347]">
                 {seatMap ? "Starting ticket price" : "Ticket price"}
               </span>
               <div className="mt-0.5 flex items-baseline gap-2.5">
-                <span className="font-display text-3xl font-extrabold text-[#F8FAFC]">
+                <span className="font-display text-3xl font-extrabold text-[#442D1C]">
                   {formatCurrency(event.ticketPrice)}
                 </span>
                 {seatMap ? (
-                  <span className="inline-flex items-center gap-1 text-xs font-medium text-violet-300">
-                    <Sparkles className="h-3.5 w-3.5 text-[#FF6B00]" />
+                  <span className="inline-flex items-center gap-1 text-xs font-medium text-[#743014]">
+                    <Sparkles className="h-3.5 w-3.5 text-[#743014]" />
                     2D &amp; 3D Interactive Auditorium
                   </span>
                 ) : null}
@@ -346,9 +346,9 @@ export function EventDetailsPage() {
                 <button
                   type="button"
                   onClick={() => setWaitlistOpen(true)}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-[#1E293B] px-4 py-3 text-xs font-semibold text-slate-200 transition hover:border-[#8B5CF6]/60 hover:text-white"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#D7C5A5] bg-[#E8D1A7] px-4 py-3 text-xs font-semibold text-[#442D1C] transition hover:border-[#9D9167]/60 hover:text-[#743014]"
                 >
-                  <Bell className="h-3.5 w-3.5 text-[#8B5CF6]" />
+                  <Bell className="h-3.5 w-3.5 text-[#9D9167]" />
                   Seat Alert
                 </button>
               ) : null}
@@ -357,7 +357,7 @@ export function EventDetailsPage() {
                 type="button"
                 disabled={bookingDisabled}
                 onClick={() => navigate(`/checkout/${event.id}`)}
-                className="neon-gradient-btn inline-flex items-center gap-2 rounded-2xl px-7 py-3.5 text-sm font-bold text-white shadow-[0_0_28px_rgba(255,107,0,0.4)] transition hover:scale-[1.02] disabled:cursor-not-allowed disabled:bg-none disabled:bg-slate-800 disabled:text-slate-500 disabled:shadow-none"
+                className="neon-gradient-btn inline-flex items-center gap-2 rounded-2xl px-7 py-3.5 text-sm font-bold text-white shadow-[0_0_28px_rgba(255,107,0,0.4)] transition hover:scale-[1.02] disabled:cursor-not-allowed disabled:bg-none disabled:bg-[#E8D1A7] disabled:text-[#746347] disabled:shadow-none"
               >
                 <Ticket className="h-4 w-4" />
                 {started

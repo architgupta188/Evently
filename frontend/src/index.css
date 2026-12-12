@@ -1,28 +1,44 @@
 @import "tailwindcss";
 
+:root {
+  --background: #F5EDDD;
+  --surface: #E8D1A7;
+  --text-primary: #442D1C;
+  --text-secondary: #746347;
+  --primary: #743014;
+  --on-primary: #FFF9EF;
+  --border: #D7C5A5;
+  --cocoa: #442D1C;
+  --wine: #743014;
+  --caramel: #84592B;
+  --olive: #9D9167;
+  --golden-batter: #E8D1A7;
+}
+
 @theme {
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Plus Jakarta Sans", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Newsreader", Georgia, Cambria, serif;
 
-  --color-brand-primary: #FF6B00;
-  --color-brand-secondary: #EC4899;
-  --color-brand-accent: #8B5CF6;
-  --color-neon-bg: #0B0F1A;
-  --color-neon-surface: #1E293B;
-  --color-neon-card: #111827;
-  --color-neon-text: #F8FAFC;
-  --color-neon-muted: #94A3B8;
+  --color-brand-primary: #743014;
+  --color-brand-secondary: #84592B;
+  --color-brand-accent: #9D9167;
+  --color-neon-bg: #F5EDDD;
+  --color-neon-surface: #E8D1A7;
+  --color-neon-card: #FFF9EF;
+  --color-neon-text: #442D1C;
+  --color-neon-muted: #746347;
 
-  --color-brand-orange: #FF6B00;
-  --color-brand-orange-dark: #EA580C;
-  --color-admin-bg: #0B0F1A;
-  --color-admin-surface: #1E293B;
+  --color-brand-orange: #743014;
+  --color-brand-orange-dark: #5B240D;
+  --color-admin-bg: #F5EDDD;
+  --color-admin-surface: #442D1C;
 }
 
 @layer base {
   html {
-    background-color: #0B0F1A;
-    color: #F8FAFC;
+    background-color: var(--background);
+    color: var(--text-primary);
     font-family: var(--font-sans);
     scroll-behavior: smooth;
   }
@@ -33,17 +49,18 @@
 }
 
 .neon-mesh-bg {
-  background-color: #0B0F1A;
+  background-color: var(--background);
   background-image:
-    radial-gradient(at 14% 8%, rgba(139, 92, 246, 0.16) 0px, transparent 50%),
-    radial-gradient(at 88% 12%, rgba(236, 72, 153, 0.14) 0px, transparent 48%),
-    radial-gradient(at 50% 0%, rgba(255, 107, 0, 0.12) 0px, transparent 55%);
+    radial-gradient(at 12% 6%, rgba(232, 209, 167, 0.55) 0px, transparent 52%),
+    radial-gradient(at 88% 10%, rgba(255, 249, 239, 0.7) 0px, transparent 48%),
+    radial-gradient(at 50% 0%, rgba(157, 145, 103, 0.14) 0px, transparent 55%);
 }
 
 .neon-gradient-btn {
-  background-image: linear-gradient(135deg, #FF6B00 0%, #EC4899 100%);
+  background-image: linear-gradient(135deg, #743014 0%, #84592B 100%);
+  color: #FFF9EF;
 }
 
 .neon-gradient-btn:hover {
-  background-image: linear-gradient(135deg, #FF7D1A 0%, #F43F5E 100%);
+  background-image: linear-gradient(135deg, #5B240D 0%, #743014 100%);
 }

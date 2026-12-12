@@ -164,11 +164,11 @@ function SeatMesh3D({
   });
 
   const bodyColor = isBooked
-    ? "#334155"
+    ? "#746347"
     : isLockedOther
-      ? "#6D28D9"
+      ? "#84592B"
       : isSelected
-        ? "#FF6B00"
+        ? "#743014"
         : seat.colorHex;
 
   return (
@@ -199,9 +199,9 @@ function SeatMesh3D({
       >
         <ringGeometry args={[0.42, 0.56, 24]} />
         <meshBasicMaterial
-          color={isPovTarget ? "#8B5CF6" : "#EC4899"}
+          color={isPovTarget ? "#E8D1A7" : "#FFF9EF"}
           transparent
-          opacity={0.85}
+          opacity={0.9}
         />
       </mesh>
 
@@ -210,7 +210,7 @@ function SeatMesh3D({
         <meshStandardMaterial
           color={bodyColor}
           emissive={
-            isSelected ? "#FF6B00" : isHovered && !isUnavailable ? seat.colorHex : "#000000"
+            isSelected ? "#743014" : isHovered && !isUnavailable ? seat.colorHex : "#000000"
           }
           emissiveIntensity={isSelected ? 0.65 : isHovered ? 0.35 : 0.08}
           roughness={0.32}
@@ -222,7 +222,7 @@ function SeatMesh3D({
         <boxGeometry args={[0.74, 0.48, 0.14]} />
         <meshStandardMaterial
           color={bodyColor}
-          emissive={isSelected ? "#FF6B00" : "#000000"}
+          emissive={isSelected ? "#743014" : "#000000"}
           emissiveIntensity={isSelected ? 0.45 : 0.05}
           roughness={0.38}
           metalness={0.22}
@@ -261,16 +261,16 @@ export function SeatMap3D({
   const isComedy = seatMap.layoutType === "comedy_club";
 
   const defaultFallbackUI = (
-    <div className="flex h-[380px] flex-col items-center justify-center rounded-2xl border border-slate-700 bg-[#0B0F1A] p-6 text-center text-[#F8FAFC]">
+    <div className="flex h-[380px] flex-col items-center justify-center rounded-2xl border border-[#D7C5A5] bg-[#F5EDDD] p-6 text-center text-[#442D1C]">
       <p className="font-display text-base font-bold">3D WebGL view unavailable</p>
-      <p className="mt-1 max-w-md text-xs text-slate-400">
+      <p className="mt-1 max-w-md text-xs text-[#746347]">
         Your current browser context does not expose a WebGL canvas. Switch back
         to 2D SVG view to pick seats smoothly.
       </p>
       <button
         type="button"
         onClick={onFallbackTo2D}
-        className="neon-gradient-btn mt-4 rounded-xl px-4 py-2 text-xs font-semibold text-white"
+        className="neon-gradient-btn mt-4 rounded-xl px-4 py-2 text-xs font-semibold text-[#FFF9EF]"
       >
         Switch to 2D View
       </button>
@@ -286,7 +286,7 @@ export function SeatMap3D({
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="text-xs font-medium text-slate-400">
+        <span className="text-xs font-medium text-[#746347]">
           {povSeat
             ? `Viewing from ${povSeat.label} (${povSeat.sectionName}) • Drag to look around`
             : "Drag to orbit auditorium • Scroll or pinch to zoom • Tap a seat to select"}
@@ -296,7 +296,7 @@ export function SeatMap3D({
             <button
               type="button"
               onClick={onClearPov}
-              className="rounded-lg border border-[#8B5CF6]/50 bg-[#8B5CF6]/20 px-2.5 py-1 text-[11px] font-semibold text-violet-200 transition hover:bg-[#8B5CF6]/30"
+              className="rounded-lg border border-[#D7C5A5] bg-[#E8D1A7] px-2.5 py-1 text-[11px] font-semibold text-[#442D1C] transition hover:border-[#84592B]"
             >
               Exit Seat POV
             </button>
@@ -307,7 +307,7 @@ export function SeatMap3D({
               setZoomAction((prev) => ({ dir: -1, tick: prev.tick + 1 }))
             }
             aria-label="Zoom out 3D venue"
-            className="rounded-lg border border-slate-700 bg-[#1E293B] p-1.5 text-slate-200 transition hover:border-slate-500 hover:text-white"
+            className="rounded-lg border border-[#D7C5A5] bg-[#FFF9EF] p-1.5 text-[#442D1C] transition hover:border-[#84592B] hover:text-[#743014]"
           >
             <ZoomOut className="h-4 w-4" />
           </button>
@@ -317,7 +317,7 @@ export function SeatMap3D({
               setZoomAction((prev) => ({ dir: 1, tick: prev.tick + 1 }))
             }
             aria-label="Zoom in 3D venue"
-            className="rounded-lg border border-slate-700 bg-[#1E293B] p-1.5 text-slate-200 transition hover:border-slate-500 hover:text-white"
+            className="rounded-lg border border-[#D7C5A5] bg-[#FFF9EF] p-1.5 text-[#442D1C] transition hover:border-[#84592B] hover:text-[#743014]"
           >
             <ZoomIn className="h-4 w-4" />
           </button>
@@ -328,7 +328,7 @@ export function SeatMap3D({
               setResetCount((c) => c + 1);
             }}
             aria-label="Reset 3D camera"
-            className="rounded-lg border border-slate-700 bg-[#1E293B] p-1.5 text-slate-400 transition hover:border-slate-500 hover:text-white"
+            className="rounded-lg border border-[#D7C5A5] bg-[#FFF9EF] p-1.5 text-[#746347] transition hover:border-[#84592B] hover:text-[#442D1C]"
           >
             <RotateCcw className="h-4 w-4" />
           </button>
@@ -337,61 +337,61 @@ export function SeatMap3D({
 
       <CanvasErrorBoundary fallback={resolvedFallback}>
         <div
-          className={`relative w-full overflow-hidden rounded-2xl border border-slate-700/80 bg-[#070A12] ${canvasHeightClass}`}
+          className={`relative w-full overflow-hidden rounded-2xl border border-[#D7C5A5] bg-[#2B1B10] ${canvasHeightClass}`}
         >
           {hoveredSeat ? (
-            <div className="pointer-events-none absolute left-3 top-3 z-10 rounded-xl border border-[#FF6B00]/50 bg-[#0B0F1A]/90 px-3 py-1.5 text-xs text-[#F8FAFC] backdrop-blur">
-              <strong className="text-[#FF6B00]">{hoveredSeat.label}</strong> •{" "}
+            <div className="pointer-events-none absolute left-3 top-3 z-10 rounded-xl border border-[#D7C5A5] bg-[#FFF9EF]/95 px-3 py-1.5 text-xs text-[#442D1C] backdrop-blur">
+              <strong className="text-[#743014]">{hoveredSeat.label}</strong> •{" "}
               {hoveredSeat.sectionName} • {formatCurrency(hoveredSeat.price)}
             </div>
           ) : null}
 
           <Canvas camera={{ position: [0, 10.5, 16], fov: 44 }} dpr={[1, 2]}>
-            <color attach="background" args={["#070A12"]} />
-            <fog attach="fog" args={["#070A12", 18, 38]} />
-            <ambientLight intensity={0.65} />
-            <directionalLight position={[8, 15, 10]} intensity={1.1} />
-            <pointLight position={[0, 5.2, -5.8]} intensity={24} color="#FF6B00" />
-            <pointLight position={[-6, 4.5, -4.5]} intensity={14} color="#8B5CF6" />
-            <pointLight position={[6, 4.5, -4.5]} intensity={14} color="#EC4899" />
+            <color attach="background" args={["#2B1B10"]} />
+            <fog attach="fog" args={["#2B1B10", 18, 38]} />
+            <ambientLight intensity={0.75} />
+            <directionalLight position={[8, 15, 10]} intensity={1.15} color="#FFF9EF" />
+            <pointLight position={[0, 5.2, -5.8]} intensity={24} color="#E8D1A7" />
+            <pointLight position={[-6, 4.5, -4.5]} intensity={14} color="#84592B" />
+            <pointLight position={[6, 4.5, -4.5]} intensity={14} color="#743014" />
 
             <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.02, 2]}>
               <planeGeometry args={[30, 26]} />
-              <meshStandardMaterial color="#0B0F1A" roughness={0.88} />
+              <meshStandardMaterial color="#3A2517" roughness={0.88} />
             </mesh>
 
             <mesh position={[-12, 3.2, 2]}>
               <boxGeometry args={[0.3, 6.4, 24]} />
-              <meshStandardMaterial color="#111827" roughness={0.85} />
+              <meshStandardMaterial color="#442D1C" roughness={0.85} />
             </mesh>
             <mesh position={[12, 3.2, 2]}>
               <boxGeometry args={[0.3, 6.4, 24]} />
-              <meshStandardMaterial color="#111827" roughness={0.85} />
+              <meshStandardMaterial color="#442D1C" roughness={0.85} />
             </mesh>
             <mesh position={[0, 3.2, 11.5]}>
               <boxGeometry args={[24, 6.4, 0.3]} />
-              <meshStandardMaterial color="#0F172A" roughness={0.9} />
+              <meshStandardMaterial color="#3A2517" roughness={0.9} />
             </mesh>
 
             <group position={[0, 0.35, -5.8]}>
               <mesh>
                 <boxGeometry args={[12.5, 0.72, 3.6]} />
-                <meshStandardMaterial color="#1E293B" roughness={0.45} metalness={0.2} />
+                <meshStandardMaterial color="#442D1C" roughness={0.45} metalness={0.2} />
               </mesh>
               <mesh position={[0, 0.38, 1.76]}>
                 <boxGeometry args={[12.5, 0.1, 0.12]} />
                 <meshStandardMaterial
-                  color="#FF6B00"
-                  emissive="#FF6B00"
-                  emissiveIntensity={1.5}
+                  color="#E8D1A7"
+                  emissive="#84592B"
+                  emissiveIntensity={1.4}
                 />
               </mesh>
 
               <mesh position={[0, 2.2, -1.65]}>
                 <boxGeometry args={[10.5, 3.3, 0.18]} />
                 <meshStandardMaterial
-                  color="#1E1B4B"
-                  emissive={isComedy ? "#EC4899" : "#8B5CF6"}
+                  color="#442D1C"
+                  emissive={isComedy ? "#743014" : "#84592B"}
                   emissiveIntensity={0.45}
                   roughness={0.4}
                 />
@@ -400,27 +400,27 @@ export function SeatMap3D({
               <mesh position={[-3.2, 2.5, 0.2]} rotation={[0.15, 0, -0.15]}>
                 <coneGeometry args={[1.6, 4.4, 20, 1, true]} />
                 <meshBasicMaterial
-                  color="#8B5CF6"
+                  color="#E8D1A7"
                   transparent
-                  opacity={0.08}
+                  opacity={0.09}
                   side={THREE.DoubleSide}
                 />
               </mesh>
               <mesh position={[0, 2.6, 0.3]} rotation={[0.12, 0, 0]}>
                 <coneGeometry args={[1.8, 4.5, 20, 1, true]} />
                 <meshBasicMaterial
-                  color="#FF6B00"
+                  color="#FFF9EF"
                   transparent
-                  opacity={0.09}
+                  opacity={0.1}
                   side={THREE.DoubleSide}
                 />
               </mesh>
               <mesh position={[3.2, 2.5, 0.2]} rotation={[0.15, 0, 0.15]}>
                 <coneGeometry args={[1.6, 4.4, 20, 1, true]} />
                 <meshBasicMaterial
-                  color="#EC4899"
+                  color="#E8D1A7"
                   transparent
-                  opacity={0.08}
+                  opacity={0.09}
                   side={THREE.DoubleSide}
                 />
               </mesh>
@@ -429,22 +429,22 @@ export function SeatMap3D({
                 <group position={[0, 0.95, 0.7]}>
                   <mesh position={[0, 0.55, 0]}>
                     <cylinderGeometry args={[0.04, 0.04, 1.15, 10]} />
-                    <meshStandardMaterial color="#E2E8F0" metalness={0.7} roughness={0.2} />
+                    <meshStandardMaterial color="#E8D1A7" metalness={0.7} roughness={0.2} />
                   </mesh>
                   <mesh position={[0, 1.16, 0]}>
                     <sphereGeometry args={[0.11, 12, 12]} />
-                    <meshStandardMaterial color="#F8FAFC" emissive="#EC4899" emissiveIntensity={0.4} />
+                    <meshStandardMaterial color="#FFF9EF" emissive="#84592B" emissiveIntensity={0.4} />
                   </mesh>
                 </group>
               ) : (
                 <>
                   <mesh position={[-5.1, 1.35, 0]}>
                     <boxGeometry args={[1.1, 2.0, 0.9]} />
-                    <meshStandardMaterial color="#0F172A" metalness={0.3} roughness={0.6} />
+                    <meshStandardMaterial color="#2B1B10" metalness={0.3} roughness={0.6} />
                   </mesh>
                   <mesh position={[5.1, 1.35, 0]}>
                     <boxGeometry args={[1.1, 2.0, 0.9]} />
-                    <meshStandardMaterial color="#0F172A" metalness={0.3} roughness={0.6} />
+                    <meshStandardMaterial color="#2B1B10" metalness={0.3} roughness={0.6} />
                   </mesh>
                 </>
               )}
@@ -452,7 +452,7 @@ export function SeatMap3D({
 
             <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, 2.4]}>
               <planeGeometry args={[0.14, 10.5]} />
-              <meshBasicMaterial color="#EC4899" transparent opacity={0.45} />
+              <meshBasicMaterial color="#E8D1A7" transparent opacity={0.45} />
             </mesh>
 
             {seatMap.seats.map((seat) => (

@@ -9,27 +9,27 @@ const STATUS_STYLE: Record<
 > = {
   waiting: {
     label: "Waiting (FIFO Queue)",
-    badgeClass: "border-[#8B5CF6]/50 bg-[#8B5CF6]/15 text-violet-200",
+    badgeClass: "border-[#9D9167]/50 bg-[#9D9167]/15 text-[#442D1C]",
     helper: "In FIFO order — we will notify you as soon as seats reopen.",
   },
   notified: {
     label: "Notified — Seats Open!",
-    badgeClass: "border-emerald-500/50 bg-emerald-500/15 text-emerald-200",
+    badgeClass: "border-emerald-500/50 bg-emerald-500/15 text-emerald-900",
     helper: "Priority booking window active. Confirm seats before it expires.",
   },
   fulfilled: {
     label: "Booked",
-    badgeClass: "border-sky-500/50 bg-sky-500/15 text-sky-200",
+    badgeClass: "border-sky-500/50 bg-sky-500/15 text-sky-900",
     helper: "Your waitlist notification was converted into a booking.",
   },
   cancelled: {
     label: "Cancelled",
-    badgeClass: "border-slate-600 bg-slate-800/80 text-slate-400",
+    badgeClass: "border-[#D7C5A5] bg-[#E8D1A7]/80 text-[#746347]",
     helper: "Removed from the waitlist queue.",
   },
   expired: {
     label: "Notification Expired",
-    badgeClass: "border-amber-500/45 bg-amber-500/15 text-amber-200",
+    badgeClass: "border-amber-500/45 bg-amber-500/15 text-amber-900",
     helper: "The 15-minute priority window ended. Rejoin if you still need seats.",
   },
 };
@@ -80,13 +80,13 @@ export function WaitlistStatus({
         </span>
 
         {status === "notified" && expiresAt && secondsLeft > 0 ? (
-          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-300 tabular-nums">
+          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-800 tabular-nums">
             <Clock className="h-3 w-3" />
             {formatMmSs(secondsLeft)} left
           </span>
         ) : null}
       </div>
-      <p className="text-[11px] text-slate-400">{meta.helper}</p>
+      <p className="text-[11px] text-[#746347]">{meta.helper}</p>
     </div>
   );
 }

@@ -86,10 +86,10 @@ export function SeatMapContainer({
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="font-display text-lg font-bold text-[#F8FAFC]">
+          <h2 className="font-display text-lg font-bold text-[#442D1C]">
             Select your seats
           </h2>
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-[#746347]">
             {seatMap.venueName} • Live VIP, Premium &amp; General inventory
           </p>
         </div>
@@ -98,14 +98,14 @@ export function SeatMapContainer({
           <button
             type="button"
             onClick={() => handleOpenViewFromSeat()}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-[#1E293B] px-3 py-1.5 text-xs font-semibold text-slate-200 transition hover:border-[#8B5CF6]/70 hover:text-white"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#D7C5A5] bg-[#E8D1A7] px-3 py-1.5 text-xs font-semibold text-[#442D1C] transition hover:border-[#9D9167]/70 hover:text-[#743014]"
           >
-            <Eye className="h-3.5 w-3.5 text-[#8B5CF6]" />
+            <Eye className="h-3.5 w-3.5 text-[#9D9167]" />
             View from Seat
           </button>
 
           <div
-            className="inline-flex rounded-xl border border-slate-700 bg-[#0B0F1A] p-1"
+            className="inline-flex rounded-xl border border-[#D7C5A5] bg-[#F5EDDD] p-1"
             role="group"
             aria-label="Seat map view mode"
           >
@@ -115,7 +115,7 @@ export function SeatMapContainer({
               className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
                 viewMode === "2d"
                   ? "neon-gradient-btn text-white shadow"
-                  : "text-slate-400 hover:text-white"
+                  : "text-[#746347] hover:text-[#743014]"
               }`}
             >
               <Grid2x2 className="h-3.5 w-3.5" />
@@ -127,7 +127,7 @@ export function SeatMapContainer({
               className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
                 viewMode === "3d"
                   ? "neon-gradient-btn text-white shadow"
-                  : "text-slate-400 hover:text-white"
+                  : "text-[#746347] hover:text-[#743014]"
               }`}
             >
               <Box className="h-3.5 w-3.5" />
@@ -138,10 +138,10 @@ export function SeatMapContainer({
       </div>
 
       {/* Group Booking Helper Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-800 bg-[#0B0F1A]/80 px-3.5 py-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#D7C5A5] bg-[#F5EDDD]/80 px-3.5 py-2.5">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-300">
-            <Users className="h-3.5 w-3.5 text-[#EC4899]" />
+          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#442D1C]">
+            <Users className="h-3.5 w-3.5 text-[#84592B]" />
             Group booking:
           </span>
           {[2, 4].map((count) => (
@@ -149,7 +149,7 @@ export function SeatMapContainer({
               key={count}
               type="button"
               onClick={() => handleGroupPick(count)}
-              className="rounded-lg border border-slate-700 bg-[#1E293B] px-2.5 py-1 text-xs font-semibold text-slate-200 transition hover:border-[#FF6B00]/60 hover:text-white"
+              className="rounded-lg border border-[#D7C5A5] bg-[#E8D1A7] px-2.5 py-1 text-xs font-semibold text-[#442D1C] transition hover:border-[#743014]/60 hover:text-[#743014]"
             >
               {count} Together
             </button>
@@ -159,11 +159,11 @@ export function SeatMapContainer({
         <button
           type="button"
           onClick={handleShareGroup}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-[#1E293B] px-2.5 py-1 text-xs font-medium text-slate-300 transition hover:border-slate-500 hover:text-white"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-[#D7C5A5] bg-[#E8D1A7] px-2.5 py-1 text-xs font-medium text-[#442D1C] transition hover:border-[#84592B] hover:text-[#743014]"
         >
           {copiedInvite ? (
             <>
-              <Check className="h-3.5 w-3.5 text-emerald-400" />
+              <Check className="h-3.5 w-3.5 text-emerald-700" />
               Link copied
             </>
           ) : (
@@ -176,7 +176,7 @@ export function SeatMapContainer({
       </div>
 
       {groupNotice ? (
-        <p className="text-xs font-medium text-[#FDBA74]">{groupNotice}</p>
+        <p className="text-xs font-medium text-[#743014]">{groupNotice}</p>
       ) : null}
 
       <SeatAvailabilityIndicator
@@ -215,13 +215,13 @@ export function SeatMapContainer({
       )}
 
       {/* Hover Seat Inspector */}
-      <div className="flex min-h-[46px] flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-700/80 bg-[#0B0F1A]/90 px-4 py-2.5 text-xs">
+      <div className="flex min-h-[46px] flex-wrap items-center justify-between gap-2 rounded-xl border border-[#D7C5A5] bg-[#F5EDDD]/90 px-4 py-2.5 text-xs">
         {hoveredSeat ? (
           <>
             <div>
-              <span className="font-bold text-[#FF6B00]">{hoveredSeat.label}</span>
-              <span className="ml-2 text-slate-300">
-                Section: <strong className="text-[#F8FAFC]">{hoveredSeat.sectionName}</strong> • Row {hoveredSeat.rowLabel}, Seat {hoveredSeat.seatNumber}
+              <span className="font-bold text-[#743014]">{hoveredSeat.label}</span>
+              <span className="ml-2 text-[#442D1C]">
+                Section: <strong className="text-[#442D1C]">{hoveredSeat.sectionName}</strong> • Row {hoveredSeat.rowLabel}, Seat {hoveredSeat.seatNumber}
                 {hoveredSeat.status === "locked" && !hoveredSeat.lockedByMe
                   ? " • Held by another user"
                   : hoveredSeat.status === "booked"
@@ -229,12 +229,12 @@ export function SeatMapContainer({
                     : ""}
               </span>
             </div>
-            <span className="font-display font-bold text-[#F8FAFC]">
+            <span className="font-display font-bold text-[#442D1C]">
               {formatCurrency(hoveredSeat.price)}
             </span>
           </>
         ) : (
-          <span className="text-slate-400">
+          <span className="text-[#746347]">
             Hover or focus on any seat to inspect its number, section, and zone price.
           </span>
         )}
@@ -242,8 +242,8 @@ export function SeatMapContainer({
 
       {/* Selected Seats Summary */}
       {selectedSeats.length > 0 ? (
-        <div className="rounded-xl border border-[#FF6B00]/40 bg-[#FF6B00]/10 p-4">
-          <div className="flex items-center justify-between text-xs font-semibold text-[#F8FAFC]">
+        <div className="rounded-xl border border-[#743014]/40 bg-[#743014]/10 p-4">
+          <div className="flex items-center justify-between text-xs font-semibold text-[#442D1C]">
             <span>Selected seats ({selectedSeats.length})</span>
             <span>{formatCurrency(totalSelectedPrice)}</span>
           </div>
@@ -251,13 +251,13 @@ export function SeatMapContainer({
             {selectedSeats.map((seat) => (
               <div
                 key={seat.id}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-[#FF6B00]/50 bg-[#0B0F1A]/90 px-2.5 py-1 text-xs font-semibold text-[#F8FAFC]"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[#743014]/50 bg-[#F5EDDD]/90 px-2.5 py-1 text-xs font-semibold text-[#442D1C]"
               >
                 <button
                   type="button"
                   onClick={() => handleOpenViewFromSeat(seat)}
                   title="Preview stage view from this seat"
-                  className="text-violet-300 transition hover:text-white"
+                  className="text-[#743014] transition hover:text-[#743014]"
                   aria-label={`View stage from ${seat.label}`}
                 >
                   <Eye className="h-3.5 w-3.5" />
@@ -265,12 +265,12 @@ export function SeatMapContainer({
                 <button
                   type="button"
                   onClick={() => onToggleSeat(seat)}
-                  className="inline-flex items-center gap-1.5 transition hover:text-[#FF6B00]"
+                  className="inline-flex items-center gap-1.5 transition hover:text-[#743014]"
                 >
                   <span>
                     {seat.label} ({seat.sectionName}) — {formatCurrency(seat.price)}
                   </span>
-                  <X className="h-3 w-3 text-slate-400" />
+                  <X className="h-3 w-3 text-[#746347]" />
                 </button>
               </div>
             ))}

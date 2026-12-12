@@ -41,10 +41,10 @@ export function PosterUploader({
   return (
     <form
       onSubmit={handleSubmit}
-      className="space-y-4 rounded-2xl border border-slate-800 bg-[#1E293B] p-6"
+      className="space-y-4 rounded-2xl border border-[#D7C5A5] bg-[#E8D1A7] p-6"
     >
-      <h2 className="text-lg font-bold text-white">Event Poster</h2>
-      <p className="text-xs text-slate-400">
+      <h2 className="text-lg font-bold text-[#442D1C]">Event Poster</h2>
+      <p className="text-xs text-[#746347]">
         Supported formats: PNG, JPEG, or WebP up to 5 MB.
       </p>
 
@@ -52,27 +52,27 @@ export function PosterUploader({
         <img
           src={previewUrl}
           alt={`${eventName} current poster`}
-          className="h-44 w-full rounded-xl border border-slate-700 object-cover"
+          className="h-44 w-full rounded-xl border border-[#D7C5A5] object-cover"
         />
       ) : (
-        <div className="flex h-36 items-center justify-center rounded-xl border border-dashed border-slate-700 bg-[#0F172A] text-xs text-slate-400">
+        <div className="flex h-36 items-center justify-center rounded-xl border border-dashed border-[#D7C5A5] bg-[#F5EDDD] text-xs text-[#746347]">
           No poster uploaded yet
         </div>
       )}
 
       {error ? (
-        <p role="alert" className="text-sm font-medium text-red-400">
+        <p role="alert" className="text-sm font-medium text-red-700">
           {error}
         </p>
       ) : null}
       {success ? (
-        <p className="text-sm font-medium text-emerald-400">{success}</p>
+        <p className="text-sm font-medium text-emerald-700">{success}</p>
       ) : null}
 
       <div>
         <label
           htmlFor="poster-file-input"
-          className="block text-sm font-medium text-slate-200"
+          className="block text-sm font-medium text-[#442D1C]"
         >
           Event poster image
         </label>
@@ -81,14 +81,14 @@ export function PosterUploader({
           type="file"
           accept="image/png,image/jpeg,image/webp"
           onChange={(e) => setSelectedFile(e.target.files?.[0] ?? null)}
-          className="mt-1.5 block w-full text-sm text-slate-300 file:mr-4 file:rounded-xl file:border-0 file:bg-slate-800 file:px-4 file:py-2 file:text-xs file:font-semibold file:text-white hover:file:bg-slate-700"
+          className="mt-1.5 block w-full text-sm text-[#442D1C] file:mr-4 file:rounded-xl file:border-0 file:bg-[#E8D1A7] file:px-4 file:py-2 file:text-xs file:font-semibold file:text-[#442D1C] hover:file:bg-[#D7C5A5]"
         />
       </div>
 
       <button
         type="submit"
         disabled={uploading}
-        className="inline-flex items-center gap-2 rounded-xl bg-[#F97316] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#EA580C] disabled:opacity-60"
+        className="inline-flex items-center gap-2 rounded-xl bg-[#743014] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#5B240D] disabled:opacity-60"
       >
         <Upload className="h-4 w-4" />
         {uploading ? "Uploading..." : "Upload poster"}

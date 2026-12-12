@@ -53,14 +53,14 @@ export function SeatLockTimer({
     return (
       <div
         role="alert"
-        className="flex items-start gap-3 rounded-2xl border border-red-500/45 bg-red-950/60 p-4 text-sm text-red-100"
+        className="flex items-start gap-3 rounded-2xl border border-red-500/45 bg-red-50 p-4 text-sm text-red-900"
       >
-        <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-red-400" />
+        <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-red-700" />
         <div>
-          <p className="font-display font-bold text-red-100">
+          <p className="font-display font-bold text-red-900">
             Seat reservation expired
           </p>
-          <p className="mt-0.5 text-xs text-red-200">{expiredMessage}</p>
+          <p className="mt-0.5 text-xs text-red-900">{expiredMessage}</p>
         </div>
       </div>
     );
@@ -76,19 +76,19 @@ export function SeatLockTimer({
       aria-live="polite"
       className={`flex flex-wrap items-center justify-between gap-3 rounded-2xl border p-3.5 text-sm transition ${
         urgent
-          ? "border-[#EC4899]/60 bg-[#EC4899]/15 text-pink-100"
-          : "border-[#FF6B00]/45 bg-[#FF6B00]/10 text-[#F8FAFC]"
+          ? "border-[#84592B]/60 bg-[#84592B]/15 text-[#442D1C]"
+          : "border-[#743014]/45 bg-[#743014]/10 text-[#442D1C]"
       }`}
     >
       <div className="flex items-center gap-2.5">
         <Clock
           className={`h-4 w-4 shrink-0 ${
-            urgent ? "animate-pulse text-[#EC4899]" : "text-[#FF6B00]"
+            urgent ? "animate-pulse text-[#84592B]" : "text-[#743014]"
           }`}
         />
         <p className="text-xs sm:text-sm font-medium">
           Your seats are reserved for{" "}
-          <strong className="font-display font-extrabold tabular-nums text-white">
+          <strong className="font-display font-extrabold tabular-nums text-[#442D1C]">
             {formatMmSs(secondsLeft)}
           </strong>{" "}
           minutes.
@@ -99,7 +99,7 @@ export function SeatLockTimer({
         <button
           type="button"
           onClick={onRelease}
-          className="inline-flex items-center gap-1 rounded-xl border border-slate-600/80 bg-[#0B0F1A]/80 px-2.5 py-1 text-xs font-medium text-slate-300 transition hover:border-slate-400 hover:text-white"
+          className="inline-flex items-center gap-1 rounded-xl border border-[#D7C5A5] bg-[#F5EDDD]/80 px-2.5 py-1 text-xs font-medium text-[#442D1C] transition hover:border-[#84592B] hover:text-[#743014]"
         >
           <Unlock className="h-3 w-3" />
           Release Hold

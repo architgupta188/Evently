@@ -23,7 +23,7 @@ export function AdminRoute() {
     return (
       <div className="mx-auto max-w-xl px-4 py-16 text-center">
         <div className="rounded-2xl border border-[#E7E5E4] bg-white p-8 shadow-xs">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-orange-50 text-[#F97316]">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-orange-50 text-[#743014]">
             <ShieldAlert className="h-6 w-6" />
           </div>
           <h1 className="mt-4 text-xl font-bold text-[#171717]">
@@ -34,7 +34,7 @@ export function AdminRoute() {
           </p>
           <Link
             to="/"
-            className="mt-6 inline-flex rounded-xl bg-[#F97316] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#EA580C]"
+            className="mt-6 inline-flex rounded-xl bg-[#743014] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#5B240D]"
           >
             Back to events
           </Link>

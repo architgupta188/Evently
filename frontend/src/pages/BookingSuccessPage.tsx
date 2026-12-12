@@ -55,7 +55,7 @@ export function BookingSuccessPage() {
         <ErrorState message={error ?? "Booking confirmation not found"} />
         <Link
           to="/my-bookings"
-          className="inline-flex text-sm font-semibold text-[#FF6B00]"
+          className="inline-flex text-sm font-semibold text-[#743014]"
         >
           Go to My Bookings
         </Link>
@@ -70,8 +70,8 @@ export function BookingSuccessPage() {
         className="mb-6 flex items-center justify-center gap-3 text-xs font-semibold"
       >
         {["Select Seats", "Review", "Confirm"].map((stepLabel, idx) => (
-          <li key={stepLabel} className="flex items-center gap-2 text-emerald-300">
-            <span className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-500 text-slate-950">
+          <li key={stepLabel} className="flex items-center gap-2 text-emerald-800">
+            <span className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-500 text-[#FFF9EF]">
               <Check className="h-3 w-3" />
             </span>
             <span>{stepLabel}</span>
@@ -84,17 +84,17 @@ export function BookingSuccessPage() {
         initial={{ opacity: 0, scale: 0.98 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 0.25 }}
-        className="rounded-3xl border border-slate-700/70 bg-[#111827]/95 p-6 shadow-2xl sm:p-8"
+        className="rounded-3xl border border-[#D7C5A5] bg-[#FFF9EF]/95 p-6 shadow-2xl sm:p-8"
       >
         <div className="flex items-center gap-3">
-          <div className="flex h-12 w-12 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-400">
+          <div className="flex h-12 w-12 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-700">
             <CheckCircle2 className="h-7 w-7" />
           </div>
           <div>
-            <h1 className="font-display text-2xl font-extrabold text-[#F8FAFC]">
+            <h1 className="font-display text-2xl font-extrabold text-[#442D1C]">
               Booking Confirmed
             </h1>
-            <p className="text-sm text-slate-400">
+            <p className="text-sm text-[#746347]">
               Simulated checkout completed — your seats are reserved and your QR pass is ready.
             </p>
           </div>
@@ -107,13 +107,13 @@ export function BookingSuccessPage() {
         <div className="mt-8 flex flex-wrap gap-3">
           <Link
             to="/my-bookings"
-            className="neon-gradient-btn rounded-xl px-5 py-2.5 text-sm font-semibold text-white shadow-[0_0_20px_rgba(255,107,0,0.3)] transition hover:scale-[1.02]"
+            className="neon-gradient-btn rounded-xl px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-[#743014]/20 transition hover:scale-[1.02]"
           >
             View My Bookings
           </Link>
           <Link
             to="/"
-            className="rounded-xl border border-slate-700 bg-[#1E293B] px-5 py-2.5 text-sm font-medium text-slate-200 transition hover:bg-slate-700"
+            className="rounded-xl border border-[#D7C5A5] bg-[#E8D1A7] px-5 py-2.5 text-sm font-medium text-[#442D1C] transition hover:bg-[#D7C5A5]"
           >
             Browse more events
           </Link>

@@ -331,7 +331,7 @@ export function CheckoutPage() {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <Link
           to={`/events/${event.id}`}
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-400 transition hover:text-white"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-[#746347] transition hover:text-[#743014]"
         >
           <ArrowLeft className="h-4 w-4" />
           Back to event details
@@ -341,32 +341,32 @@ export function CheckoutPage() {
           aria-label="Checkout progress"
           className="flex items-center gap-2 text-xs font-semibold sm:gap-4"
         >
-          <li className="flex items-center gap-1.5 text-[#F8FAFC]">
+          <li className="flex items-center gap-1.5 text-[#442D1C]">
             <span className="neon-gradient-btn flex h-5 w-5 items-center justify-center rounded-full text-[11px] text-white">
               {reviewReady ? <Check className="h-3 w-3" /> : "1"}
             </span>
             <span>Select Seats</span>
           </li>
-          <span className="h-px w-6 bg-slate-700" aria-hidden="true" />
+          <span className="h-px w-6 bg-[#D7C5A5]" aria-hidden="true" />
           <li
             className={`flex items-center gap-1.5 ${
-              reviewReady ? "text-[#F8FAFC]" : "text-slate-500"
+              reviewReady ? "text-[#442D1C]" : "text-[#746347]"
             }`}
           >
             <span
               className={`flex h-5 w-5 items-center justify-center rounded-full text-[11px] ${
                 reviewReady
-                  ? "bg-[#8B5CF6] text-white"
-                  : "border border-slate-700 bg-[#1E293B] text-slate-400"
+                  ? "bg-[#9D9167] text-white"
+                  : "border border-[#D7C5A5] bg-[#E8D1A7] text-[#746347]"
               }`}
             >
               2
             </span>
             <span>Review</span>
           </li>
-          <span className="h-px w-6 bg-slate-700" aria-hidden="true" />
-          <li className="flex items-center gap-1.5 text-slate-500">
-            <span className="flex h-5 w-5 items-center justify-center rounded-full border border-slate-700 bg-[#1E293B] text-[11px] text-slate-400">
+          <span className="h-px w-6 bg-[#D7C5A5]" aria-hidden="true" />
+          <li className="flex items-center gap-1.5 text-[#746347]">
+            <span className="flex h-5 w-5 items-center justify-center rounded-full border border-[#D7C5A5] bg-[#E8D1A7] text-[11px] text-[#746347]">
               3
             </span>
             <span>Confirm</span>
@@ -374,10 +374,10 @@ export function CheckoutPage() {
         </ol>
       </div>
 
-      <h1 className="mt-4 font-display text-2xl font-extrabold tracking-tight text-[#F8FAFC] sm:text-3xl">
+      <h1 className="mt-4 font-display text-2xl font-extrabold tracking-tight text-[#442D1C] sm:text-3xl">
         Complete your reservation
       </h1>
-      <p className="mt-1 text-sm text-slate-400">
+      <p className="mt-1 text-sm text-[#746347]">
         {event.name} • {event.venue} • {formatEventDate(event.startsAt)}
       </p>
 
@@ -386,7 +386,7 @@ export function CheckoutPage() {
       >
         <form
           onSubmit={handleConfirm}
-          className={`space-y-6 rounded-3xl border border-slate-700/70 bg-[#111827]/90 p-5 shadow-2xl backdrop-blur-xl sm:p-6 ${hasSeatMap ? "lg:col-span-8" : "lg:col-span-3"}`}
+          className={`space-y-6 rounded-3xl border border-[#D7C5A5] bg-[#FFF9EF]/90 p-5 shadow-2xl backdrop-blur-xl sm:p-6 ${hasSeatMap ? "lg:col-span-8" : "lg:col-span-3"}`}
           noValidate
         >
           <SimulatedCheckoutNotice />
@@ -407,7 +407,7 @@ export function CheckoutPage() {
                 expiredMessage={expiredMessage}
               />
               {validationError ? (
-                <p className="text-xs font-medium text-red-400" role="alert">
+                <p className="text-xs font-medium text-red-700" role="alert">
                   {validationError}
                 </p>
               ) : null}
@@ -424,7 +424,7 @@ export function CheckoutPage() {
           <button
             type="submit"
             disabled={submitting || started || soldOut}
-            className="neon-gradient-btn flex w-full items-center justify-center gap-2 rounded-2xl px-6 py-3.5 text-sm font-bold text-white shadow-[0_0_26px_rgba(255,107,0,0.35)] transition hover:scale-[1.01] disabled:cursor-not-allowed disabled:bg-none disabled:bg-slate-800 disabled:text-slate-500 disabled:shadow-none"
+            className="neon-gradient-btn flex w-full items-center justify-center gap-2 rounded-2xl px-6 py-3.5 text-sm font-bold text-white shadow-[0_0_26px_rgba(255,107,0,0.35)] transition hover:scale-[1.01] disabled:cursor-not-allowed disabled:bg-none disabled:bg-[#E8D1A7] disabled:text-[#746347] disabled:shadow-none"
           >
             {submitting ? "Confirming seats..." : "Confirm Booking"}
             {!submitting && !started && !soldOut ? (

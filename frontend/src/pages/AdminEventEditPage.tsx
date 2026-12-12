@@ -69,7 +69,7 @@ export function AdminEventEditPage() {
     return (
       <div
         role="status"
-        className="rounded-2xl border border-slate-800 bg-[#1E293B] p-12 text-center text-sm text-slate-400"
+        className="rounded-2xl border border-[#D7C5A5] bg-[#E8D1A7] p-12 text-center text-sm text-[#746347]"
       >
         Loading event...
       </div>
@@ -78,7 +78,7 @@ export function AdminEventEditPage() {
 
   if (loadError || !event) {
     return (
-      <div role="alert" className="rounded-2xl border border-red-800 bg-red-950/60 p-6 text-sm text-red-200">
+      <div role="alert" className="rounded-2xl border border-red-800 bg-red-50 p-6 text-sm text-red-900">
         {loadError ?? "Event not found"}
       </div>
     );
@@ -88,15 +88,15 @@ export function AdminEventEditPage() {
     <div className="space-y-6">
       <Link
         to="/admin"
-        className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-400 hover:text-white"
+        className="inline-flex items-center gap-1.5 text-sm font-medium text-[#746347] hover:text-[#743014]"
       >
         <ArrowLeft className="h-4 w-4" />
         Back to dashboard
       </Link>
 
       <div>
-        <h1 className="text-2xl font-bold text-white">Edit Event</h1>
-        <p className="mt-1 text-sm text-slate-400">
+        <h1 className="text-2xl font-bold text-[#442D1C]">Edit Event</h1>
+        <p className="mt-1 text-sm text-[#746347]">
           Update schedule, pricing, seat counts, or upload a new poster image.
         </p>
       </div>

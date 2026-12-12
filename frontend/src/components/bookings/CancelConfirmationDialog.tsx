@@ -20,25 +20,25 @@ export function CancelConfirmationDialog({
         role="dialog"
         aria-modal="true"
         aria-labelledby="cancel-dialog-title"
-        className="w-full max-w-md rounded-2xl border border-slate-700 bg-[#111827] p-6 shadow-2xl"
+        className="w-full max-w-md rounded-2xl border border-[#D7C5A5] bg-[#FFF9EF] p-6 shadow-2xl"
       >
         <div className="flex items-start gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#FF6B00]/15 text-[#FF6B00]">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#743014]/15 text-[#743014]">
             <AlertTriangle className="h-5 w-5" />
           </div>
           <div>
             <h2
               id="cancel-dialog-title"
-              className="font-display text-lg font-bold text-[#F8FAFC]"
+              className="font-display text-lg font-bold text-[#442D1C]"
             >
               Cancel Booking
             </h2>
-            <p className="mt-1 text-sm text-slate-300">
+            <p className="mt-1 text-sm text-[#442D1C]">
               Are you sure you want to cancel your{" "}
-              <strong className="font-semibold text-[#F8FAFC]">
+              <strong className="font-semibold text-[#442D1C]">
                 {booking.tickets} {booking.tickets === 1 ? "ticket" : "tickets"}
               </strong>{" "}
-              for <strong className="font-semibold text-[#F8FAFC]">{booking.eventName}</strong>?
+              for <strong className="font-semibold text-[#442D1C]">{booking.eventName}</strong>?
               Your seats will be returned to available inventory.
             </p>
           </div>
@@ -49,7 +49,7 @@ export function CancelConfirmationDialog({
             type="button"
             onClick={onClose}
             disabled={submitting}
-            className="rounded-xl border border-slate-700 bg-[#1E293B] px-4 py-2 text-sm font-medium text-slate-200 transition hover:bg-slate-700"
+            className="rounded-xl border border-[#D7C5A5] bg-[#E8D1A7] px-4 py-2 text-sm font-medium text-[#442D1C] transition hover:bg-[#D7C5A5]"
           >
             Keep Booking
           </button>

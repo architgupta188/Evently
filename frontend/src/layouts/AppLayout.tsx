@@ -7,10 +7,10 @@ export function AppLayout() {
   const location = useLocation();
 
   return (
-    <div className="neon-mesh-bg flex min-h-screen flex-col bg-[#0B0F1A] text-[#F8FAFC]">
+    <div className="neon-mesh-bg flex min-h-screen flex-col bg-[#F5EDDD] text-[#442D1C]">
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-xl focus:bg-[#FF6B00] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-xl focus:bg-[#743014] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
       >
         Skip to content
       </a>

@@ -35,10 +35,10 @@ export function CategoryFilter({
       <button
         type="button"
         onClick={() => onSelect("All")}
-        className={`rounded-full px-4 py-1.5 text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF6B00] ${
+        className={`rounded-full px-4 py-1.5 text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#743014] ${
           selected === "All" && !savedOnly && !recommendedOnly
-            ? "neon-gradient-btn text-white shadow-[0_0_20px_rgba(255,107,0,0.35)]"
-            : "border border-slate-700 bg-[#1E293B]/70 text-slate-300 hover:border-slate-500 hover:text-white"
+            ? "neon-gradient-btn text-white shadow-md shadow-[#743014]/20"
+            : "border border-[#D7C5A5] bg-[#E8D1A7]/70 text-[#442D1C] hover:border-[#84592B] hover:text-[#743014]"
         }`}
       >
         All categories
@@ -51,10 +51,10 @@ export function CategoryFilter({
             key={cat}
             type="button"
             onClick={() => onSelect(cat)}
-            className={`rounded-full px-4 py-1.5 text-sm font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF6B00] ${
+            className={`rounded-full px-4 py-1.5 text-sm font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#743014] ${
               active
-                ? "neon-gradient-btn text-white shadow-[0_0_20px_rgba(236,72,153,0.3)]"
-                : "border border-slate-700 bg-[#1E293B]/70 text-slate-200 hover:border-[#FF6B00]/60 hover:text-white"
+                ? "neon-gradient-btn text-white shadow-md shadow-[#84592B]/20"
+                : "border border-[#D7C5A5] bg-[#E8D1A7]/70 text-[#442D1C] hover:border-[#743014]/60 hover:text-[#743014]"
             }`}
           >
             {cat}
@@ -66,10 +66,10 @@ export function CategoryFilter({
         <button
           type="button"
           onClick={onToggleRecommended}
-          className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8B5CF6] ${
+          className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9D9167] ${
             recommendedOnly
-              ? "bg-[#8B5CF6] text-white shadow-[0_0_18px_rgba(139,92,246,0.45)]"
-              : "border border-slate-700 bg-[#1E293B]/70 text-violet-200 hover:border-[#8B5CF6]/70 hover:text-white"
+              ? "bg-[#9D9167] text-white shadow-md shadow-[#442D1C]/15"
+              : "border border-[#D7C5A5] bg-[#E8D1A7]/70 text-[#442D1C] hover:border-[#9D9167]/70 hover:text-[#743014]"
           }`}
         >
           <Sparkles className="h-3.5 w-3.5" />
@@ -81,10 +81,10 @@ export function CategoryFilter({
         <button
           type="button"
           onClick={onToggleSaved}
-          className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#EC4899] ${
+          className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#84592B] ${
             savedOnly
-              ? "bg-[#EC4899] text-white shadow-[0_0_18px_rgba(236,72,153,0.45)]"
-              : "border border-slate-700 bg-[#1E293B]/70 text-pink-200 hover:border-[#EC4899]/70 hover:text-white"
+              ? "bg-[#84592B] text-white shadow-md shadow-[#84592B]/20"
+              : "border border-[#D7C5A5] bg-[#E8D1A7]/70 text-[#442D1C] hover:border-[#84592B]/70 hover:text-[#743014]"
           }`}
         >
           <Heart className={`h-3.5 w-3.5 ${savedOnly ? "fill-white" : ""}`} />

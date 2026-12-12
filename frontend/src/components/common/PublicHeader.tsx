@@ -23,7 +23,7 @@ import type { Event, NotificationItem, WaitlistEntryData } from "../../types/dom
 
 const navLinkClass = ({ isActive }: { isActive: boolean }) =>
   `text-sm font-medium transition ${
-    isActive ? "text-[#FF6B00]" : "text-slate-300 hover:text-white"
+    isActive ? "text-[#743014]" : "text-[#442D1C] hover:text-[#743014]"
   }`;
 
 export function PublicHeader() {
@@ -111,17 +111,17 @@ export function PublicHeader() {
   const eventById = new Map(liveEvents.map((e) => [e.id, e]));
 
   return (
-    <header className="sticky top-0 z-30 border-b border-slate-800/80 bg-[#0B0F1A]/85 backdrop-blur-xl">
+    <header className="sticky top-0 z-30 border-b border-[#D7C5A5] bg-[#F5EDDD]/85 backdrop-blur-xl">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
         <Link
           to="/"
-          className="inline-flex items-center gap-2.5 font-display text-xl font-extrabold tracking-tight text-[#F8FAFC] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF6B00]"
+          className="inline-flex items-center gap-2.5 font-display text-xl font-extrabold tracking-tight text-[#442D1C] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#743014]"
         >
           <span className="neon-gradient-btn flex h-8 w-8 items-center justify-center rounded-xl text-white shadow-[0_0_20px_rgba(255,107,0,0.45)]">
             <Ticket className="h-4 w-4" />
           </span>
           <span>
-            Event<span className="text-[#FF6B00]">ly</span>
+            Event<span className="text-[#743014]">ly</span>
           </span>
         </Link>
 
@@ -131,13 +131,13 @@ export function PublicHeader() {
           </NavLink>
           <Link
             to="/#concerts-section"
-            className="text-sm font-medium text-slate-300 transition hover:text-white"
+            className="text-sm font-medium text-[#442D1C] transition hover:text-[#743014]"
           >
             Live Concerts
           </Link>
           <Link
             to="/#comedy-section"
-            className="text-sm font-medium text-slate-300 transition hover:text-white"
+            className="text-sm font-medium text-[#442D1C] transition hover:text-[#743014]"
           >
             Stand-up
           </Link>
@@ -157,18 +157,18 @@ export function PublicHeader() {
           <Link
             to="/?saved=1"
             aria-label={`Saved wishlist events (${wishlistIds.length})`}
-            className="relative inline-flex items-center gap-1.5 rounded-xl border border-slate-700/80 bg-[#1E293B]/70 px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:border-[#EC4899]/60 hover:text-white"
+            className="relative inline-flex items-center gap-1.5 rounded-xl border border-[#D7C5A5] bg-[#E8D1A7]/70 px-3 py-1.5 text-xs font-medium text-[#442D1C] transition hover:border-[#84592B]/60 hover:text-[#743014]"
           >
             <Heart
               className={`h-3.5 w-3.5 ${
                 wishlistIds.length > 0
-                  ? "fill-[#EC4899] text-[#EC4899]"
-                  : "text-slate-300"
+                  ? "fill-[#84592B] text-[#84592B]"
+                  : "text-[#442D1C]"
               }`}
             />
             <span>Saved</span>
             {wishlistIds.length > 0 ? (
-              <span className="rounded-full bg-[#EC4899]/20 px-1.5 py-0.5 text-[10px] font-bold text-[#F9A8D4]">
+              <span className="rounded-full bg-[#84592B]/20 px-1.5 py-0.5 text-[10px] font-bold text-[#743014]">
                 {wishlistIds.length}
               </span>
             ) : null}
@@ -186,16 +186,16 @@ export function PublicHeader() {
                   type="button"
                   onClick={() => setAlertsOpen((prev) => !prev)}
                   aria-label="Waitlist alerts"
-                  className="relative flex h-9 w-9 items-center justify-center rounded-xl border border-slate-700/80 bg-[#1E293B]/70 text-slate-300 transition hover:border-[#8B5CF6]/60 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF6B00]"
+                  className="relative flex h-9 w-9 items-center justify-center rounded-xl border border-[#D7C5A5] bg-[#E8D1A7]/70 text-[#442D1C] transition hover:border-[#9D9167]/60 hover:text-[#743014] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#743014]"
                 >
                   <Bell className="h-4 w-4" />
                   {hasBadge ? (
                     unreadCount > 0 ? (
-                      <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#FF6B00] px-1 text-[10px] font-bold text-white">
+                      <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#743014] px-1 text-[10px] font-bold text-white">
                         {unreadCount}
                       </span>
                     ) : (
-                      <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-[#FF6B00]" />
+                      <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-[#743014]" />
                     )
                   ) : null}
                 </button>
@@ -206,10 +206,10 @@ export function PublicHeader() {
               <div
                 role="region"
                 aria-label="Waitlist notifications"
-                className="absolute right-0 mt-2 w-80 sm:w-96 rounded-2xl border border-slate-700/80 bg-[#111827]/95 p-4 shadow-2xl backdrop-blur-xl"
+                className="absolute right-0 mt-2 w-80 sm:w-96 rounded-2xl border border-[#D7C5A5] bg-[#FFF9EF]/95 p-4 shadow-2xl backdrop-blur-xl"
               >
-                <div className="flex items-center justify-between border-b border-slate-800 pb-2.5">
-                  <p className="font-display text-sm font-bold text-[#F8FAFC]">
+                <div className="flex items-center justify-between border-b border-[#D7C5A5] pb-2.5">
+                  <p className="font-display text-sm font-bold text-[#442D1C]">
                     Waitlist &amp; Seat Alerts
                   </p>
                   <div className="flex items-center gap-2">
@@ -217,7 +217,7 @@ export function PublicHeader() {
                       <Link
                         to="/my-bookings#waitlist"
                         onClick={() => setAlertsOpen(false)}
-                        className="text-[11px] font-semibold text-[#FF6B00] hover:text-white"
+                        className="text-[11px] font-semibold text-[#743014] hover:text-[#743014]"
                       >
                         Dashboard
                       </Link>
@@ -225,7 +225,7 @@ export function PublicHeader() {
                     <button
                       type="button"
                       onClick={() => setAlertsOpen(false)}
-                      className="rounded-lg p-1 text-slate-400 hover:bg-slate-800 hover:text-white"
+                      className="rounded-lg p-1 text-[#746347] hover:bg-[#E8D1A7] hover:text-[#743014]"
                       aria-label="Close alerts"
                     >
                       <X className="h-3.5 w-3.5" />
@@ -236,7 +236,7 @@ export function PublicHeader() {
                 {notifications.length === 0 &&
                 serverWaitlist.length === 0 &&
                 waitlistEntries.length === 0 ? (
-                  <p className="py-5 text-center text-xs text-slate-400">
+                  <p className="py-5 text-center text-xs text-[#746347]">
                     No active waitlist alerts yet. Subscribe on any sold-out event or section to track openings.
                   </p>
                 ) : (
@@ -248,12 +248,12 @@ export function PublicHeader() {
                             key={notif.id}
                             className={`rounded-xl border p-3 text-xs ${
                               notif.isRead
-                                ? "border-slate-800 bg-[#0B0F1A]/60 text-slate-300"
-                                : "border-emerald-500/45 bg-emerald-950/35 text-slate-100"
+                                ? "border-[#D7C5A5] bg-[#F5EDDD]/60 text-[#442D1C]"
+                                : "border-emerald-500/45 bg-emerald-50 text-[#442D1C]"
                             }`}
                           >
                             <div className="flex items-start justify-between gap-2">
-                              <p className="font-semibold text-[#F8FAFC]">
+                              <p className="font-semibold text-[#442D1C]">
                                 {notif.title}
                               </p>
                               {!notif.isRead ? (
@@ -261,21 +261,21 @@ export function PublicHeader() {
                                   type="button"
                                   onClick={() => handleMarkRead(notif.id)}
                                   aria-label={`Mark notification read`}
-                                  className="inline-flex items-center gap-0.5 rounded bg-emerald-500/20 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-300 hover:bg-emerald-500/30"
+                                  className="inline-flex items-center gap-0.5 rounded bg-emerald-500/20 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-800 hover:bg-emerald-500/30"
                                 >
                                   <Check className="h-3 w-3" />
                                   Read
                                 </button>
                               ) : null}
                             </div>
-                            <p className="mt-1 text-[11px] text-slate-300">
+                            <p className="mt-1 text-[11px] text-[#442D1C]">
                               {notif.message}
                             </p>
                             {notif.eventId ? (
                               <Link
                                 to={`/checkout/${notif.eventId}`}
                                 onClick={() => setAlertsOpen(false)}
-                                className="mt-2 inline-flex items-center gap-1 text-[11px] font-bold text-[#FF6B00] hover:underline"
+                                className="mt-2 inline-flex items-center gap-1 text-[11px] font-bold text-[#743014] hover:underline"
                               >
                                 Confirm seats now
                                 <ArrowRight className="h-3 w-3" />
@@ -291,13 +291,13 @@ export function PublicHeader() {
                         {serverWaitlist.map((entry) => (
                           <li
                             key={entry.id}
-                            className="rounded-xl border border-slate-800 bg-[#0B0F1A]/85 p-3 text-xs"
+                            className="rounded-xl border border-[#D7C5A5] bg-[#F5EDDD]/85 p-3 text-xs"
                           >
                             <div className="flex items-start justify-between gap-2">
                               <Link
                                 to={`/events/${entry.eventId}`}
                                 onClick={() => setAlertsOpen(false)}
-                                className="font-semibold text-[#F8FAFC] hover:text-[#FF6B00]"
+                                className="font-semibold text-[#442D1C] hover:text-[#743014]"
                               >
                                 {entry.eventName}
                               </Link>
@@ -305,19 +305,19 @@ export function PublicHeader() {
                                 type="button"
                                 onClick={() => handleLeaveServerWaitlist(entry.id)}
                                 aria-label={`Leave waitlist for ${entry.eventName}`}
-                                className="text-slate-500 hover:text-red-400"
+                                className="text-[#746347] hover:text-red-700"
                               >
                                 <Trash2 className="h-3.5 w-3.5" />
                               </button>
                             </div>
-                            <p className="mt-1 text-[11px] text-slate-400">
+                            <p className="mt-1 text-[11px] text-[#746347]">
                               {entry.preferredSection} • {entry.ticketQuantity}{" "}
                               {entry.ticketQuantity === 1 ? "ticket" : "tickets"} •{" "}
                               <span
                                 className={
                                   entry.status === "notified"
-                                    ? "font-bold text-emerald-400"
-                                    : "text-violet-300"
+                                    ? "font-bold text-emerald-700"
+                                    : "text-[#743014]"
                                 }
                               >
                                 {entry.status === "notified"
@@ -338,13 +338,13 @@ export function PublicHeader() {
                           return (
                             <li
                               key={entry.eventId}
-                              className="rounded-xl border border-slate-800 bg-[#0B0F1A]/80 p-3 text-xs"
+                              className="rounded-xl border border-[#D7C5A5] bg-[#F5EDDD]/80 p-3 text-xs"
                             >
                               <div className="flex items-start justify-between gap-2">
                                 <Link
                                   to={`/events/${entry.eventId}`}
                                   onClick={() => setAlertsOpen(false)}
-                                  className="font-semibold text-[#F8FAFC] hover:text-[#FF6B00]"
+                                  className="font-semibold text-[#442D1C] hover:text-[#743014]"
                                 >
                                   {entry.eventName}
                                 </Link>
@@ -352,17 +352,17 @@ export function PublicHeader() {
                                   type="button"
                                   onClick={() => leaveWaitlist(entry.eventId)}
                                   aria-label={`Remove waitlist alert for ${entry.eventName}`}
-                                  className="text-slate-500 hover:text-red-400"
+                                  className="text-[#746347] hover:text-red-700"
                                 >
                                   <Trash2 className="h-3.5 w-3.5" />
                                 </button>
                               </div>
-                              <p className="mt-1 text-[11px] text-slate-400">
+                              <p className="mt-1 text-[11px] text-[#746347]">
                                 Alerting {entry.email}
                               </p>
                               <p
                                 className={`mt-1.5 text-[11px] font-semibold ${
-                                  seatsOpen ? "text-emerald-400" : "text-violet-300"
+                                  seatsOpen ? "text-emerald-700" : "text-[#743014]"
                                 }`}
                               >
                                 {seatsOpen
@@ -382,13 +382,13 @@ export function PublicHeader() {
 
           {user ? (
             <>
-              <span className="ml-1 text-sm text-slate-400">
-                Hi, <strong className="font-semibold text-[#F8FAFC]">{user.name}</strong>
+              <span className="ml-1 text-sm text-[#746347]">
+                Hi, <strong className="font-semibold text-[#442D1C]">{user.name}</strong>
               </span>
               <button
                 type="button"
                 onClick={handleLogout}
-                className="rounded-xl border border-slate-700 bg-[#1E293B] px-3.5 py-2 text-sm font-medium text-[#F8FAFC] transition hover:border-slate-500 hover:bg-slate-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF6B00]"
+                className="rounded-xl border border-[#D7C5A5] bg-[#E8D1A7] px-3.5 py-2 text-sm font-medium text-[#442D1C] transition hover:border-[#84592B] hover:bg-[#D7C5A5] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#743014]"
               >
                 Log out
               </button>
@@ -397,13 +397,13 @@ export function PublicHeader() {
             <>
               <Link
                 to="/login"
-                className="rounded-xl px-3.5 py-2 text-sm font-medium text-slate-200 transition hover:bg-[#1E293B] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF6B00]"
+                className="rounded-xl px-3.5 py-2 text-sm font-medium text-[#442D1C] transition hover:bg-[#E8D1A7] hover:text-[#743014] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#743014]"
               >
                 Sign in
               </Link>
               <Link
                 to="/register"
-                className="neon-gradient-btn rounded-xl px-4 py-2 text-sm font-semibold text-white shadow-[0_0_20px_rgba(255,107,0,0.3)] transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF6B00]"
+                className="neon-gradient-btn rounded-xl px-4 py-2 text-sm font-semibold text-white shadow-md shadow-[#743014]/20 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#743014]"
               >
                 Create account
               </Link>
@@ -415,26 +415,26 @@ export function PublicHeader() {
           type="button"
           onClick={() => setMenuOpen((prev) => !prev)}
           aria-label="Toggle navigation menu"
-          className="rounded-xl border border-slate-700 bg-[#1E293B] p-2 text-[#F8FAFC] md:hidden"
+          className="rounded-xl border border-[#D7C5A5] bg-[#E8D1A7] p-2 text-[#442D1C] md:hidden"
         >
           {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
         </button>
       </div>
 
       {menuOpen ? (
-        <div className="border-t border-slate-800 bg-[#0B0F1A] px-4 py-4 md:hidden">
+        <div className="border-t border-[#D7C5A5] bg-[#F5EDDD] px-4 py-4 md:hidden">
           <div className="flex flex-col gap-3">
             <Link
               to="/"
               onClick={() => setMenuOpen(false)}
-              className="text-sm font-medium text-slate-200"
+              className="text-sm font-medium text-[#442D1C]"
             >
               Discover
             </Link>
             <Link
               to="/?saved=1"
               onClick={() => setMenuOpen(false)}
-              className="text-sm font-medium text-pink-300"
+              className="text-sm font-medium text-[#743014]"
             >
               Saved Wishlist ({wishlistIds.length})
             </Link>
@@ -442,7 +442,7 @@ export function PublicHeader() {
               <Link
                 to="/my-bookings"
                 onClick={() => setMenuOpen(false)}
-                className="text-sm font-medium text-slate-200"
+                className="text-sm font-medium text-[#442D1C]"
               >
                 My Bookings
               </Link>
@@ -451,17 +451,17 @@ export function PublicHeader() {
               <Link
                 to="/admin"
                 onClick={() => setMenuOpen(false)}
-                className="text-sm font-medium text-[#FF6B00]"
+                className="text-sm font-medium text-[#743014]"
               >
                 Admin Dashboard
               </Link>
             ) : null}
-            <div className="mt-1 flex flex-wrap gap-2 border-t border-slate-800 pt-3">
+            <div className="mt-1 flex flex-wrap gap-2 border-t border-[#D7C5A5] pt-3">
               {user ? (
                 <button
                   type="button"
                   onClick={handleLogout}
-                  className="w-full rounded-xl border border-slate-700 bg-[#1E293B] px-4 py-2 text-sm font-medium text-white"
+                  className="w-full rounded-xl border border-[#D7C5A5] bg-[#FFF9EF] px-4 py-2 text-sm font-medium text-[#442D1C]"
                 >
                   Log out
                 </button>
@@ -470,7 +470,7 @@ export function PublicHeader() {
                   <Link
                     to="/login"
                     onClick={() => setMenuOpen(false)}
-                    className="flex-1 rounded-xl border border-slate-700 bg-[#1E293B] px-4 py-2 text-center text-sm font-medium text-white"
+                    className="flex-1 rounded-xl border border-[#D7C5A5] bg-[#FFF9EF] px-4 py-2 text-center text-sm font-medium text-[#442D1C]"
                   >
                     Sign in
                   </Link>

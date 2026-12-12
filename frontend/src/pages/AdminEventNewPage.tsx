@@ -37,15 +37,15 @@ export function AdminEventNewPage() {
     <div className="space-y-6">
       <Link
         to="/admin"
-        className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-400 hover:text-white"
+        className="inline-flex items-center gap-1.5 text-sm font-medium text-[#746347] hover:text-[#743014]"
       >
         <ArrowLeft className="h-4 w-4" />
         Back to dashboard
       </Link>
 
       <div>
-        <h1 className="text-2xl font-bold text-white">Create New Event</h1>
-        <p className="mt-1 text-sm text-slate-400">
+        <h1 className="text-2xl font-bold text-[#442D1C]">Create New Event</h1>
+        <p className="mt-1 text-sm text-[#746347]">
           Add an upcoming concert or event to the public catalog.
         </p>
       </div>
@@ -57,10 +57,10 @@ export function AdminEventNewPage() {
         onSubmit={handleSubmit}
       />
 
-      <div className="rounded-2xl border border-slate-800 bg-[#1E293B] p-6">
+      <div className="rounded-2xl border border-[#D7C5A5] bg-[#E8D1A7] p-6">
         <label
           htmlFor="new-event-poster"
-          className="block text-sm font-medium text-slate-200"
+          className="block text-sm font-medium text-[#442D1C]"
         >
           Optional poster image (PNG, JPEG, or WebP)
         </label>
@@ -69,7 +69,7 @@ export function AdminEventNewPage() {
           type="file"
           accept="image/png,image/jpeg,image/webp"
           onChange={(e) => setPosterFile(e.target.files?.[0] ?? null)}
-          className="mt-2 block w-full text-sm text-slate-300 file:mr-4 file:rounded-xl file:border-0 file:bg-slate-800 file:px-4 file:py-2 file:text-xs file:font-semibold file:text-white hover:file:bg-slate-700"
+          className="mt-2 block w-full text-sm text-[#442D1C] file:mr-4 file:rounded-xl file:border-0 file:bg-[#E8D1A7] file:px-4 file:py-2 file:text-xs file:font-semibold file:text-[#442D1C] hover:file:bg-[#D7C5A5]"
         />
       </div>
     </div>

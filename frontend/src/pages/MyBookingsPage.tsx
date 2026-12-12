@@ -90,10 +90,10 @@ export function MyBookingsPage() {
   return (
     <div className="mx-auto max-w-4xl space-y-6 px-4 py-8 sm:px-6">
       <div>
-        <h1 className="font-display text-2xl font-extrabold tracking-tight text-[#F8FAFC] sm:text-3xl">
+        <h1 className="font-display text-2xl font-extrabold tracking-tight text-[#442D1C] sm:text-3xl">
           My Bookings
         </h1>
-        <p className="mt-1 text-sm text-slate-400">
+        <p className="mt-1 text-sm text-[#746347]">
           Review your confirmed reservations, download QR entry passes, or cancel eligible tickets before an event starts.
         </p>
       </div>
@@ -131,18 +131,18 @@ export function MyBookingsPage() {
       )}
 
       {!loading && !error ? (
-        <section id="waitlist" className="space-y-4 border-t border-slate-800 pt-8">
+        <section id="waitlist" className="space-y-4 border-t border-[#D7C5A5] pt-8">
           <div>
-            <h2 className="font-display text-xl font-bold text-[#F8FAFC]">
+            <h2 className="font-display text-xl font-bold text-[#442D1C]">
               My Waitlist &amp; Priority Alerts
             </h2>
-            <p className="mt-1 text-xs text-slate-400">
+            <p className="mt-1 text-xs text-[#746347]">
               Track your FIFO queue status, 15-minute notified booking windows, and section preferences.
             </p>
           </div>
 
           {waitlist.length === 0 ? (
-            <div className="rounded-2xl border border-slate-800 bg-[#111827]/70 p-5 text-xs text-slate-400">
+            <div className="rounded-2xl border border-[#D7C5A5] bg-[#FFF9EF]/70 p-5 text-xs text-[#746347]">
               You have no waitlist entries yet. When an event or seating zone sells out, join its waitlist from the event details page.
             </div>
           ) : (
@@ -172,7 +172,7 @@ export function MyBookingsPage() {
               type="button"
               onClick={() => setTicketBooking(null)}
               aria-label="Close digital ticket"
-              className="absolute -top-3 -right-3 z-10 flex h-9 w-9 items-center justify-center rounded-full border border-slate-700 bg-[#1E293B] text-white shadow-md transition hover:bg-slate-700"
+              className="absolute -top-3 -right-3 z-10 flex h-9 w-9 items-center justify-center rounded-full border border-[#D7C5A5] bg-[#FFF9EF] text-[#442D1C] shadow-md transition hover:bg-[#E8D1A7]"
             >
               <X className="h-4 w-4" />
             </button>

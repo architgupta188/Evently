@@ -24,7 +24,7 @@ export function EventCard({
     <motion.article
       whileHover={{ y: -4 }}
       transition={{ type: "spring", stiffness: 320, damping: 24 }}
-      className="group flex flex-col overflow-hidden rounded-2xl border border-slate-700/70 bg-gradient-to-b from-[#1E293B]/90 to-[#111827] shadow-lg transition hover:border-[#FF6B00]/60 hover:shadow-[0_14px_38px_rgba(255,107,0,0.14)]"
+      className="group flex flex-col overflow-hidden rounded-2xl border border-[#D7C5A5] bg-[#FFF9EF] shadow-sm transition hover:border-[#84592B] hover:shadow-[0_12px_28px_rgba(68,45,28,0.12)]"
     >
       <div className="relative overflow-hidden">
         <Link to={`/events/${event.id}`} className="block">
@@ -35,12 +35,12 @@ export function EventCard({
             eventCode={event.eventCode}
             className="h-48 w-full transition duration-500 group-hover:scale-105"
           />
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#111827] via-transparent to-[#0B0F1A]/50" />
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#442D1C]/65 via-transparent to-transparent" />
         </Link>
 
         {/* Top overlays: Category badge & Wishlist heart */}
         <div className="pointer-events-none absolute inset-x-3 top-3 flex items-center justify-between gap-2">
-          <span className="truncate rounded-full border border-white/15 bg-[#0B0F1A]/80 px-2.5 py-1 text-[11px] font-semibold text-[#F8FAFC] backdrop-blur-md">
+          <span className="truncate rounded-full border border-[#D7C5A5] bg-[#FFF9EF]/95 px-2.5 py-1 text-[11px] font-semibold text-[#442D1C] backdrop-blur-md">
             {event.category}
           </span>
 
@@ -49,11 +49,11 @@ export function EventCard({
             onClick={() => toggleWishlist(event.id)}
             aria-label={saved ? `Remove ${event.name} from wishlist` : `Save ${event.name} to wishlist`}
             aria-pressed={saved}
-            className="pointer-events-auto flex h-8 w-8 items-center justify-center rounded-full border border-white/15 bg-[#0B0F1A]/80 text-white backdrop-blur-md transition hover:scale-110 hover:border-[#EC4899]/70"
+            className="pointer-events-auto flex h-8 w-8 items-center justify-center rounded-full border border-[#D7C5A5] bg-[#FFF9EF]/95 text-[#442D1C] backdrop-blur-md transition hover:scale-110 hover:border-[#743014]"
           >
             <Heart
               className={`h-4 w-4 transition ${
-                saved ? "fill-[#EC4899] text-[#EC4899]" : "text-slate-200"
+                saved ? "fill-[#743014] text-[#743014]" : "text-[#442D1C]"
               }`}
             />
           </button>
@@ -63,14 +63,14 @@ export function EventCard({
         <div className="pointer-events-none absolute inset-x-3 bottom-2.5 flex flex-wrap items-center justify-between gap-1.5">
           <div className="flex items-center gap-1.5">
             {trending ? (
-              <span className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-[#FF6B00] to-[#EC4899] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white shadow">
+              <span className="inline-flex items-center gap-1 rounded-full bg-[#743014] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#FFF9EF] shadow">
                 <Flame className="h-3 w-3" />
                 Trending
               </span>
             ) : null}
             {recommended ? (
-              <span className="inline-flex items-center gap-1 rounded-full border border-[#8B5CF6]/50 bg-[#8B5CF6]/30 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-violet-100 backdrop-blur">
-                <Sparkles className="h-3 w-3 text-[#EC4899]" />
+              <span className="inline-flex items-center gap-1 rounded-full border border-[#D7C5A5] bg-[#E8D1A7]/95 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#442D1C]">
+                <Sparkles className="h-3 w-3 text-[#743014]" />
                 For You
               </span>
             ) : null}
@@ -87,45 +87,45 @@ export function EventCard({
             startsAt={event.startsAt}
           />
           {event.venueId ? (
-            <span className="rounded-full border border-[#8B5CF6]/35 bg-[#8B5CF6]/10 px-2.5 py-0.5 text-[11px] font-medium text-violet-200">
+            <span className="rounded-full border border-[#9D9167]/35 bg-[#9D9167]/10 px-2.5 py-0.5 text-[11px] font-medium text-[#442D1C]">
               2D / 3D Seats
             </span>
           ) : null}
         </div>
 
-        <h3 className="mt-3 font-display text-lg font-bold tracking-tight text-[#F8FAFC]">
+        <h3 className="mt-3 font-display text-lg font-bold tracking-tight text-[#442D1C]">
           <Link
             to={`/events/${event.id}`}
-            className="transition hover:text-[#FF6B00] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF6B00]"
+            className="transition hover:text-[#743014] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#743014]"
           >
             {event.name}
           </Link>
         </h3>
 
-        <dl className="mt-3 space-y-1.5 text-sm text-slate-400">
+        <dl className="mt-3 space-y-1.5 text-sm text-[#746347]">
           <div className="flex items-center gap-2">
-            <MapPin className="h-4 w-4 shrink-0 text-[#FF6B00]" />
+            <MapPin className="h-4 w-4 shrink-0 text-[#743014]" />
             <dd className="truncate">{event.venue}</dd>
           </div>
           <div className="flex items-center gap-2">
-            <Calendar className="h-4 w-4 shrink-0 text-[#EC4899]" />
+            <Calendar className="h-4 w-4 shrink-0 text-[#84592B]" />
             <dd>{formatEventDate(event.startsAt)}</dd>
           </div>
         </dl>
 
-        <div className="mt-auto flex items-center justify-between border-t border-slate-800 pt-4 mt-5">
+        <div className="mt-auto flex items-center justify-between border-t border-[#D7C5A5] pt-4 mt-5">
           <div>
-            <span className="block text-[11px] uppercase tracking-wider text-slate-400">
+            <span className="block text-[11px] uppercase tracking-wider text-[#746347]">
               From
             </span>
-            <span className="font-display text-lg font-extrabold text-[#F8FAFC]">
+            <span className="font-display text-lg font-extrabold text-[#442D1C]">
               {formatCurrency(event.ticketPrice)}
             </span>
           </div>
 
           <Link
             to={`/events/${event.id}`}
-            className="neon-gradient-btn inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-semibold text-white shadow-[0_0_20px_rgba(255,107,0,0.3)] transition hover:scale-[1.03] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF6B00]"
+            className="neon-gradient-btn inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-semibold text-white shadow-md shadow-[#743014]/20 transition hover:scale-[1.03] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#743014]"
           >
             View event
             <ArrowRight className="h-3.5 w-3.5" />

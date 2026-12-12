@@ -6,8 +6,8 @@ export function BookingStatusBadge({ status }: { status: BookingStatus }) {
     <span
       className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold capitalize ${
         isConfirmed
-          ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-300"
-          : "border-slate-700 bg-slate-800 text-slate-400"
+          ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-800"
+          : "border-[#D7C5A5] bg-[#E8D1A7] text-[#746347]"
       }`}
     >
       {status}

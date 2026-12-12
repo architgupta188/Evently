@@ -34,21 +34,21 @@ export function AddSeatsForm({
         role="dialog"
         aria-modal="true"
         aria-labelledby="add-seats-title"
-        className="w-full max-w-md rounded-2xl border border-slate-700 bg-[#1E293B] p-6 text-white shadow-2xl"
+        className="w-full max-w-md rounded-2xl border border-[#D7C5A5] bg-[#E8D1A7] p-6 text-[#442D1C] shadow-2xl"
       >
         <h2 id="add-seats-title" className="text-lg font-bold">
           Add Seats — {event.name}
         </h2>
-        <p className="mt-1 text-sm text-slate-400">
+        <p className="mt-1 text-sm text-[#746347]">
           Current available seats:{" "}
-          <strong className="text-white">{event.availableSeats}</strong>
+          <strong className="text-[#442D1C]">{event.availableSeats}</strong>
         </p>
 
         <form onSubmit={handleSubmit} className="mt-5 space-y-4">
           <div>
             <label
               htmlFor="seats-to-add"
-              className="block text-sm font-medium text-slate-200"
+              className="block text-sm font-medium text-[#442D1C]"
             >
               Seats to add
             </label>
@@ -58,9 +58,9 @@ export function AddSeatsForm({
               min="1"
               value={seatsInput}
               onChange={(e) => setSeatsInput(e.target.value)}
-              className="mt-1.5 w-full rounded-xl border border-slate-700 bg-[#0F172A] px-3.5 py-2.5 text-sm text-white focus:border-[#F97316] focus:outline-none"
+              className="mt-1.5 w-full rounded-xl border border-[#D7C5A5] bg-[#F5EDDD] px-3.5 py-2.5 text-sm text-[#442D1C] focus:border-[#743014] focus:outline-none"
             />
-            {error ? <p className="mt-1.5 text-xs text-red-400">{error}</p> : null}
+            {error ? <p className="mt-1.5 text-xs text-red-700">{error}</p> : null}
           </div>
 
           <div className="flex justify-end gap-3">
@@ -68,14 +68,14 @@ export function AddSeatsForm({
               type="button"
               onClick={onClose}
               disabled={submitting}
-              className="rounded-xl border border-slate-700 px-4 py-2 text-sm font-medium text-slate-200 hover:bg-slate-800"
+              className="rounded-xl border border-[#D7C5A5] px-4 py-2 text-sm font-medium text-[#442D1C] hover:bg-[#E8D1A7]"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={submitting}
-              className="rounded-xl bg-[#F97316] px-4 py-2 text-sm font-semibold text-white hover:bg-[#EA580C] disabled:opacity-60"
+              className="rounded-xl bg-[#743014] px-4 py-2 text-sm font-semibold text-white hover:bg-[#5B240D] disabled:opacity-60"
             >
               {submitting ? "Adding..." : "Confirm seats"}
             </button>

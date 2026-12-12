@@ -106,17 +106,17 @@ export function AdminDashboardPage() {
     <div className="space-y-8">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
+          <h1 className="text-2xl font-bold tracking-tight text-[#442D1C] sm:text-3xl">
             Admin Dashboard
           </h1>
-          <p className="mt-1 text-sm text-slate-400">
+          <p className="mt-1 text-sm text-[#746347]">
             Monitor event inventory, seat capacity, and manage upcoming shows.
           </p>
         </div>
 
         <Link
           to="/admin/events/new"
-          className="inline-flex items-center gap-2 rounded-xl bg-[#F97316] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#EA580C]"
+          className="inline-flex items-center gap-2 rounded-xl bg-[#743014] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#5B240D]"
         >
           <PlusCircle className="h-4 w-4" />
           New Event
@@ -144,7 +144,7 @@ export function AdminDashboardPage() {
       {actionError ? (
         <div
           role="alert"
-          className="rounded-xl border border-red-800 bg-red-950/60 px-4 py-3 text-sm font-medium text-red-200"
+          className="rounded-xl border border-red-800 bg-red-50 px-4 py-3 text-sm font-medium text-red-900"
         >
           {actionError}
         </div>
@@ -153,14 +153,14 @@ export function AdminDashboardPage() {
       {loading ? (
         <div
           role="status"
-          className="rounded-2xl border border-slate-800 bg-[#1E293B] p-12 text-center text-sm text-slate-400"
+          className="rounded-2xl border border-[#D7C5A5] bg-[#E8D1A7] p-12 text-center text-sm text-[#746347]"
         >
           Loading admin inventory...
         </div>
       ) : error ? (
         <div
           role="alert"
-          className="rounded-2xl border border-red-800 bg-red-950/60 p-5 text-sm text-red-200"
+          className="rounded-2xl border border-red-800 bg-red-50 p-5 text-sm text-red-900"
         >
           {error}
         </div>
@@ -187,12 +187,12 @@ export function AdminDashboardPage() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="delete-event-title"
-            className="w-full max-w-md rounded-2xl border border-slate-700 bg-[#1E293B] p-6 text-white shadow-2xl"
+            className="w-full max-w-md rounded-2xl border border-[#D7C5A5] bg-[#E8D1A7] p-6 text-[#442D1C] shadow-2xl"
           >
             <h2 id="delete-event-title" className="text-lg font-bold">
               Delete Event
             </h2>
-            <p className="mt-1 text-sm text-slate-300">
+            <p className="mt-1 text-sm text-[#442D1C]">
               Delete <strong>{deleteTarget.name}</strong> ({deleteTarget.eventCode})?
               Events with any booking history cannot be deleted.
             </p>
@@ -201,7 +201,7 @@ export function AdminDashboardPage() {
                 type="button"
                 onClick={() => setDeleteTarget(null)}
                 disabled={deleteSubmitting}
-                className="rounded-xl border border-slate-700 px-4 py-2 text-sm font-medium text-slate-200 hover:bg-slate-800"
+                className="rounded-xl border border-[#D7C5A5] px-4 py-2 text-sm font-medium text-[#442D1C] hover:bg-[#E8D1A7]"
               >
                 Cancel
               </button>

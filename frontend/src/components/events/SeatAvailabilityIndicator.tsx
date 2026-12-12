@@ -26,32 +26,32 @@ export function SeatAvailabilityIndicator({
 
   let statusLabel = "Seats available";
   let barClass = "bg-gradient-to-r from-emerald-400 to-teal-400";
-  let statusBadgeClass = "text-emerald-300";
+  let statusBadgeClass = "text-emerald-800";
 
   if (availableSeats <= 0) {
     statusLabel = "Sold out";
     barClass = "bg-red-500";
-    statusBadgeClass = "text-red-300";
+    statusBadgeClass = "text-red-800";
   } else if (ratio <= 0.25 || availableSeats <= 10) {
     statusLabel = "Filling fast";
-    barClass = "bg-gradient-to-r from-[#FF6B00] to-[#EC4899]";
-    statusBadgeClass = "text-[#FDBA74]";
+    barClass = "bg-gradient-to-r from-[#743014] to-[#84592B]";
+    statusBadgeClass = "text-[#743014]";
   }
 
   return (
-    <div className="space-y-4 rounded-2xl border border-slate-700/70 bg-[#111827]/85 p-4 backdrop-blur">
+    <div className="space-y-4 rounded-2xl border border-[#D7C5A5] bg-[#FFF9EF]/85 p-4 backdrop-blur">
       <div className="flex items-center justify-between gap-2 text-xs font-semibold">
         <span className={`inline-flex items-center gap-1.5 ${statusBadgeClass}`}>
           <span className="h-2 w-2 animate-pulse rounded-full bg-current" />
           {statusLabel}
         </span>
-        <span className="text-slate-300">
+        <span className="text-[#442D1C]">
           {availableSeats}
           {totalSeats ? ` / ${totalSeats}` : ""} seats left
         </span>
       </div>
 
-      <div className="h-2 w-full overflow-hidden rounded-full bg-slate-800">
+      <div className="h-2 w-full overflow-hidden rounded-full bg-[#E8D1A7]">
         <motion.div
           initial={{ width: 0 }}
           animate={{
@@ -73,7 +73,7 @@ export function SeatAvailabilityIndicator({
             return (
               <div
                 key={sec.id}
-                className="flex flex-col justify-between rounded-xl border border-slate-700/70 bg-[#0B0F1A]/80 p-3 transition hover:border-slate-500/80"
+                className="flex flex-col justify-between rounded-xl border border-[#D7C5A5] bg-[#F5EDDD]/80 p-3 transition hover:border-[#84592B]"
               >
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-1.5">
@@ -86,21 +86,21 @@ export function SeatAvailabilityIndicator({
                     >
                       <Icon className="h-3.5 w-3.5" />
                     </span>
-                    <span className="font-display text-xs font-bold text-[#F8FAFC]">
+                    <span className="font-display text-xs font-bold text-[#442D1C]">
                       {sec.name}
                     </span>
                   </div>
-                  <span className="font-display text-xs font-extrabold text-[#F8FAFC]">
+                  <span className="font-display text-xs font-extrabold text-[#442D1C]">
                     {formatCurrency(sec.minPrice)}
                   </span>
                 </div>
 
                 <div className="mt-2.5 space-y-1">
-                  <div className="flex items-center justify-between text-[11px] text-slate-400">
+                  <div className="flex items-center justify-between text-[11px] text-[#746347]">
                     <span>{sec.availableCount} left</span>
                     <span>{sec.totalCount} total</span>
                   </div>
-                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
+                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#E8D1A7]">
                     <motion.div
                       initial={{ width: 0 }}
                       animate={{

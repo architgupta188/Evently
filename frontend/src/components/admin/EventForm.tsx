@@ -169,12 +169,12 @@ export function EventForm({
   return (
     <form
       onSubmit={handleSubmit}
-      className="space-y-5 rounded-2xl border border-slate-800 bg-[#1E293B] p-6"
+      className="space-y-5 rounded-2xl border border-[#D7C5A5] bg-[#E8D1A7] p-6"
     >
       {displayError ? (
         <div
           role="alert"
-          className="rounded-xl border border-red-800 bg-red-950/60 px-4 py-3 text-sm font-medium text-red-200"
+          className="rounded-xl border border-red-800 bg-red-50 px-4 py-3 text-sm font-medium text-red-900"
         >
           {displayError}
         </div>
@@ -182,7 +182,7 @@ export function EventForm({
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
-          <label htmlFor="evt-code" className="block text-sm font-medium text-slate-200">
+          <label htmlFor="evt-code" className="block text-sm font-medium text-[#442D1C]">
             Event code
           </label>
           <input
@@ -192,12 +192,12 @@ export function EventForm({
             value={eventCode}
             onChange={(e) => setEventCode(e.target.value)}
             placeholder="CONCERT-001"
-            className="mt-1.5 w-full rounded-xl border border-slate-700 bg-[#0F172A] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-[#F97316] focus:outline-none"
+            className="mt-1.5 w-full rounded-xl border border-[#D7C5A5] bg-[#F5EDDD] px-3.5 py-2.5 text-sm text-[#442D1C] placeholder:text-[#746347] focus:border-[#743014] focus:outline-none"
           />
         </div>
 
         <div>
-          <label htmlFor="evt-category" className="block text-sm font-medium text-slate-200">
+          <label htmlFor="evt-category" className="block text-sm font-medium text-[#442D1C]">
             Category
           </label>
           <input
@@ -208,7 +208,7 @@ export function EventForm({
             value={category}
             onChange={(e) => setCategory(e.target.value)}
             placeholder="Live Concerts"
-            className="mt-1.5 w-full rounded-xl border border-slate-700 bg-[#0F172A] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-[#F97316] focus:outline-none"
+            className="mt-1.5 w-full rounded-xl border border-[#D7C5A5] bg-[#F5EDDD] px-3.5 py-2.5 text-sm text-[#442D1C] placeholder:text-[#746347] focus:border-[#743014] focus:outline-none"
           />
           <datalist id="evt-category-options">
             {CATEGORY_SUGGESTIONS.map((item) => (
@@ -223,8 +223,8 @@ export function EventForm({
                 onClick={() => handleCategoryPick(item)}
                 className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium transition ${
                   category === item
-                    ? "bg-[#F97316] text-white"
-                    : "border border-slate-700 bg-[#0F172A] text-slate-300 hover:border-slate-500"
+                    ? "bg-[#743014] text-white"
+                    : "border border-[#D7C5A5] bg-[#F5EDDD] text-[#442D1C] hover:border-[#84592B]"
                 }`}
               >
                 {item}
@@ -235,7 +235,7 @@ export function EventForm({
       </div>
 
       <div>
-        <label htmlFor="evt-name" className="block text-sm font-medium text-slate-200">
+        <label htmlFor="evt-name" className="block text-sm font-medium text-[#442D1C]">
           Event name
         </label>
         <input
@@ -245,13 +245,13 @@ export function EventForm({
           value={name}
           onChange={(e) => setName(e.target.value)}
           placeholder="Live Music Night"
-          className="mt-1.5 w-full rounded-xl border border-slate-700 bg-[#0F172A] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-[#F97316] focus:outline-none"
+          className="mt-1.5 w-full rounded-xl border border-[#D7C5A5] bg-[#F5EDDD] px-3.5 py-2.5 text-sm text-[#442D1C] placeholder:text-[#746347] focus:border-[#743014] focus:outline-none"
         />
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
-          <label htmlFor="evt-venue" className="block text-sm font-medium text-slate-200">
+          <label htmlFor="evt-venue" className="block text-sm font-medium text-[#442D1C]">
             Venue
           </label>
           <input
@@ -261,12 +261,12 @@ export function EventForm({
             value={venue}
             onChange={(e) => setVenue(e.target.value)}
             placeholder="Jaipur Arena"
-            className="mt-1.5 w-full rounded-xl border border-slate-700 bg-[#0F172A] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-[#F97316] focus:outline-none"
+            className="mt-1.5 w-full rounded-xl border border-[#D7C5A5] bg-[#F5EDDD] px-3.5 py-2.5 text-sm text-[#442D1C] placeholder:text-[#746347] focus:border-[#743014] focus:outline-none"
           />
         </div>
 
         <div>
-          <label htmlFor="evt-starts" className="block text-sm font-medium text-slate-200">
+          <label htmlFor="evt-starts" className="block text-sm font-medium text-[#442D1C]">
             Start date & time
           </label>
           <input
@@ -275,14 +275,14 @@ export function EventForm({
             required
             value={startsAtLocal}
             onChange={(e) => setStartsAtLocal(e.target.value)}
-            className="mt-1.5 w-full rounded-xl border border-slate-700 bg-[#0F172A] px-3.5 py-2.5 text-sm text-white focus:border-[#F97316] focus:outline-none"
+            className="mt-1.5 w-full rounded-xl border border-[#D7C5A5] bg-[#F5EDDD] px-3.5 py-2.5 text-sm text-[#442D1C] focus:border-[#743014] focus:outline-none"
           />
         </div>
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
-          <label htmlFor="evt-price" className="block text-sm font-medium text-slate-200">
+          <label htmlFor="evt-price" className="block text-sm font-medium text-[#442D1C]">
             Ticket price (₹)
           </label>
           <input
@@ -293,12 +293,12 @@ export function EventForm({
             required
             value={ticketPrice}
             onChange={(e) => setTicketPrice(e.target.value)}
-            className="mt-1.5 w-full rounded-xl border border-slate-700 bg-[#0F172A] px-3.5 py-2.5 text-sm text-white focus:border-[#F97316] focus:outline-none"
+            className="mt-1.5 w-full rounded-xl border border-[#D7C5A5] bg-[#F5EDDD] px-3.5 py-2.5 text-sm text-[#442D1C] focus:border-[#743014] focus:outline-none"
           />
         </div>
 
         <div>
-          <label htmlFor="evt-seats" className="block text-sm font-medium text-slate-200">
+          <label htmlFor="evt-seats" className="block text-sm font-medium text-[#442D1C]">
             Available seats
           </label>
           <input
@@ -309,17 +309,17 @@ export function EventForm({
             required
             value={availableSeats}
             onChange={(e) => setAvailableSeats(e.target.value)}
-            className="mt-1.5 w-full rounded-xl border border-slate-700 bg-[#0F172A] px-3.5 py-2.5 text-sm text-white focus:border-[#F97316] focus:outline-none"
+            className="mt-1.5 w-full rounded-xl border border-[#D7C5A5] bg-[#F5EDDD] px-3.5 py-2.5 text-sm text-[#442D1C] focus:border-[#743014] focus:outline-none"
           />
         </div>
       </div>
 
       {venues.length > 0 ? (
-        <div className="space-y-4 rounded-xl border border-slate-700/80 bg-[#0F172A]/70 p-4">
+        <div className="space-y-4 rounded-xl border border-[#D7C5A5] bg-[#F5EDDD]/70 p-4">
           <div>
             <label
               htmlFor="evt-seating-layout"
-              className="block text-sm font-medium text-slate-200"
+              className="block text-sm font-medium text-[#442D1C]"
             >
               Interactive seating layout
             </label>
@@ -328,7 +328,7 @@ export function EventForm({
               value={venueId}
               onChange={(e) => handleLayoutChange(e.target.value)}
               disabled={Boolean(initialEvent)}
-              className="mt-1.5 w-full rounded-xl border border-slate-700 bg-[#1E293B] px-3.5 py-2.5 text-sm text-white focus:border-[#F97316] focus:outline-none disabled:opacity-60"
+              className="mt-1.5 w-full rounded-xl border border-[#D7C5A5] bg-[#E8D1A7] px-3.5 py-2.5 text-sm text-[#442D1C] focus:border-[#743014] focus:outline-none disabled:opacity-60"
             >
               <option value="">General admission only (no seat map)</option>
               {venues.map((layout) => (
@@ -344,7 +344,7 @@ export function EventForm({
               <div>
                 <label
                   htmlFor="evt-vip-price"
-                  className="block text-xs font-medium text-slate-300"
+                  className="block text-xs font-medium text-[#442D1C]"
                 >
                   VIP price override (₹)
                 </label>
@@ -356,13 +356,13 @@ export function EventForm({
                   placeholder="2.0x base"
                   value={vipPrice}
                   onChange={(e) => setVipPrice(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-slate-700 bg-[#1E293B] px-3 py-2 text-xs text-white placeholder:text-slate-500 focus:border-[#F97316] focus:outline-none"
+                  className="mt-1 w-full rounded-lg border border-[#D7C5A5] bg-[#E8D1A7] px-3 py-2 text-xs text-[#442D1C] placeholder:text-[#746347] focus:border-[#743014] focus:outline-none"
                 />
               </div>
               <div>
                 <label
                   htmlFor="evt-premium-price"
-                  className="block text-xs font-medium text-slate-300"
+                  className="block text-xs font-medium text-[#442D1C]"
                 >
                   Premium price override (₹)
                 </label>
@@ -374,13 +374,13 @@ export function EventForm({
                   placeholder="1.5x base"
                   value={premiumPrice}
                   onChange={(e) => setPremiumPrice(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-slate-700 bg-[#1E293B] px-3 py-2 text-xs text-white placeholder:text-slate-500 focus:border-[#F97316] focus:outline-none"
+                  className="mt-1 w-full rounded-lg border border-[#D7C5A5] bg-[#E8D1A7] px-3 py-2 text-xs text-[#442D1C] placeholder:text-[#746347] focus:border-[#743014] focus:outline-none"
                 />
               </div>
               <div>
                 <label
                   htmlFor="evt-general-price"
-                  className="block text-xs font-medium text-slate-300"
+                  className="block text-xs font-medium text-[#442D1C]"
                 >
                   General price override (₹)
                 </label>
@@ -392,7 +392,7 @@ export function EventForm({
                   placeholder="1.0x base"
                   value={generalPrice}
                   onChange={(e) => setGeneralPrice(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-slate-700 bg-[#1E293B] px-3 py-2 text-xs text-white placeholder:text-slate-500 focus:border-[#F97316] focus:outline-none"
+                  className="mt-1 w-full rounded-lg border border-[#D7C5A5] bg-[#E8D1A7] px-3 py-2 text-xs text-[#442D1C] placeholder:text-[#746347] focus:border-[#743014] focus:outline-none"
                 />
               </div>
             </div>
@@ -401,7 +401,7 @@ export function EventForm({
       ) : null}
 
       <div>
-        <label htmlFor="evt-desc" className="block text-sm font-medium text-slate-200">
+        <label htmlFor="evt-desc" className="block text-sm font-medium text-[#442D1C]">
           Description
         </label>
         <textarea
@@ -410,14 +410,14 @@ export function EventForm({
           value={description}
           onChange={(e) => setDescription(e.target.value)}
           placeholder="Event details, lineup, doors open time..."
-          className="mt-1.5 w-full rounded-xl border border-slate-700 bg-[#0F172A] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-[#F97316] focus:outline-none"
+          className="mt-1.5 w-full rounded-xl border border-[#D7C5A5] bg-[#F5EDDD] px-3.5 py-2.5 text-sm text-[#442D1C] placeholder:text-[#746347] focus:border-[#743014] focus:outline-none"
         />
       </div>
 
       <button
         type="submit"
         disabled={submitting}
-        className="rounded-xl bg-[#F97316] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#EA580C] disabled:opacity-60"
+        className="rounded-xl bg-[#743014] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#5B240D] disabled:opacity-60"
       >
         {submitting ? "Saving..." : submitLabel}
       </button>

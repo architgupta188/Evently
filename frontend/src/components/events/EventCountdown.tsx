@@ -40,8 +40,8 @@ export function EventCountdown({
 
   if (parts.expired) {
     return variant === "blocks" ? (
-      <div className="inline-flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-900/70 px-3 py-1.5 text-xs font-medium text-slate-400">
-        <Clock className="h-3.5 w-3.5 text-slate-400" />
+      <div className="inline-flex items-center gap-2 rounded-xl border border-[#D7C5A5] bg-[#E8D1A7]/70 px-3 py-1.5 text-xs font-medium text-[#746347]">
+        <Clock className="h-3.5 w-3.5 text-[#746347]" />
         Event started
       </div>
     ) : null;
@@ -49,8 +49,8 @@ export function EventCountdown({
 
   if (variant === "pill") {
     return (
-      <span className="inline-flex items-center gap-1 rounded-full border border-violet-500/30 bg-violet-500/10 px-2.5 py-0.5 text-[11px] font-medium text-violet-200">
-        <Clock className="h-3 w-3 text-[#EC4899]" />
+      <span className="inline-flex items-center gap-1 rounded-full border border-[#D7C5A5] bg-[#FFF9EF]/90 px-2.5 py-0.5 text-[11px] font-medium text-[#442D1C]">
+        <Clock className="h-3 w-3 text-[#84592B]" />
         {parts.days > 0
           ? `${parts.days}d ${parts.hours}h`
           : `${parts.hours}h ${parts.mins}m`}
@@ -73,12 +73,12 @@ export function EventCountdown({
       {units.map((unit) => (
         <div
           key={unit.label}
-          className="flex min-w-[3.25rem] flex-col items-center rounded-xl border border-slate-700/70 bg-[#0B0F1A]/90 px-2.5 py-1.5 shadow-inner"
+          className="flex min-w-[3.25rem] flex-col items-center rounded-xl border border-[#D7C5A5] bg-[#F5EDDD]/90 px-2.5 py-1.5 shadow-inner"
         >
-          <span className="font-display text-base font-bold tabular-nums text-[#F8FAFC]">
+          <span className="font-display text-base font-bold tabular-nums text-[#442D1C]">
             {unit.value}
           </span>
-          <span className="text-[10px] font-medium uppercase tracking-wider text-slate-400">
+          <span className="text-[10px] font-medium uppercase tracking-wider text-[#746347]">
             {unit.label}
           </span>
         </div>

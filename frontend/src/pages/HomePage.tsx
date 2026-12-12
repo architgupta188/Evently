@@ -214,14 +214,14 @@ export function HomePage() {
       >
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
-            <h2 className="font-display text-2xl font-bold tracking-tight text-[#F8FAFC] sm:text-3xl">
+            <h2 className="font-display text-2xl font-bold tracking-tight text-[#442D1C] sm:text-3xl">
               Live Concert &amp; Event Tickets
             </h2>
-            <p className="mt-1 text-sm text-slate-400">
+            <p className="mt-1 text-sm text-[#746347]">
               Explore live concerts, stand-up comedy specials, and personalized picks near you.
             </p>
           </div>
-          <p className="text-sm font-medium text-slate-300">
+          <p className="text-sm font-medium text-[#442D1C]">
             {loading
               ? "Updating..."
               : `${visibleEvents.length} upcoming ${
@@ -286,7 +286,7 @@ export function HomePage() {
             {featuredSpotlight ? (
               <section
                 aria-label="Featured event spotlight"
-                className="relative overflow-hidden rounded-3xl border border-[#FF6B00]/40 bg-gradient-to-r from-[#111827] via-[#1E293B]/90 to-[#111827] shadow-[0_0_50px_rgba(255,107,0,0.12)]"
+                className="relative overflow-hidden rounded-3xl border border-[#D7C5A5] bg-[#E8D1A7] shadow-md"
               >
                 <div className="grid grid-cols-1 lg:grid-cols-12">
                   <div className="relative lg:col-span-5">
@@ -297,44 +297,44 @@ export function HomePage() {
                       eventCode={featuredSpotlight.eventCode}
                       className="h-64 w-full lg:h-full"
                     />
-                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#111827] via-transparent to-transparent lg:bg-gradient-to-r lg:from-transparent lg:to-[#111827]" />
+                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#E8D1A7] via-transparent to-transparent lg:bg-gradient-to-r lg:from-transparent lg:to-[#E8D1A7]" />
                   </div>
 
                   <div className="flex flex-col justify-between gap-5 p-6 sm:p-8 lg:col-span-7">
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-[#FF6B00] to-[#EC4899] px-3 py-1 text-xs font-bold uppercase tracking-wider text-white">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-[#743014] px-3 py-1 text-xs font-bold uppercase tracking-wider text-[#FFF9EF]">
                           <Flame className="h-3.5 w-3.5" />
-                          Featured • Trending Now
+                          Featured • In the spotlight
                         </span>
-                        <span className="rounded-full border border-[#8B5CF6]/40 bg-[#8B5CF6]/15 px-3 py-1 text-xs font-semibold text-violet-200">
+                        <span className="rounded-full border border-[#D7C5A5] bg-[#FFF9EF] px-3 py-1 text-xs font-semibold text-[#442D1C]">
                           {featuredSpotlight.category}
                         </span>
                       </div>
 
-                      <h3 className="mt-4 font-display text-2xl font-extrabold text-[#F8FAFC] sm:text-3xl">
+                      <h3 className="mt-4 font-serif text-2xl font-semibold text-[#442D1C] sm:text-3xl">
                         {featuredSpotlight.name}
                       </h3>
-                      <p className="mt-1.5 text-sm text-slate-300">
+                      <p className="mt-1.5 text-sm text-[#746347]">
                         {featuredSpotlight.venue} •{" "}
                         {formatEventDate(featuredSpotlight.startsAt)}
                       </p>
                       {featuredSpotlight.description ? (
-                        <p className="mt-3 line-clamp-2 text-sm text-slate-400">
+                        <p className="mt-3 line-clamp-2 text-sm text-[#746347]">
                           {featuredSpotlight.description}
                         </p>
                       ) : null}
                     </div>
 
-                    <div className="flex flex-wrap items-end justify-between gap-4 border-t border-slate-800 pt-5">
+                    <div className="flex flex-wrap items-end justify-between gap-4 border-t border-[#D7C5A5] pt-5">
                       <div className="space-y-2">
                         <EventCountdown
                           startsAt={featuredSpotlight.startsAt}
                           variant="blocks"
                         />
-                        <p className="text-xs text-slate-400">
+                        <p className="text-xs text-[#746347]">
                           Starting from{" "}
-                          <strong className="font-display text-base font-extrabold text-[#F8FAFC]">
+                          <strong className="font-display text-base font-extrabold text-[#442D1C]">
                             {formatCurrency(featuredSpotlight.ticketPrice)}
                           </strong>{" "}
                           • {featuredSpotlight.availableSeats} seats left
@@ -343,7 +343,7 @@ export function HomePage() {
 
                       <Link
                         to={`/events/${featuredSpotlight.id}`}
-                        className="neon-gradient-btn inline-flex items-center gap-2 rounded-2xl px-6 py-3 text-sm font-bold text-white shadow-[0_0_24px_rgba(255,107,0,0.35)] transition hover:scale-[1.02]"
+                        className="neon-gradient-btn inline-flex items-center gap-2 rounded-2xl px-6 py-3 text-sm font-bold text-white shadow-md shadow-[#743014]/20 transition hover:scale-[1.02]"
                       >
                         Select Seats &amp; Book
                         <ArrowRight className="h-4 w-4" />
@@ -359,14 +359,14 @@ export function HomePage() {
                 <section id="concerts-section" className="space-y-4">
                   <div className="flex items-center justify-between gap-3">
                     <div className="flex items-center gap-2.5">
-                      <span className="flex h-8 w-8 items-center justify-center rounded-xl border border-[#8B5CF6]/40 bg-[#8B5CF6]/15 text-violet-300">
+                      <span className="flex h-8 w-8 items-center justify-center rounded-xl border border-[#9D9167]/40 bg-[#9D9167]/15 text-[#743014]">
                         <Music className="h-4 w-4" />
                       </span>
                       <div>
-                        <h3 className="font-display text-xl font-bold text-[#F8FAFC]">
+                        <h3 className="font-display text-xl font-bold text-[#442D1C]">
                           Live Concerts
                         </h3>
-                        <p className="text-xs text-slate-400">
+                        <p className="text-xs text-[#746347]">
                           Open-air arenas, brass ensembles, and interactive 3D stadium seating
                         </p>
                       </div>
@@ -381,14 +381,14 @@ export function HomePage() {
                 <section id="comedy-section" className="space-y-4">
                   <div className="flex items-center justify-between gap-3">
                     <div className="flex items-center gap-2.5">
-                      <span className="flex h-8 w-8 items-center justify-center rounded-xl border border-[#EC4899]/40 bg-[#EC4899]/15 text-pink-300">
+                      <span className="flex h-8 w-8 items-center justify-center rounded-xl border border-[#84592B]/40 bg-[#84592B]/15 text-[#743014]">
                         <Mic className="h-4 w-4" />
                       </span>
                       <div>
-                        <h3 className="font-display text-xl font-bold text-[#F8FAFC]">
+                        <h3 className="font-display text-xl font-bold text-[#442D1C]">
                           Stand-up Comedy
                         </h3>
-                        <p className="text-xs text-slate-400">
+                        <p className="text-xs text-[#746347]">
                           Intimate comedy club lineups &amp; unscripted crowd work nights
                         </p>
                       </div>
@@ -403,10 +403,10 @@ export function HomePage() {
                 {others.length > 0 ? (
                   <section className="space-y-4">
                     <div className="flex items-center gap-2.5">
-                      <span className="flex h-8 w-8 items-center justify-center rounded-xl border border-[#FF6B00]/40 bg-[#FF6B00]/15 text-[#FF6B00]">
+                      <span className="flex h-8 w-8 items-center justify-center rounded-xl border border-[#743014]/40 bg-[#743014]/15 text-[#743014]">
                         <Sparkles className="h-4 w-4" />
                       </span>
-                      <h3 className="font-display text-xl font-bold text-[#F8FAFC]">
+                      <h3 className="font-display text-xl font-bold text-[#442D1C]">
                         More Live Events
                       </h3>
                     </div>

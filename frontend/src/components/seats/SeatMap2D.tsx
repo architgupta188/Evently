@@ -102,7 +102,7 @@ export function SeatMap2D({
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="text-xs font-medium text-slate-400">
+        <span className="text-xs font-medium text-[#746347]">
           Tap or click seats to select • Selecting shows stage sightline direction
         </span>
         <div className="flex items-center gap-1.5">
@@ -110,18 +110,18 @@ export function SeatMap2D({
             type="button"
             onClick={handleZoomOut}
             aria-label="Zoom out 2D map"
-            className="rounded-lg border border-slate-700 bg-[#1E293B] p-1.5 text-slate-200 transition hover:border-slate-500 hover:text-white"
+            className="rounded-lg border border-[#D7C5A5] bg-[#E8D1A7] p-1.5 text-[#442D1C] transition hover:border-[#84592B] hover:text-[#743014]"
           >
             <ZoomOut className="h-4 w-4" />
           </button>
-          <span className="min-w-[3rem] text-center text-xs font-semibold tabular-nums text-[#F8FAFC]">
+          <span className="min-w-[3rem] text-center text-xs font-semibold tabular-nums text-[#442D1C]">
             {Math.round(zoom * 100)}%
           </span>
           <button
             type="button"
             onClick={handleZoomIn}
             aria-label="Zoom in 2D map"
-            className="rounded-lg border border-slate-700 bg-[#1E293B] p-1.5 text-slate-200 transition hover:border-slate-500 hover:text-white"
+            className="rounded-lg border border-[#D7C5A5] bg-[#E8D1A7] p-1.5 text-[#442D1C] transition hover:border-[#84592B] hover:text-[#743014]"
           >
             <ZoomIn className="h-4 w-4" />
           </button>
@@ -129,7 +129,7 @@ export function SeatMap2D({
             type="button"
             onClick={handleReset}
             aria-label="Reset 2D map view"
-            className="rounded-lg border border-slate-700 bg-[#1E293B] p-1.5 text-slate-400 transition hover:border-slate-500 hover:text-white"
+            className="rounded-lg border border-[#D7C5A5] bg-[#E8D1A7] p-1.5 text-[#746347] transition hover:border-[#84592B] hover:text-[#743014]"
           >
             <RotateCcw className="h-4 w-4" />
           </button>
@@ -141,7 +141,7 @@ export function SeatMap2D({
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerUp}
-        className={`relative overflow-hidden rounded-2xl border border-slate-700/80 bg-[#0B0F1A] p-3 select-none shadow-inner ${
+        className={`relative overflow-hidden rounded-2xl border border-[#D7C5A5] bg-[#F5EDDD] p-3 select-none shadow-inner ${
           zoom > 1 ? "cursor-grab active:cursor-grabbing touch-none" : ""
         }`}
       >
@@ -160,14 +160,14 @@ export function SeatMap2D({
           >
             <defs>
               <linearGradient id="stageNeonGlow" x1="0%" y1="0%" x2="0%" y2="100%">
-                <stop offset="0%" stopColor="#EC4899" stopOpacity="0.9" />
-                <stop offset="45%" stopColor="#FF6B00" stopOpacity="0.45" />
-                <stop offset="100%" stopColor="#8B5CF6" stopOpacity="0.1" />
+                <stop offset="0%" stopColor="#84592B" stopOpacity="0.9" />
+                <stop offset="45%" stopColor="#743014" stopOpacity="0.45" />
+                <stop offset="100%" stopColor="#9D9167" stopOpacity="0.1" />
               </linearGradient>
               <radialGradient id="auditoriumAmbience" cx="50%" cy="15%" r="80%">
-                <stop offset="0%" stopColor="#FF6B00" stopOpacity="0.18" />
-                <stop offset="55%" stopColor="#8B5CF6" stopOpacity="0.08" />
-                <stop offset="100%" stopColor="#0B0F1A" stopOpacity="0" />
+                <stop offset="0%" stopColor="#743014" stopOpacity="0.18" />
+                <stop offset="55%" stopColor="#9D9167" stopOpacity="0.08" />
+                <stop offset="100%" stopColor="#F5EDDD" stopOpacity="0" />
               </radialGradient>
             </defs>
 
@@ -178,7 +178,7 @@ export function SeatMap2D({
               <g>
                 <polygon
                   points={`${rayOrigin.xPct * 8},${rayOrigin.yPct * 5.5} 215,82 585,82`}
-                  fill="#FF6B00"
+                  fill="#743014"
                   opacity="0.12"
                 />
                 <line
@@ -186,7 +186,7 @@ export function SeatMap2D({
                   y1={rayOrigin.yPct * 5.5}
                   x2={400}
                   y2={74}
-                  stroke="#FF6B00"
+                  stroke="#743014"
                   strokeDasharray="6 4"
                   strokeWidth="2"
                   opacity="0.85"
@@ -198,14 +198,14 @@ export function SeatMap2D({
             <path
               d="M 165 24 Q 400 70 635 24 L 600 84 Q 400 116 200 84 Z"
               fill="url(#stageNeonGlow)"
-              stroke="#FF6B00"
+              stroke="#743014"
               strokeWidth="2.5"
             />
             <text
               x="400"
               y="60"
               textAnchor="middle"
-              fill="#F8FAFC"
+              fill="#442D1C"
               fontSize="15"
               fontWeight="800"
               letterSpacing="5"
@@ -216,18 +216,18 @@ export function SeatMap2D({
             <path
               d="M 80 250 Q 400 285 720 250"
               fill="none"
-              stroke="#334155"
+              stroke="#D7C5A5"
               strokeDasharray="5 5"
               strokeWidth="1.2"
             />
             <path
               d="M 60 390 Q 400 425 740 390"
               fill="none"
-              stroke="#334155"
+              stroke="#D7C5A5"
               strokeDasharray="5 5"
               strokeWidth="1.2"
             />
-            <text x="58" y="135" fill="#FF6B00" fontSize="11" fontWeight="700" opacity="0.85">
+            <text x="58" y="135" fill="#743014" fontSize="11" fontWeight="700" opacity="0.85">
               VIP
             </text>
             <text x="48" y="295" fill="#38BDF8" fontSize="11" fontWeight="700" opacity="0.85">
@@ -242,7 +242,7 @@ export function SeatMap2D({
               y1="108"
               x2="400"
               y2="530"
-              stroke="#334155"
+              stroke="#D7C5A5"
               strokeDasharray="6 6"
               strokeWidth="1.5"
             />
@@ -257,18 +257,18 @@ export function SeatMap2D({
             const isPreviewed = previewSeat?.id === seat.id;
 
             const fillColor = isBooked
-              ? "#1E293B"
+              ? "#E8D1A7"
               : isLockedOther
-                ? "#3B0764"
+                ? "#E8D1A7"
                 : isSelected
-                  ? "#FF6B00"
-                  : "#111827";
+                  ? "#743014"
+                  : "#FFF9EF";
             const strokeColor = isBooked
-              ? "#475569"
+              ? "#9D9167"
               : isLockedOther
-                ? "#A855F7"
+                ? "#84592B"
                 : isSelected || isPreviewed
-                  ? "#FFFFFF"
+                  ? "#442D1C"
                   : seat.colorHex;
 
             const statusText = isLockedOther
@@ -294,11 +294,11 @@ export function SeatMap2D({
                   }
                 }}
                 style={{ left: `${xPct}%`, top: `${yPct}%` }}
-                className={`group absolute -translate-x-1/2 -translate-y-1/2 rounded-md p-0.5 transition duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
+                className={`group absolute -translate-x-1/2 -translate-y-1/2 rounded-md p-0.5 transition duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#743014] ${
                   isDisabled
                     ? "cursor-not-allowed opacity-50"
                     : isSelected || isPreviewed
-                      ? "z-10 scale-125 drop-shadow-[0_0_10px_rgba(255,107,0,0.9)]"
+                      ? "z-10 scale-125 drop-shadow-[0_2px_6px_rgba(116,48,20,0.55)]"
                       : "hover:z-10 hover:scale-125"
                 }`}
               >
@@ -331,7 +331,7 @@ export function SeatMap2D({
                     x="13"
                     y="13.5"
                     textAnchor="middle"
-                    fill={isDisabled ? "#94A3B8" : "#F8FAFC"}
+                    fill={isSelected ? "#FFF9EF" : isDisabled ? "#746347" : "#442D1C"}
                     fontSize="8.5"
                     fontWeight="700"
                   >
