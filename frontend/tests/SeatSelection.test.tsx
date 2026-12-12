@@ -204,12 +204,7 @@ describe("Categories, 2D/3D seat selection, and QR digital ticket", () => {
 
     expect(screen.getByTestId("order-total")).toHaveTextContent(/₹2,999\.00/);
 
-    // Toggle to 3D view (renders fallback cleanly in headless jsdom without crashing) and back to 2D
-    await user.click(screen.getByRole("button", { name: /3d view/i }));
-    expect(screen.getByRole("button", { name: /^2d view$/i })).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: /^2d view$/i }));
-
-    // Deselect and re-select works after remounting 2D view
+    // Deselect and re-select works cleanly in interactive 2D SVG map
     await user.click(screen.getByRole("button", { name: /gen-f1 •/i }));
     expect(screen.getByTestId("order-total")).toHaveTextContent(/₹2,000\.00/);
     await user.click(screen.getByRole("button", { name: /gen-f1 •/i }));

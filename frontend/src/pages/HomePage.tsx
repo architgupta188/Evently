@@ -367,7 +367,7 @@ export function HomePage() {
                           Live Concerts
                         </h3>
                         <p className="text-xs text-[#746347]">
-                          Open-air arenas, brass ensembles, and interactive 3D stadium seating
+                          Open-air arenas, brass ensembles, and interactive stadium seating
                         </p>
                       </div>
                     </div>

@@ -58,7 +58,7 @@ export function OrderSummary({
             </div>
             {selectedSeats.length === 0 ? (
               <p className="text-xs italic text-[#746347]">
-                Pick one or more seats on the 2D or 3D auditorium map.
+                Pick one or more seats on the interactive auditorium map.
               </p>
             ) : (
               selectedSeats.map((seat) => (

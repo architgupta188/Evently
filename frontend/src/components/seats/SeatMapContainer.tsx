@@ -1,4 +1,4 @@
-import { Box, Check, Eye, Grid2x2, Share2, Users, X } from "lucide-react";
+import { Check, Eye, Share2, Users, X } from "lucide-react";
 import { useState } from "react";
 import type { EventSeatsResponse, SeatItem } from "../../types/domain";
 import { formatCurrency } from "../../utils/format";
@@ -7,7 +7,6 @@ import { SeatAvailabilityIndicator } from "../events/SeatAvailabilityIndicator";
 import { SeatLegend } from "./SeatLegend";
 import { SeatLockTimer } from "./SeatLockTimer";
 import { SeatMap2D } from "./SeatMap2D";
-import { SeatMap3D } from "./SeatMap3D";
 import { SeatPreviewModal } from "./SeatPreviewModal";
 
 export function SeatMapContainer({
@@ -31,10 +30,8 @@ export function SeatMapContainer({
   onReleaseLock?: () => void;
   expiredMessage?: string | null;
 }) {
-  const [viewMode, setViewMode] = useState<"2d" | "3d">("2d");
   const [hoveredSeat, setHoveredSeat] = useState<SeatItem | null>(null);
   const [modalSeat, setModalSeat] = useState<SeatItem | null>(null);
-  const [povSeat3D, setPovSeat3D] = useState<SeatItem | null>(null);
   const [groupNotice, setGroupNotice] = useState<string | null>(null);
   const [copiedInvite, setCopiedInvite] = useState(false);
 
@@ -76,9 +73,6 @@ export function SeatMapContainer({
   const handleOpenViewFromSeat = (targetSeat?: SeatItem | null) => {
     const chosen = targetSeat ?? activeInspectSeat ?? seatMap.seats.find((s) => s.status === "available") ?? seatMap.seats[0] ?? null;
     if (!chosen) return;
-    if (viewMode === "3d") {
-      setPovSeat3D(chosen);
-    }
     setModalSeat(chosen);
   };
 
@@ -100,40 +94,9 @@ export function SeatMapContainer({
             onClick={() => handleOpenViewFromSeat()}
             className="inline-flex items-center gap-1.5 rounded-xl border border-[#D7C5A5] bg-[#E8D1A7] px-3 py-1.5 text-xs font-semibold text-[#442D1C] transition hover:border-[#9D9167]/70 hover:text-[#743014]"
           >
-            <Eye className="h-3.5 w-3.5 text-[#9D9167]" />
+            <Eye className="h-3.5 w-3.5 text-[#743014]" />
             View from Seat
           </button>
-
-          <div
-            className="inline-flex rounded-xl border border-[#D7C5A5] bg-[#F5EDDD] p-1"
-            role="group"
-            aria-label="Seat map view mode"
-          >
-            <button
-              type="button"
-              onClick={() => setViewMode("2d")}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
-                viewMode === "2d"
-                  ? "neon-gradient-btn text-white shadow"
-                  : "text-[#746347] hover:text-[#743014]"
-              }`}
-            >
-              <Grid2x2 className="h-3.5 w-3.5" />
-              2D View
-            </button>
-            <button
-              type="button"
-              onClick={() => setViewMode("3d")}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
-                viewMode === "3d"
-                  ? "neon-gradient-btn text-white shadow"
-                  : "text-[#746347] hover:text-[#743014]"
-              }`}
-            >
-              <Box className="h-3.5 w-3.5" />
-              3D View
-            </button>
-          </div>
         </div>
       </div>
 
@@ -194,25 +157,13 @@ export function SeatMapContainer({
 
       <SeatLegend />
 
-      {viewMode === "2d" ? (
-        <SeatMap2D
-          seatMap={seatMap}
-          selectedIds={selectedIds}
-          previewSeat={modalSeat ?? activeInspectSeat}
-          onToggleSeat={onToggleSeat}
-          onHoverSeat={setHoveredSeat}
-        />
-      ) : (
-        <SeatMap3D
-          seatMap={seatMap}
-          selectedIds={selectedIds}
-          povSeat={povSeat3D}
-          onClearPov={() => setPovSeat3D(null)}
-          onToggleSeat={onToggleSeat}
-          onHoverSeat={setHoveredSeat}
-          onFallbackTo2D={() => setViewMode("2d")}
-        />
-      )}
+      <SeatMap2D
+        seatMap={seatMap}
+        selectedIds={selectedIds}
+        previewSeat={modalSeat ?? activeInspectSeat}
+        onToggleSeat={onToggleSeat}
+        onHoverSeat={setHoveredSeat}
+      />
 
       {/* Hover Seat Inspector */}
       <div className="flex min-h-[46px] flex-wrap items-center justify-between gap-2 rounded-xl border border-[#D7C5A5] bg-[#F5EDDD]/90 px-4 py-2.5 text-xs">
@@ -286,7 +237,6 @@ export function SeatMapContainer({
         onSelectSeat={onToggleSeat}
         onClose={() => {
           setModalSeat(null);
-          setPovSeat3D(null);
         }}
       />
     </div>

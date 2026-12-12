@@ -335,7 +335,7 @@ export function EventDetailsPage() {
                 {seatMap ? (
                   <span className="inline-flex items-center gap-1 text-xs font-medium text-[#743014]">
                     <Sparkles className="h-3.5 w-3.5 text-[#743014]" />
-                    2D &amp; 3D Interactive Auditorium
+                    Interactive Seat Map
                   </span>
                 ) : null}
               </div>

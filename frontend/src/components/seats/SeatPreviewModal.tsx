@@ -3,7 +3,6 @@ import { useEffect, useState } from "react";
 import { getSeatPreview } from "../../services/eventService";
 import type { EventSeatsResponse, SeatItem, SeatPreviewData } from "../../types/domain";
 import { formatCurrency } from "../../utils/format";
-import { SeatMap3D } from "./SeatMap3D";
 
 export function SeatPreviewModal({
   eventId,
@@ -155,7 +154,7 @@ export function SeatPreviewModal({
                 View from Seat • <span className="text-[#743014]">{seat.label}</span>
               </h2>
               <p className="text-xs text-[#746347]">
-                Approximate 3D geometry visualization from {seatMap.venueName} — not a real venue photograph.
+                Approximate stage sightline visualization from {seatMap.venueName} — not a real venue photograph.
               </p>
             </div>
           </div>
@@ -170,18 +169,7 @@ export function SeatPreviewModal({
           </button>
         </div>
 
-        <div className="mt-4">
-          <SeatMap3D
-            seatMap={seatMap}
-            selectedIds={new Set([seat.id])}
-            povSeat={seat}
-            onToggleSeat={() => {}}
-            onHoverSeat={() => {}}
-            onFallbackTo2D={onClose}
-            fallbackNode={svgFallbackPreview}
-            canvasHeightClass="h-64 sm:h-72"
-          />
-        </div>
+        <div className="mt-4">{svgFallbackPreview}</div>
 
         <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
           <div className="rounded-xl border border-[#D7C5A5] bg-[#F5EDDD]/90 p-3">

@@ -88,7 +88,7 @@ export function EventCard({
           />
           {event.venueId ? (
             <span className="rounded-full border border-[#9D9167]/35 bg-[#9D9167]/10 px-2.5 py-0.5 text-[11px] font-medium text-[#442D1C]">
-              2D / 3D Seats
+              Interactive Seats
             </span>
           ) : null}
         </div>
