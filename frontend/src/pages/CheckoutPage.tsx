@@ -2,7 +2,6 @@ import { ArrowLeft, ArrowRight, Check } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { OrderSummary } from "../components/bookings/OrderSummary";
-import { SimulatedCheckoutNotice } from "../components/bookings/SimulatedCheckoutNotice";
 import { TicketQuantitySelector } from "../components/bookings/TicketQuantitySelector";
 import { ErrorState, LoadingState } from "../components/common/StatusStates";
 import { SeatMapContainer } from "../components/seats/SeatMapContainer";
@@ -389,8 +388,6 @@ export function CheckoutPage() {
           className={`space-y-6 rounded-3xl border border-[#D7C5A5] bg-[#FFF9EF]/90 p-5 shadow-2xl backdrop-blur-xl sm:p-6 ${hasSeatMap ? "lg:col-span-8" : "lg:col-span-3"}`}
           noValidate
         >
-          <SimulatedCheckoutNotice />
-
           {submitError ? <ErrorState message={submitError} /> : null}
 
           {hasSeatMap && seatMap ? (

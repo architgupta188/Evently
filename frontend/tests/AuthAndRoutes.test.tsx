@@ -53,7 +53,7 @@ describe("Authentication and route protection", () => {
     await user.click(screen.getByRole("button", { name: /sign in/i }));
 
     expect(
-      await screen.findByText(/simulated checkout/i)
+      await screen.findByText(/complete your reservation/i)
     ).toBeInTheDocument();
   });
 

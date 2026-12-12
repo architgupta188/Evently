@@ -71,10 +71,10 @@ describe("Checkout confirmation and My Bookings cancellation", () => {
     );
 
     expect(
-      await screen.findByText(/no real payment is taken/i)
+      await screen.findByText(/no real payment is processed/i)
     ).toBeInTheDocument();
 
-    const qtyInput = screen.getByLabelText(/^ticket quantity$/i);
+    const qtyInput = await screen.findByLabelText(/^ticket quantity$/i);
     await user.clear(qtyInput);
     await user.type(qtyInput, "5");
     await user.click(screen.getByRole("button", { name: /confirm booking/i }));
