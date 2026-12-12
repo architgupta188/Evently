@@ -11,6 +11,7 @@ from app.models.booking import Booking
 from app.models.event import Event
 from app.models.venue import EventSeat, Seat, SeatingSection, Venue
 from app.schemas.event import EventCreate, EventUpdate
+from app.services.venue_service import compute_seat_view_metrics
 
 
 def _parse_date_filter(raw: str, *, end_of_day: bool) -> datetime:
@@ -221,14 +222,20 @@ def add_event_seats(db: Session, event_id: uuid.UUID, seats: int) -> Event:
             )
             for idx in range(1, seats + 1):
                 seat_num = current_max + idx
+                px = round(((idx - 1) % 12 - 5.5) * 1.15, 2)
+                py = 3.4
+                pz = round(8.4 + ((idx - 1) // 12) * 1.2, 2)
+                stage_dist, view_ang = compute_seat_view_metrics(px, py, pz)
                 new_seat = Seat(
                     section_id=target_section.id,
                     row_label="ADD",
                     seat_number=seat_num,
                     label=f"ADD-{seat_num}",
-                    pos_x=round(((idx - 1) % 12 - 5.5) * 1.15, 2),
-                    pos_y=3.4,
-                    pos_z=round(8.4 + ((idx - 1) // 12) * 1.2, 2),
+                    pos_x=px,
+                    pos_y=py,
+                    pos_z=pz,
+                    stage_distance=stage_dist,
+                    view_angle=view_ang,
                 )
                 db.add(new_seat)
                 db.flush()

@@ -1,7 +1,8 @@
+import math
 import uuid
 from decimal import Decimal
 
-from sqlalchemy import select
+from sqlalchemy import or_, select
 from sqlalchemy.orm import Session, joinedload, selectinload
 
 from app.core.exceptions import NotFoundError
@@ -11,9 +12,24 @@ from app.schemas.venue import (
     EventSeatItem,
     EventSeatsResponse,
     EventSectionAvailability,
+    SeatPreviewResponse,
     SeatingSectionSummary,
     VenueResponse,
 )
+
+STAGE_CENTER_Z = -5.8
+
+
+def compute_seat_view_metrics(
+    pos_x: float,
+    pos_y: float,
+    pos_z: float,
+) -> tuple[float, float]:
+    """Compute approximate stage distance (m) and view angle (deg) from coordinates."""
+    dz = max(0.5, pos_z - STAGE_CENTER_Z)
+    distance = round(math.sqrt(pos_x**2 + pos_y**2 + dz**2) * 2.1, 1)
+    angle = round(math.degrees(math.atan2(pos_x, dz)), 1)
+    return distance, angle
 
 DEFAULT_VENUE_TEMPLATES = [
     {
@@ -120,6 +136,7 @@ def _build_venue_from_template(db: Session, template: dict) -> Venue:
                 aisle_shift = -0.45 if idx < half else 0.45
                 pos_x = round((idx - (cols - 1) / 2) * 1.15 + aisle_shift, 2)
                 curve_z = round(base_z + 0.025 * (pos_x**2), 2)
+                stage_dist, view_ang = compute_seat_view_metrics(pos_x, tier_y, curve_z)
                 seat = Seat(
                     section_id=section.id,
                     row_label=row_label,
@@ -128,6 +145,8 @@ def _build_venue_from_template(db: Session, template: dict) -> Venue:
                     pos_x=pos_x,
                     pos_y=tier_y,
                     pos_z=curve_z,
+                    stage_distance=stage_dist,
+                    view_angle=view_ang,
                 )
                 db.add(seat)
 
@@ -253,6 +272,8 @@ def get_event_seats(db: Session, event_id: uuid.UUID) -> EventSeatsResponse:
                 pos_x=es.seat.pos_x,
                 pos_y=es.seat.pos_y,
                 pos_z=es.seat.pos_z,
+                view_angle=es.seat.view_angle,
+                stage_distance=es.seat.stage_distance,
             )
         )
 
@@ -283,4 +304,40 @@ def get_event_seats(db: Session, event_id: uuid.UUID) -> EventSeatsResponse:
         booked_seats=total_count - available_count,
         sections=sections_out,
         seats=seat_items,
+    )
+
+
+def get_seat_preview(
+    db: Session,
+    *,
+    event_id: uuid.UUID,
+    seat_id: uuid.UUID,
+) -> SeatPreviewResponse:
+    event_seat = db.scalar(
+        select(EventSeat)
+        .options(joinedload(EventSeat.seat).joinedload(Seat.section))
+        .where(
+            EventSeat.event_id == event_id,
+            or_(EventSeat.id == seat_id, EventSeat.seat_id == seat_id),
+        )
+    )
+    if event_seat is None:
+        raise NotFoundError("Seat not found for this event")
+
+    seat = event_seat.seat
+    section = seat.section
+    return SeatPreviewResponse(
+        seat_id=event_seat.id,
+        label=seat.label,
+        section=section.name,
+        zone_type=section.zone_type,
+        row=seat.row_label,
+        seat_number=str(seat.seat_number),
+        price=event_seat.price,
+        status=event_seat.status,
+        pos_x=seat.pos_x,
+        pos_y=seat.pos_y,
+        pos_z=seat.pos_z,
+        stage_distance=seat.stage_distance,
+        view_angle=seat.view_angle,
     )

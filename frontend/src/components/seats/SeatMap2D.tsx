@@ -6,11 +6,13 @@ import { formatCurrency } from "../../utils/format";
 export function SeatMap2D({
   seatMap,
   selectedIds,
+  previewSeat,
   onToggleSeat,
   onHoverSeat,
 }: {
   seatMap: EventSeatsResponse;
   selectedIds: Set<string>;
+  previewSeat?: SeatItem | null;
   onToggleSeat: (seat: SeatItem) => void;
   onHoverSeat: (seat: SeatItem | null) => void;
 }) {
@@ -41,6 +43,16 @@ export function SeatMap2D({
   const maxZ = Math.max(...zs, 6);
   const spanX = Math.max(maxX - minX, 1);
   const spanZ = Math.max(maxZ - minZ, 1);
+
+  const getSeatPct = (seat: SeatItem) => ({
+    xPct: 12 + ((seat.posX - minX) / spanX) * 78,
+    yPct: 26 + ((seat.posZ - minZ) / spanZ) * 66,
+  });
+
+  const focalSeat =
+    previewSeat ??
+    seats.find((s) => selectedIds.has(s.id)) ??
+    null;
 
   const handleZoomIn = () =>
     setZoom((z) => Math.min(2.2, Number((z + 0.25).toFixed(2))));
@@ -85,11 +97,13 @@ export function SeatMap2D({
     dragRef.current.active = false;
   };
 
+  const rayOrigin = focalSeat ? getSeatPct(focalSeat) : null;
+
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="text-xs font-medium text-slate-400">
-          Tap or click any glowing seat • Pinch or zoom to inspect seat numbers
+          Tap or click seats to select • Selecting shows stage sightline direction
         </span>
         <div className="flex items-center gap-1.5">
           <button
@@ -137,7 +151,7 @@ export function SeatMap2D({
             transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`,
           }}
         >
-          {/* SVG Stage & Illuminated Auditorium Backdrop */}
+          {/* SVG Stage & Viewing Direction Backdrop */}
           <svg
             viewBox="0 0 800 550"
             preserveAspectRatio="none"
@@ -159,6 +173,27 @@ export function SeatMap2D({
 
             <rect width="800" height="550" fill="url(#auditoriumAmbience)" />
 
+            {/* Viewing Cone from Focal / Selected Seat towards Stage */}
+            {rayOrigin ? (
+              <g>
+                <polygon
+                  points={`${rayOrigin.xPct * 8},${rayOrigin.yPct * 5.5} 215,82 585,82`}
+                  fill="#FF6B00"
+                  opacity="0.12"
+                />
+                <line
+                  x1={rayOrigin.xPct * 8}
+                  y1={rayOrigin.yPct * 5.5}
+                  x2={400}
+                  y2={74}
+                  stroke="#FF6B00"
+                  strokeDasharray="6 4"
+                  strokeWidth="2"
+                  opacity="0.85"
+                />
+              </g>
+            ) : null}
+
             {/* Curved Auditorium Stage */}
             <path
               d="M 165 24 Q 400 70 635 24 L 600 84 Q 400 116 200 84 Z"
@@ -178,7 +213,6 @@ export function SeatMap2D({
               {seatMap.stageLabel}
             </text>
 
-            {/* Zone Divider Bands */}
             <path
               d="M 80 250 Q 400 285 720 250"
               fill="none"
@@ -203,7 +237,6 @@ export function SeatMap2D({
               GENERAL
             </text>
 
-            {/* Center Walkway */}
             <line
               x1="400"
               y1="108"
@@ -215,12 +248,11 @@ export function SeatMap2D({
             />
           </svg>
 
-          {/* Interactive Seats */}
           {seats.map((seat) => {
-            const xPct = 12 + ((seat.posX - minX) / spanX) * 78;
-            const yPct = 26 + ((seat.posZ - minZ) / spanZ) * 66;
+            const { xPct, yPct } = getSeatPct(seat);
             const isBooked = seat.status === "booked";
             const isSelected = selectedIds.has(seat.id);
+            const isPreviewed = previewSeat?.id === seat.id;
 
             const fillColor = isBooked
               ? "#1E293B"
@@ -229,7 +261,7 @@ export function SeatMap2D({
                 : "#111827";
             const strokeColor = isBooked
               ? "#475569"
-              : isSelected
+              : isSelected || isPreviewed
                 ? "#FFFFFF"
                 : seat.colorHex;
 
@@ -253,7 +285,7 @@ export function SeatMap2D({
                 className={`group absolute -translate-x-1/2 -translate-y-1/2 rounded-md p-0.5 transition duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
                   isBooked
                     ? "cursor-not-allowed opacity-45"
-                    : isSelected
+                    : isSelected || isPreviewed
                       ? "z-10 scale-125 drop-shadow-[0_0_10px_rgba(255,107,0,0.9)]"
                       : "hover:z-10 hover:scale-125"
                 }`}

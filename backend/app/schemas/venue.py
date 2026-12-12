@@ -57,6 +57,28 @@ class EventSeatItem(BaseModel):
     pos_x: float
     pos_y: float
     pos_z: float
+    view_angle: float | None = None
+    stage_distance: float | None = None
+
+    @field_serializer("price", when_used="json")
+    def serialize_price(self, value: Decimal) -> float:
+        return float(value)
+
+
+class SeatPreviewResponse(BaseModel):
+    seat_id: uuid.UUID
+    label: str
+    section: str
+    zone_type: str
+    row: str
+    seat_number: str
+    price: Decimal
+    status: str
+    pos_x: float
+    pos_y: float
+    pos_z: float
+    stage_distance: float | None = None
+    view_angle: float | None = None
 
     @field_serializer("price", when_used="json")
     def serialize_price(self, value: Decimal) -> float:

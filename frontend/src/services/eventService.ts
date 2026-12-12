@@ -3,6 +3,7 @@ import type {
   Event,
   EventSearchFilters,
   EventSeatsResponse,
+  SeatPreviewData,
   VenueTemplate,
 } from "../types/domain";
 
@@ -72,7 +73,25 @@ interface ApiEventSeats {
     pos_x: number;
     pos_y: number;
     pos_z: number;
+    view_angle?: number | null;
+    stage_distance?: number | null;
   }>;
+}
+
+interface ApiSeatPreview {
+  seat_id: string;
+  label: string;
+  section: string;
+  zone_type: string;
+  row: string;
+  seat_number: string;
+  price: number;
+  status: string;
+  pos_x: number;
+  pos_y: number;
+  pos_z: number;
+  stage_distance: number | null;
+  view_angle: number | null;
 }
 
 export function mapApiEvent(raw: ApiEvent): Event {
@@ -174,6 +193,32 @@ export async function getEventSeats(eventId: string): Promise<EventSeatsResponse
       posX: seat.pos_x,
       posY: seat.pos_y,
       posZ: seat.pos_z,
+      viewAngle: seat.view_angle ?? null,
+      stageDistance: seat.stage_distance ?? null,
     })),
+  };
+}
+
+export async function getSeatPreview(
+  eventId: string,
+  seatId: string
+): Promise<SeatPreviewData> {
+  const raw = await apiRequest<ApiSeatPreview>(
+    `/api/events/${eventId}/seats/${seatId}/preview`
+  );
+  return {
+    seatId: raw.seat_id,
+    label: raw.label,
+    section: raw.section,
+    zoneType: raw.zone_type,
+    row: raw.row,
+    seatNumber: raw.seat_number,
+    price: Number(raw.price),
+    status: raw.status,
+    posX: raw.pos_x,
+    posY: raw.pos_y,
+    posZ: raw.pos_z,
+    stageDistance: raw.stage_distance,
+    viewAngle: raw.view_angle,
   };
 }

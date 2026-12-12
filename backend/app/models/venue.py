@@ -111,6 +111,8 @@ class Seat(Base):
     pos_x: Mapped[float] = mapped_column(Float, nullable=False)
     pos_y: Mapped[float] = mapped_column(Float, nullable=False, default=0.0)
     pos_z: Mapped[float] = mapped_column(Float, nullable=False)
+    view_angle: Mapped[float | None] = mapped_column(Float, nullable=True)
+    stage_distance: Mapped[float | None] = mapped_column(Float, nullable=True)
 
     section = relationship("SeatingSection", back_populates="seats")
 

@@ -6,14 +6,16 @@ import { findAdjacentSeats } from "../../utils/recommendations";
 import { SeatAvailabilityIndicator } from "../events/SeatAvailabilityIndicator";
 import { SeatMap2D } from "./SeatMap2D";
 import { SeatMap3D } from "./SeatMap3D";
-import { SeatSightlinePreview } from "./SeatSightlinePreview";
+import { SeatPreviewModal } from "./SeatPreviewModal";
 
 export function SeatMapContainer({
+  eventId,
   seatMap,
   selectedSeats,
   onToggleSeat,
   onSelectGroup,
 }: {
+  eventId?: string;
   seatMap: EventSeatsResponse;
   selectedSeats: SeatItem[];
   onToggleSeat: (seat: SeatItem) => void;
@@ -21,12 +23,14 @@ export function SeatMapContainer({
 }) {
   const [viewMode, setViewMode] = useState<"2d" | "3d">("2d");
   const [hoveredSeat, setHoveredSeat] = useState<SeatItem | null>(null);
-  const [showSightline, setShowSightline] = useState(false);
+  const [modalSeat, setModalSeat] = useState<SeatItem | null>(null);
+  const [povSeat3D, setPovSeat3D] = useState<SeatItem | null>(null);
   const [groupNotice, setGroupNotice] = useState<string | null>(null);
   const [copiedInvite, setCopiedInvite] = useState(false);
 
   const selectedIds = new Set(selectedSeats.map((s) => s.id));
   const totalSelectedPrice = selectedSeats.reduce((sum, s) => sum + s.price, 0);
+  const activeInspectSeat = hoveredSeat ?? selectedSeats[selectedSeats.length - 1] ?? null;
 
   const handleGroupPick = (count: number) => {
     setGroupNotice(null);
@@ -59,6 +63,15 @@ export function SeatMapContainer({
     }
   };
 
+  const handleOpenViewFromSeat = (targetSeat?: SeatItem | null) => {
+    const chosen = targetSeat ?? activeInspectSeat ?? seatMap.seats.find((s) => s.status === "available") ?? seatMap.seats[0] ?? null;
+    if (!chosen) return;
+    if (viewMode === "3d") {
+      setPovSeat3D(chosen);
+    }
+    setModalSeat(chosen);
+  };
+
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -74,15 +87,11 @@ export function SeatMapContainer({
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
-            onClick={() => setShowSightline((prev) => !prev)}
-            className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition ${
-              showSightline
-                ? "border-[#8B5CF6] bg-[#8B5CF6]/20 text-violet-200"
-                : "border-slate-700 bg-[#1E293B] text-slate-300 hover:border-[#8B5CF6]/60 hover:text-white"
-            }`}
+            onClick={() => handleOpenViewFromSeat()}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-[#1E293B] px-3 py-1.5 text-xs font-semibold text-slate-200 transition hover:border-[#8B5CF6]/70 hover:text-white"
           >
             <Eye className="h-3.5 w-3.5 text-[#8B5CF6]" />
-            Stage View
+            View from Seat
           </button>
 
           <div
@@ -160,16 +169,6 @@ export function SeatMapContainer({
         <p className="text-xs font-medium text-[#FDBA74]">{groupNotice}</p>
       ) : null}
 
-      {showSightline ? (
-        <SeatSightlinePreview
-          stageLabel={seatMap.stageLabel}
-          layoutType={seatMap.layoutType}
-          sections={seatMap.sections}
-          activeSeat={hoveredSeat ?? selectedSeats[0] ?? null}
-          onClose={() => setShowSightline(false)}
-        />
-      ) : null}
-
       <SeatAvailabilityIndicator
         availableSeats={seatMap.availableSeats}
         totalSeats={seatMap.totalSeats}
@@ -184,7 +183,7 @@ export function SeatMapContainer({
         </span>
         <span className="inline-flex items-center gap-1.5">
           <span className="h-3 w-3 rounded border border-white bg-[#FF6B00]" />
-          Selected
+          Selected / Held by You
         </span>
         <span className="inline-flex items-center gap-1.5">
           <span className="h-3 w-3 rounded border border-slate-600 bg-[#1E293B] opacity-60" />
@@ -196,6 +195,7 @@ export function SeatMapContainer({
         <SeatMap2D
           seatMap={seatMap}
           selectedIds={selectedIds}
+          previewSeat={modalSeat ?? activeInspectSeat}
           onToggleSeat={onToggleSeat}
           onHoverSeat={setHoveredSeat}
         />
@@ -203,6 +203,8 @@ export function SeatMapContainer({
         <SeatMap3D
           seatMap={seatMap}
           selectedIds={selectedIds}
+          povSeat={povSeat3D}
+          onClearPov={() => setPovSeat3D(null)}
           onToggleSeat={onToggleSeat}
           onHoverSeat={setHoveredSeat}
           onFallbackTo2D={() => setViewMode("2d")}
@@ -210,7 +212,7 @@ export function SeatMapContainer({
       )}
 
       {/* Hover Seat Inspector */}
-      <div className="flex min-h-[46px] items-center justify-between rounded-xl border border-slate-700/80 bg-[#0B0F1A]/90 px-4 py-2.5 text-xs">
+      <div className="flex min-h-[46px] flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-700/80 bg-[#0B0F1A]/90 px-4 py-2.5 text-xs">
         {hoveredSeat ? (
           <>
             <div>
@@ -239,21 +241,46 @@ export function SeatMapContainer({
           </div>
           <div className="mt-2 flex flex-wrap gap-2">
             {selectedSeats.map((seat) => (
-              <button
+              <div
                 key={seat.id}
-                type="button"
-                onClick={() => onToggleSeat(seat)}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-[#FF6B00]/50 bg-[#0B0F1A]/90 px-2.5 py-1 text-xs font-semibold text-[#F8FAFC] transition hover:border-[#EC4899] hover:bg-[#1E293B]"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[#FF6B00]/50 bg-[#0B0F1A]/90 px-2.5 py-1 text-xs font-semibold text-[#F8FAFC]"
               >
-                <span>
-                  {seat.label} ({seat.sectionName}) — {formatCurrency(seat.price)}
-                </span>
-                <X className="h-3 w-3 text-slate-400" />
-              </button>
+                <button
+                  type="button"
+                  onClick={() => handleOpenViewFromSeat(seat)}
+                  title="Preview stage view from this seat"
+                  className="text-violet-300 transition hover:text-white"
+                  aria-label={`View stage from ${seat.label}`}
+                >
+                  <Eye className="h-3.5 w-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onToggleSeat(seat)}
+                  className="inline-flex items-center gap-1.5 transition hover:text-[#FF6B00]"
+                >
+                  <span>
+                    {seat.label} ({seat.sectionName}) — {formatCurrency(seat.price)}
+                  </span>
+                  <X className="h-3 w-3 text-slate-400" />
+                </button>
+              </div>
             ))}
           </div>
         </div>
       ) : null}
+
+      <SeatPreviewModal
+        eventId={eventId ?? seatMap.eventId}
+        seatMap={seatMap}
+        seat={modalSeat}
+        isSelected={modalSeat ? selectedIds.has(modalSeat.id) : false}
+        onSelectSeat={onToggleSeat}
+        onClose={() => {
+          setModalSeat(null);
+          setPovSeat3D(null);
+        }}
+      />
     </div>
   );
 }

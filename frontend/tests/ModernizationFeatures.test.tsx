@@ -288,11 +288,29 @@ describe("Evently Dark Neon modernization features", () => {
 
     expect(screen.getByTestId("order-total")).toHaveTextContent(/₹3,000\.00/);
 
-    await user.click(screen.getByRole("button", { name: /stage view/i }));
-    const preview = await screen.findByRole("region", {
-      name: /seat stage sightline preview/i,
+    vi.spyOn(eventService, "getSeatPreview").mockResolvedValue({
+      seatId: "es-1",
+      label: "PREM-C1",
+      section: "Premium",
+      zoneType: "Premium",
+      row: "C",
+      seatNumber: "1",
+      price: 1500,
+      status: "available",
+      posX: -2,
+      posY: 0.8,
+      posZ: 0.5,
+      stageDistance: 14.3,
+      viewAngle: -16.8,
     });
-    expect(preview).toHaveTextContent(/PREM-C1 \(Premium\)/);
+
+    await user.click(screen.getByRole("button", { name: /view stage from prem-c1/i }));
+    const preview = await screen.findByRole("dialog", {
+      name: /view from seat/i,
+    });
+    expect(preview).toHaveTextContent(/PREM-C1/);
+    expect(preview).toHaveTextContent(/~14\.3 m/);
+    await user.click(screen.getByRole("button", { name: /return to seat map/i }));
 
     const originalCreateObj = URL.createObjectURL;
     const originalRevokeObj = URL.revokeObjectURL;

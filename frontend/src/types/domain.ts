@@ -53,6 +53,24 @@ export interface SeatItem {
   posX: number;
   posY: number;
   posZ: number;
+  viewAngle?: number | null;
+  stageDistance?: number | null;
+}
+
+export interface SeatPreviewData {
+  seatId: string;
+  label: string;
+  section: string;
+  zoneType: string;
+  row: string;
+  seatNumber: string;
+  price: number;
+  status: string;
+  posX: number;
+  posY: number;
+  posZ: number;
+  stageDistance: number | null;
+  viewAngle: number | null;
 }
 
 export interface EventSeatsResponse {

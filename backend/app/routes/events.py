@@ -15,7 +15,7 @@ from app.database import get_db
 from app.dependencies import require_admin
 from app.models.user import User
 from app.schemas.event import AddSeatsRequest, EventCreate, EventResponse, EventUpdate
-from app.schemas.venue import EventSeatsResponse
+from app.schemas.venue import EventSeatsResponse, SeatPreviewResponse
 from app.services import event_service, venue_service
 
 router = APIRouter(prefix="/api/events", tags=["events"])
@@ -74,6 +74,18 @@ def get_event(event_id: uuid.UUID, db: Session = Depends(get_db)):
 def get_event_seats(event_id: uuid.UUID, db: Session = Depends(get_db)):
     try:
         return venue_service.get_event_seats(db, event_id)
+    except NotFoundError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+
+
+@router.get("/{event_id}/seats/{seat_id}/preview", response_model=SeatPreviewResponse)
+def get_seat_preview(
+    event_id: uuid.UUID,
+    seat_id: uuid.UUID,
+    db: Session = Depends(get_db),
+):
+    try:
+        return venue_service.get_seat_preview(db, event_id=event_id, seat_id=seat_id)
     except NotFoundError as exc:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
 
