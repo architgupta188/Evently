@@ -5,13 +5,19 @@ import { BookingCard } from "../components/bookings/BookingCard";
 import { CancelConfirmationDialog } from "../components/bookings/CancelConfirmationDialog";
 import { DigitalTicket } from "../components/bookings/DigitalTicket";
 import { EmptyState, ErrorState, LoadingState } from "../components/common/StatusStates";
+import { WaitlistCard } from "../components/waitlist/WaitlistCard";
 import { useAuth } from "../context/AuthContext";
 import { cancelBooking, listMyBookings } from "../services/bookingService";
-import type { Booking } from "../types/domain";
+import { cancelWaitlistEntry, listMyWaitlist } from "../services/waitlistService";
+import type { Booking, WaitlistEntryData } from "../types/domain";
 
 export function MyBookingsPage() {
   const { token } = useAuth();
   const [bookings, setBookings] = useState<Booking[]>([]);
+  const [waitlist, setWaitlist] = useState<WaitlistEntryData[]>([]);
+  const [cancellingWaitlistId, setCancellingWaitlistId] = useState<string | null>(
+    null
+  );
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
@@ -24,14 +30,38 @@ export function MyBookingsPage() {
     setLoading(true);
     setError(null);
     try {
-      const rows = await listMyBookings(token);
+      const [rows, waitlistRows] = await Promise.all([
+        listMyBookings(token),
+        listMyWaitlist(token).catch(() => [] as WaitlistEntryData[]),
+      ]);
       setBookings(rows);
+      setWaitlist(waitlistRows);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not load bookings");
     } finally {
       setLoading(false);
     }
   }, [token]);
+
+  const handleLeaveWaitlist = async (entryId: string) => {
+    if (!token) return;
+    setCancellingWaitlistId(entryId);
+    setActionError(null);
+    try {
+      await cancelWaitlistEntry(entryId, token);
+      setWaitlist((prev) =>
+        prev.map((row) =>
+          row.id === entryId ? { ...row, status: "cancelled" } : row
+        )
+      );
+    } catch (err) {
+      setActionError(
+        err instanceof Error ? err.message : "Could not cancel waitlist entry"
+      );
+    } finally {
+      setCancellingWaitlistId(null);
+    }
+  };
 
   useEffect(() => {
     loadBookings();
@@ -99,6 +129,36 @@ export function MyBookingsPage() {
           ))}
         </div>
       )}
+
+      {!loading && !error ? (
+        <section id="waitlist" className="space-y-4 border-t border-slate-800 pt-8">
+          <div>
+            <h2 className="font-display text-xl font-bold text-[#F8FAFC]">
+              My Waitlist &amp; Priority Alerts
+            </h2>
+            <p className="mt-1 text-xs text-slate-400">
+              Track your FIFO queue status, 15-minute notified booking windows, and section preferences.
+            </p>
+          </div>
+
+          {waitlist.length === 0 ? (
+            <div className="rounded-2xl border border-slate-800 bg-[#111827]/70 p-5 text-xs text-slate-400">
+              You have no waitlist entries yet. When an event or seating zone sells out, join its waitlist from the event details page.
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {waitlist.map((entry) => (
+                <WaitlistCard
+                  key={entry.id}
+                  entry={entry}
+                  onCancel={handleLeaveWaitlist}
+                  cancelling={cancellingWaitlistId === entry.id}
+                />
+              ))}
+            </div>
+          )}
+        </section>
+      ) : null}
 
       {ticketBooking ? (
         <div

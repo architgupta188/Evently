@@ -134,6 +134,45 @@ export interface Booking {
   qrPayload?: string;
 }
 
+export type WaitlistStatusType =
+  | "waiting"
+  | "notified"
+  | "fulfilled"
+  | "cancelled"
+  | "expired";
+
+export interface WaitlistEntryData {
+  id: string;
+  eventId: string;
+  eventName: string;
+  eventStartsAt: string;
+  venue: string;
+  userId: string;
+  userEmail: string;
+  preferredSectionId?: string | null;
+  preferredSection: string;
+  ticketQuantity: number;
+  status: WaitlistStatusType;
+  message: string;
+  createdAt: string;
+  updatedAt: string;
+  notifiedAt?: string | null;
+  expiresAt?: string | null;
+}
+
+export interface NotificationItem {
+  id: string;
+  userId: string;
+  eventId?: string | null;
+  eventName?: string | null;
+  waitlistEntryId?: string | null;
+  type: string;
+  title: string;
+  message: string;
+  isRead: boolean;
+  createdAt: string;
+}
+
 export interface AdminMetrics {
   totalEvents: number;
   totalBookings: number;

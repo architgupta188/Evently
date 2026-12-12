@@ -1,10 +1,25 @@
-import { Bell, Heart, Menu, Ticket, Trash2, X } from "lucide-react";
-import { startTransition, useEffect, useState } from "react";
+import {
+  ArrowRight,
+  Bell,
+  Check,
+  Heart,
+  Menu,
+  Ticket,
+  Trash2,
+  X,
+} from "lucide-react";
+import { startTransition, useCallback, useEffect, useState } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { useWishlist } from "../../context/WishlistContext";
 import { listUpcomingEvents } from "../../services/eventService";
-import type { Event } from "../../types/domain";
+import {
+  cancelWaitlistEntry,
+  listMyNotifications,
+  listMyWaitlist,
+  markNotificationRead,
+} from "../../services/waitlistService";
+import type { Event, NotificationItem, WaitlistEntryData } from "../../types/domain";
 
 const navLinkClass = ({ isActive }: { isActive: boolean }) =>
   `text-sm font-medium transition ${
@@ -12,15 +27,45 @@ const navLinkClass = ({ isActive }: { isActive: boolean }) =>
   }`;
 
 export function PublicHeader() {
-  const { user, logout } = useAuth();
+  const { user, token, logout } = useAuth();
   const { wishlistIds, waitlistEntries, leaveWaitlist } = useWishlist();
   const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
   const [alertsOpen, setAlertsOpen] = useState(false);
   const [liveEvents, setLiveEvents] = useState<Event[]>([]);
+  const [serverWaitlist, setServerWaitlist] = useState<WaitlistEntryData[]>([]);
+  const [notifications, setNotifications] = useState<NotificationItem[]>([]);
+
+  const loadAlerts = useCallback(async () => {
+    if (!token || !user) {
+      setServerWaitlist([]);
+      setNotifications([]);
+      return;
+    }
+    try {
+      const [wlRows, notifRows] = await Promise.all([
+        listMyWaitlist(token),
+        listMyNotifications(token),
+      ]);
+      setServerWaitlist(
+        wlRows.filter((w) => w.status === "waiting" || w.status === "notified")
+      );
+      setNotifications(notifRows);
+    } catch {
+      // Offline / unmocked unit tests ignore silently
+    }
+  }, [token, user]);
 
   useEffect(() => {
-    if (!alertsOpen || waitlistEntries.length === 0) return;
+    void loadAlerts();
+  }, [loadAlerts]);
+
+  useEffect(() => {
+    if (!alertsOpen) return;
+    if (token && user) {
+      void loadAlerts();
+    }
+    if (waitlistEntries.length === 0) return;
     let active = true;
     listUpcomingEvents()
       .then((rows) => {
@@ -30,7 +75,29 @@ export function PublicHeader() {
     return () => {
       active = false;
     };
-  }, [alertsOpen, waitlistEntries.length]);
+  }, [alertsOpen, token, user, loadAlerts, waitlistEntries.length]);
+
+  const handleMarkRead = async (notifId: string) => {
+    if (!token) return;
+    try {
+      const updated = await markNotificationRead(notifId, token);
+      setNotifications((prev) =>
+        prev.map((n) => (n.id === notifId ? updated : n))
+      );
+    } catch {
+      // Ignore network errors cleanly
+    }
+  };
+
+  const handleLeaveServerWaitlist = async (entryId: string) => {
+    if (!token) return;
+    try {
+      await cancelWaitlistEntry(entryId, token);
+      setServerWaitlist((prev) => prev.filter((item) => item.id !== entryId));
+    } catch {
+      // Ignore network errors cleanly
+    }
+  };
 
   const handleLogout = () => {
     setMenuOpen(false);
@@ -108,85 +175,206 @@ export function PublicHeader() {
           </Link>
 
           <div className="relative">
-            <button
-              type="button"
-              onClick={() => setAlertsOpen((prev) => !prev)}
-              aria-label="Waitlist alerts"
-              className="relative flex h-9 w-9 items-center justify-center rounded-xl border border-slate-700/80 bg-[#1E293B]/70 text-slate-300 transition hover:border-[#8B5CF6]/60 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF6B00]"
-            >
-              <Bell className="h-4 w-4" />
-              {waitlistEntries.length > 0 ? (
-                <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-[#FF6B00]" />
-              ) : null}
-            </button>
+            {(() => {
+              const unreadCount = notifications.filter((n) => !n.isRead).length;
+              const hasBadge =
+                unreadCount > 0 ||
+                serverWaitlist.length > 0 ||
+                waitlistEntries.length > 0;
+              return (
+                <button
+                  type="button"
+                  onClick={() => setAlertsOpen((prev) => !prev)}
+                  aria-label="Waitlist alerts"
+                  className="relative flex h-9 w-9 items-center justify-center rounded-xl border border-slate-700/80 bg-[#1E293B]/70 text-slate-300 transition hover:border-[#8B5CF6]/60 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF6B00]"
+                >
+                  <Bell className="h-4 w-4" />
+                  {hasBadge ? (
+                    unreadCount > 0 ? (
+                      <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#FF6B00] px-1 text-[10px] font-bold text-white">
+                        {unreadCount}
+                      </span>
+                    ) : (
+                      <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-[#FF6B00]" />
+                    )
+                  ) : null}
+                </button>
+              );
+            })()}
 
             {alertsOpen ? (
               <div
                 role="region"
                 aria-label="Waitlist notifications"
-                className="absolute right-0 mt-2 w-80 rounded-2xl border border-slate-700/80 bg-[#111827]/95 p-4 shadow-2xl backdrop-blur-xl"
+                className="absolute right-0 mt-2 w-80 sm:w-96 rounded-2xl border border-slate-700/80 bg-[#111827]/95 p-4 shadow-2xl backdrop-blur-xl"
               >
                 <div className="flex items-center justify-between border-b border-slate-800 pb-2.5">
                   <p className="font-display text-sm font-bold text-[#F8FAFC]">
-                    Waitlist Seat Alerts
+                    Waitlist &amp; Seat Alerts
                   </p>
-                  <button
-                    type="button"
-                    onClick={() => setAlertsOpen(false)}
-                    className="rounded-lg p-1 text-slate-400 hover:bg-slate-800 hover:text-white"
-                    aria-label="Close alerts"
-                  >
-                    <X className="h-3.5 w-3.5" />
-                  </button>
+                  <div className="flex items-center gap-2">
+                    {user ? (
+                      <Link
+                        to="/my-bookings#waitlist"
+                        onClick={() => setAlertsOpen(false)}
+                        className="text-[11px] font-semibold text-[#FF6B00] hover:text-white"
+                      >
+                        Dashboard
+                      </Link>
+                    ) : null}
+                    <button
+                      type="button"
+                      onClick={() => setAlertsOpen(false)}
+                      className="rounded-lg p-1 text-slate-400 hover:bg-slate-800 hover:text-white"
+                      aria-label="Close alerts"
+                    >
+                      <X className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
                 </div>
 
-                {waitlistEntries.length === 0 ? (
+                {notifications.length === 0 &&
+                serverWaitlist.length === 0 &&
+                waitlistEntries.length === 0 ? (
                   <p className="py-5 text-center text-xs text-slate-400">
-                    No active waitlist alerts yet. Subscribe on any event page to watch seat drops.
+                    No active waitlist alerts yet. Subscribe on any sold-out event or section to track openings.
                   </p>
                 ) : (
-                  <ul className="mt-3 space-y-2.5">
-                    {waitlistEntries.map((entry) => {
-                      const live = eventById.get(entry.eventId);
-                      const seatsOpen = live && live.availableSeats > 0;
-                      return (
-                        <li
-                          key={entry.eventId}
-                          className="rounded-xl border border-slate-800 bg-[#0B0F1A]/80 p-3 text-xs"
-                        >
-                          <div className="flex items-start justify-between gap-2">
-                            <Link
-                              to={`/events/${entry.eventId}`}
-                              onClick={() => setAlertsOpen(false)}
-                              className="font-semibold text-[#F8FAFC] hover:text-[#FF6B00]"
-                            >
-                              {entry.eventName}
-                            </Link>
-                            <button
-                              type="button"
-                              onClick={() => leaveWaitlist(entry.eventId)}
-                              aria-label={`Remove waitlist alert for ${entry.eventName}`}
-                              className="text-slate-500 hover:text-red-400"
-                            >
-                              <Trash2 className="h-3.5 w-3.5" />
-                            </button>
-                          </div>
-                          <p className="mt-1 text-[11px] text-slate-400">
-                            Alerting {entry.email}
-                          </p>
-                          <p
-                            className={`mt-1.5 text-[11px] font-semibold ${
-                              seatsOpen ? "text-emerald-400" : "text-violet-300"
+                  <div className="mt-3 max-h-80 space-y-3 overflow-y-auto pr-1">
+                    {notifications.length > 0 ? (
+                      <ul className="space-y-2">
+                        {notifications.map((notif) => (
+                          <li
+                            key={notif.id}
+                            className={`rounded-xl border p-3 text-xs ${
+                              notif.isRead
+                                ? "border-slate-800 bg-[#0B0F1A]/60 text-slate-300"
+                                : "border-emerald-500/45 bg-emerald-950/35 text-slate-100"
                             }`}
                           >
-                            {seatsOpen
-                              ? `${live.availableSeats} seats available right now`
-                              : "Watching live seat inventory"}
-                          </p>
-                        </li>
-                      );
-                    })}
-                  </ul>
+                            <div className="flex items-start justify-between gap-2">
+                              <p className="font-semibold text-[#F8FAFC]">
+                                {notif.title}
+                              </p>
+                              {!notif.isRead ? (
+                                <button
+                                  type="button"
+                                  onClick={() => handleMarkRead(notif.id)}
+                                  aria-label={`Mark notification read`}
+                                  className="inline-flex items-center gap-0.5 rounded bg-emerald-500/20 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-300 hover:bg-emerald-500/30"
+                                >
+                                  <Check className="h-3 w-3" />
+                                  Read
+                                </button>
+                              ) : null}
+                            </div>
+                            <p className="mt-1 text-[11px] text-slate-300">
+                              {notif.message}
+                            </p>
+                            {notif.eventId ? (
+                              <Link
+                                to={`/checkout/${notif.eventId}`}
+                                onClick={() => setAlertsOpen(false)}
+                                className="mt-2 inline-flex items-center gap-1 text-[11px] font-bold text-[#FF6B00] hover:underline"
+                              >
+                                Confirm seats now
+                                <ArrowRight className="h-3 w-3" />
+                              </Link>
+                            ) : null}
+                          </li>
+                        ))}
+                      </ul>
+                    ) : null}
+
+                    {serverWaitlist.length > 0 ? (
+                      <ul className="space-y-2">
+                        {serverWaitlist.map((entry) => (
+                          <li
+                            key={entry.id}
+                            className="rounded-xl border border-slate-800 bg-[#0B0F1A]/85 p-3 text-xs"
+                          >
+                            <div className="flex items-start justify-between gap-2">
+                              <Link
+                                to={`/events/${entry.eventId}`}
+                                onClick={() => setAlertsOpen(false)}
+                                className="font-semibold text-[#F8FAFC] hover:text-[#FF6B00]"
+                              >
+                                {entry.eventName}
+                              </Link>
+                              <button
+                                type="button"
+                                onClick={() => handleLeaveServerWaitlist(entry.id)}
+                                aria-label={`Leave waitlist for ${entry.eventName}`}
+                                className="text-slate-500 hover:text-red-400"
+                              >
+                                <Trash2 className="h-3.5 w-3.5" />
+                              </button>
+                            </div>
+                            <p className="mt-1 text-[11px] text-slate-400">
+                              {entry.preferredSection} • {entry.ticketQuantity}{" "}
+                              {entry.ticketQuantity === 1 ? "ticket" : "tickets"} •{" "}
+                              <span
+                                className={
+                                  entry.status === "notified"
+                                    ? "font-bold text-emerald-400"
+                                    : "text-violet-300"
+                                }
+                              >
+                                {entry.status === "notified"
+                                  ? "Seats Open — Book Now"
+                                  : "Waiting (FIFO)"}
+                              </span>
+                            </p>
+                          </li>
+                        ))}
+                      </ul>
+                    ) : null}
+
+                    {waitlistEntries.length > 0 ? (
+                      <ul className="space-y-2">
+                        {waitlistEntries.map((entry) => {
+                          const live = eventById.get(entry.eventId);
+                          const seatsOpen = live && live.availableSeats > 0;
+                          return (
+                            <li
+                              key={entry.eventId}
+                              className="rounded-xl border border-slate-800 bg-[#0B0F1A]/80 p-3 text-xs"
+                            >
+                              <div className="flex items-start justify-between gap-2">
+                                <Link
+                                  to={`/events/${entry.eventId}`}
+                                  onClick={() => setAlertsOpen(false)}
+                                  className="font-semibold text-[#F8FAFC] hover:text-[#FF6B00]"
+                                >
+                                  {entry.eventName}
+                                </Link>
+                                <button
+                                  type="button"
+                                  onClick={() => leaveWaitlist(entry.eventId)}
+                                  aria-label={`Remove waitlist alert for ${entry.eventName}`}
+                                  className="text-slate-500 hover:text-red-400"
+                                >
+                                  <Trash2 className="h-3.5 w-3.5" />
+                                </button>
+                              </div>
+                              <p className="mt-1 text-[11px] text-slate-400">
+                                Alerting {entry.email}
+                              </p>
+                              <p
+                                className={`mt-1.5 text-[11px] font-semibold ${
+                                  seatsOpen ? "text-emerald-400" : "text-violet-300"
+                                }`}
+                              >
+                                {seatsOpen
+                                  ? `${live.availableSeats} seats available right now`
+                                  : "Watching live seat inventory"}
+                              </p>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    ) : null}
+                  </div>
                 )}
               </div>
             ) : null}

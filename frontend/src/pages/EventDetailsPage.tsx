@@ -14,13 +14,14 @@ import {
   Tag,
   Ticket,
 } from "lucide-react";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { ErrorState, LoadingState } from "../components/common/StatusStates";
 import { AvailabilityLabel } from "../components/events/AvailabilityLabel";
 import { EventCountdown } from "../components/events/EventCountdown";
 import { EventPoster } from "../components/events/EventPoster";
 import { SeatAvailabilityIndicator } from "../components/events/SeatAvailabilityIndicator";
+import { WaitlistForm } from "../components/waitlist/WaitlistForm";
 import { useAuth } from "../context/AuthContext";
 import { useWishlist } from "../context/WishlistContext";
 import { getEventById, getEventSeats } from "../services/eventService";
@@ -35,28 +36,16 @@ import {
 export function EventDetailsPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { user } = useAuth();
-  const {
-    isWishlisted,
-    toggleWishlist,
-    isWaitlisted,
-    joinWaitlist,
-    leaveWaitlist,
-  } = useWishlist();
+  const { token } = useAuth();
+  const { isWishlisted, toggleWishlist, isWaitlisted } = useWishlist();
 
   const [event, setEvent] = useState<Event | null>(null);
   const [seatMap, setSeatMap] = useState<EventSeatsResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [copiedShare, setCopiedShare] = useState(false);
-  const [waitlistEmail, setWaitlistEmail] = useState(user?.email ?? "");
   const [waitlistOpen, setWaitlistOpen] = useState(false);
-
-  useEffect(() => {
-    if (user?.email) {
-      setWaitlistEmail(user.email);
-    }
-  }, [user?.email]);
+  const [preferredSection, setPreferredSection] = useState("Any");
 
   useEffect(() => {
     if (!id) return;
@@ -64,7 +53,10 @@ export function EventDetailsPage() {
     setLoading(true);
     setError(null);
 
-    Promise.all([getEventById(id), getEventSeats(id).catch(() => null)])
+    Promise.all([
+      getEventById(id),
+      getEventSeats(id, token ?? undefined).catch(() => null),
+    ])
       .then(([data, seatsData]) => {
         if (active) {
           setEvent(data);
@@ -83,7 +75,7 @@ export function EventDetailsPage() {
     return () => {
       active = false;
     };
-  }, [id]);
+  }, [id, token]);
 
   if (loading) {
     return (
@@ -110,6 +102,9 @@ export function EventDetailsPage() {
 
   const started = isEventStarted(event.startsAt);
   const soldOut = event.availableSeats <= 0;
+  const soldOutSections = seatMap
+    ? seatMap.sections.filter((sec) => sec.availableCount <= 0)
+    : [];
   const bookingDisabled = started || soldOut;
   const saved = isWishlisted(event.id);
   const waitlisted = isWaitlisted(event.id);
@@ -123,17 +118,6 @@ export function EventDetailsPage() {
     } catch {
       setCopiedShare(true);
     }
-  };
-
-  const handleJoinWaitlist = (e: FormEvent) => {
-    e.preventDefault();
-    if (!waitlistEmail.trim()) return;
-    joinWaitlist({
-      eventId: event.id,
-      eventName: event.name,
-      email: waitlistEmail,
-    });
-    setWaitlistOpen(false);
   };
 
   return (
@@ -306,61 +290,37 @@ export function EventDetailsPage() {
             sections={seatMap?.sections}
           />
 
-          {/* Waitlist Alert Card (prominent when sold out, optional alert trigger otherwise) */}
-          {(soldOut || waitlistOpen || waitlisted) && !started ? (
-            <div className="rounded-2xl border border-[#8B5CF6]/40 bg-[#8B5CF6]/10 p-4">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="flex items-center gap-2.5">
-                  <Bell className="h-4 w-4 text-[#EC4899]" />
-                  <div>
-                    <p className="font-display text-sm font-bold text-[#F8FAFC]">
-                      {waitlisted
-                        ? "Waitlist notification active"
-                        : soldOut
-                          ? "Sold out? Join the seat-release waitlist"
-                          : "Track seat openings & availability"}
-                    </p>
-                    <p className="text-xs text-slate-300">
-                      {waitlisted
-                        ? "You'll see instant alerts in Evently whenever seats are added or released."
-                        : "Get alerted right in the navigation bell if cancelled seats reopen."}
-                    </p>
-                  </div>
-                </div>
-                {waitlisted ? (
-                  <button
-                    type="button"
-                    onClick={() => leaveWaitlist(event.id)}
-                    className="rounded-xl border border-slate-600 bg-[#0B0F1A] px-3 py-1.5 text-xs font-medium text-slate-300 hover:text-white"
-                  >
-                    Remove alert
-                  </button>
-                ) : null}
-              </div>
-
-              {!waitlisted ? (
-                <form
-                  onSubmit={handleJoinWaitlist}
-                  className="mt-3 flex flex-wrap gap-2"
+          {soldOutSections.length > 0 && !soldOut && !started ? (
+            <div className="flex flex-wrap items-center gap-2 text-xs text-amber-200">
+              <span className="font-semibold">Sold-out sections:</span>
+              {soldOutSections.map((sec) => (
+                <button
+                  key={sec.id}
+                  type="button"
+                  onClick={() => {
+                    setPreferredSection(sec.zoneType);
+                    setWaitlistOpen(true);
+                  }}
+                  className="rounded-lg border border-amber-500/40 bg-amber-500/10 px-2.5 py-1 font-semibold text-amber-200 transition hover:bg-amber-500/20"
                 >
-                  <input
-                    type="email"
-                    required
-                    value={waitlistEmail}
-                    onChange={(e) => setWaitlistEmail(e.target.value)}
-                    placeholder="you@example.com"
-                    aria-label="Waitlist notification email"
-                    className="min-w-[220px] flex-1 rounded-xl border border-slate-700 bg-[#0B0F1A] px-3.5 py-2 text-sm text-[#F8FAFC] placeholder:text-slate-500 focus:border-[#8B5CF6] focus:outline-none"
-                  />
-                  <button
-                    type="submit"
-                    className="rounded-xl bg-[#8B5CF6] px-4 py-2 text-xs font-bold text-white transition hover:bg-violet-500"
-                  >
-                    Notify Me
-                  </button>
-                </form>
-              ) : null}
+                  Join {sec.zoneType} Waitlist
+                </button>
+              ))}
             </div>
+          ) : null}
+
+          {/* Smart Waitlist Form (prominent when event/section is sold out or opened via alert trigger) */}
+          {(soldOut || soldOutSections.length > 0 || waitlistOpen || waitlisted) &&
+          !started ? (
+            <WaitlistForm
+              event={event}
+              seatMap={seatMap}
+              initialSection={
+                preferredSection === "Any" && !soldOut && soldOutSections.length > 0
+                  ? soldOutSections[0].zoneType
+                  : preferredSection
+              }
+            />
           ) : null}
 
           <div className="flex flex-wrap items-center justify-between gap-4 border-t border-slate-800 pt-6">

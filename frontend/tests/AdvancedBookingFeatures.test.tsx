@@ -8,6 +8,7 @@ import * as authService from "../src/services/authService";
 import * as bookingService from "../src/services/bookingService";
 import * as eventService from "../src/services/eventService";
 import * as seatLockService from "../src/services/seatLockService";
+import * as waitlistService from "../src/services/waitlistService";
 import type { Event, EventSeatsResponse } from "../src/types/domain";
 
 const sampleEvent: Event = {
@@ -263,5 +264,155 @@ describe("Advanced booking features — Temporary 5-minute seat locks", () => {
 
     expect(screen.getByRole("alert")).toHaveTextContent(/Seat reservation expired/i);
     expect(screen.getByRole("alert")).toHaveTextContent(/select your seats again/i);
+  });
+
+  it("allows authenticated users to join sold-out section waitlists, view priority notifications in header, and manage entries in My Bookings", async () => {
+    setupAuth();
+    const vipSoldOutMap: EventSeatsResponse = {
+      ...sampleSeatMap,
+      sections: [
+        { ...sampleSeatMap.sections[0], availableCount: 0 },
+        sampleSeatMap.sections[1],
+      ],
+    };
+    vi.spyOn(eventService, "getEventById").mockResolvedValue(sampleEvent);
+    vi.spyOn(eventService, "getEventSeats").mockResolvedValue(vipSoldOutMap);
+    vi.spyOn(bookingService, "listMyBookings").mockResolvedValue([]);
+
+    const joinSpy = vi
+      .spyOn(waitlistService, "joinEventWaitlist")
+      .mockResolvedValue({
+        id: "wl-entry-1",
+        eventId: "evt-lock-1",
+        eventName: "Jaipur Indie Sunset Live",
+        eventStartsAt: "2027-08-10T18:30:00Z",
+        venue: "Grand Concert Arena",
+        userId: "user-1",
+        userEmail: "aarav@example.com",
+        preferredSectionId: "sec-vip",
+        preferredSection: "VIP",
+        ticketQuantity: 2,
+        status: "waiting",
+        message: "You have joined the waitlist for Jaipur Indie Sunset Live.",
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+        notifiedAt: null,
+        expiresAt: null,
+      });
+
+    vi.spyOn(waitlistService, "listMyWaitlist").mockResolvedValue([
+      {
+        id: "wl-entry-notified",
+        eventId: "evt-lock-1",
+        eventName: "Jaipur Indie Sunset Live",
+        eventStartsAt: "2027-08-10T18:30:00Z",
+        venue: "Grand Concert Arena",
+        userId: "user-1",
+        userEmail: "aarav@example.com",
+        preferredSectionId: "sec-vip",
+        preferredSection: "VIP",
+        ticketQuantity: 2,
+        status: "notified",
+        message: "Seats are available for Jaipur Indie Sunset Live!",
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+        notifiedAt: new Date().toISOString(),
+        expiresAt: new Date(Date.now() + 900_000).toISOString(),
+      },
+    ]);
+
+    vi.spyOn(waitlistService, "listMyNotifications").mockResolvedValue([
+      {
+        id: "notif-1",
+        userId: "user-1",
+        eventId: "evt-lock-1",
+        eventName: "Jaipur Indie Sunset Live",
+        waitlistEntryId: "wl-entry-notified",
+        type: "waitlist_available",
+        title: "Tickets Available — Jaipur Indie Sunset Live",
+        message: "2 tickets in VIP opened up. Book within 15 minutes.",
+        isRead: false,
+        createdAt: new Date().toISOString(),
+      },
+    ]);
+
+    const readSpy = vi
+      .spyOn(waitlistService, "markNotificationRead")
+      .mockResolvedValue({
+        id: "notif-1",
+        userId: "user-1",
+        eventId: "evt-lock-1",
+        eventName: "Jaipur Indie Sunset Live",
+        waitlistEntryId: "wl-entry-notified",
+        type: "waitlist_available",
+        title: "Tickets Available — Jaipur Indie Sunset Live",
+        message: "2 tickets in VIP opened up. Book within 15 minutes.",
+        isRead: true,
+        createdAt: new Date().toISOString(),
+      });
+
+    const cancelSpy = vi
+      .spyOn(waitlistService, "cancelWaitlistEntry")
+      .mockResolvedValue(undefined);
+
+    const user = userEvent.setup();
+    render(
+      <MemoryRouter initialEntries={["/events/evt-lock-1"]}>
+        <App />
+      </MemoryRouter>
+    );
+
+    expect(
+      await screen.findByRole("button", { name: /join vip waitlist/i })
+    ).toBeInTheDocument();
+
+    // Change ticket quantity to 2 and submit waitlist join
+    await user.selectOptions(
+      screen.getByLabelText(/desired ticket quantity/i),
+      "2"
+    );
+    await user.click(screen.getByRole("button", { name: /^join waitlist$/i }));
+
+    await waitFor(() => {
+      expect(joinSpy).toHaveBeenCalledWith(
+        "evt-lock-1",
+        { preferredSection: "VIP", ticketQuantity: 2 },
+        "jwt-lock-user"
+      );
+    });
+    expect(
+      await screen.findByText(/You have joined the waitlist for Jaipur Indie Sunset Live\./i)
+    ).toBeInTheDocument();
+
+    // Header Bell displays unread server notification & mark-read action
+    await user.click(screen.getByRole("button", { name: /waitlist alerts/i }));
+    const bellRegion = await screen.findByRole("region", {
+      name: /waitlist notifications/i,
+    });
+    expect(bellRegion).toHaveTextContent(/Tickets Available/i);
+    await user.click(
+      screen.getByRole("button", { name: /mark notification read/i })
+    );
+    await waitFor(() => {
+      expect(readSpy).toHaveBeenCalledWith("notif-1", "jwt-lock-user");
+    });
+
+    // Navigate to Waitlist Dashboard inside /my-bookings
+    await user.click(screen.getByRole("link", { name: /dashboard/i }));
+    expect(
+      await screen.findByRole("heading", { name: /my waitlist & priority alerts/i })
+    ).toBeInTheDocument();
+    expect(screen.getByText(/Notified — Seats Open!/i)).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: /confirm booking/i })
+    ).toHaveAttribute("href", "/checkout/evt-lock-1");
+
+    await user.click(screen.getByRole("button", { name: /leave waitlist/i }));
+    await waitFor(() => {
+      expect(cancelSpy).toHaveBeenCalledWith(
+        "wl-entry-notified",
+        "jwt-lock-user"
+      );
+    });
   });
 });
