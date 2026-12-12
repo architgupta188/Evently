@@ -9,9 +9,9 @@
 | Build tool | Vite | Fast development/build |
 | Styling | Tailwind CSS | Consistent responsive UI |
 | Routing | React Router | Client-side routes |
-| 2D Seat Map | Native SVG | Crisp, accessible, responsive 2D seat selection |
-| 3D Seat Map | Three.js + `@react-three/fiber` v9 | Interactive 3D venue stage, zoom, orbit, and touch controls |
-| QR Tickets | `qrcode.react` | Clean SVG digital ticket QR codes |
+| 2D Seat Map | Native SVG | Crisp, accessible, responsive 2D seat selection & sightline preview |
+| 3D Seat Map | Three.js + `@react-three/fiber` v9 | Interactive 3D venue stage, zoom, orbit, seat POV preview, and touch controls |
+| UI Animation & QR | Framer Motion + `qrcode.react` | Restrained motion transitions and SVG digital QR entry tickets |
 | Backend framework | FastAPI | Python REST API |
 | Backend language | Python | Selected project requirement |
 | Database | PostgreSQL | Relational data and transactions |
@@ -51,6 +51,9 @@ JWT_SECRET_KEY=replace-with-a-long-random-secret
 JWT_ALGORITHM=HS256
 ACCESS_TOKEN_EXPIRE_MINUTES=60
 FRONTEND_ORIGIN=http://localhost:5173
+APP_ENV=development
+SEAT_LOCK_SECONDS=300
+WAITLIST_NOTIFICATION_MINUTES=15
 STORAGE_PROVIDER=local
 STORAGE_BUCKET=
 STORAGE_ACCESS_KEY=

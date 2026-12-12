@@ -36,7 +36,9 @@ Use repositories only if they simplify the code; avoid unnecessary abstraction.
 | GET | `/api/events` | Public | List upcoming events |
 | GET | `/api/events/search` | Public | Search/filter events |
 | GET | `/api/events/{id}` | Public | Get single event details |
-| GET | `/api/events/{id}/seats` | Public | Get stage, zones, coordinates, prices & availability |
+| GET | `/api/events/{id}/seats` | Public / Optional User | Get stage, zones, coordinates, prices & lock-aware availability |
+| GET | `/api/events/{id}/seats/availability` | Public / Optional User | Poll live seat status & active hold expiration without user PII |
+| GET | `/api/events/{id}/seats/{seat_id}/preview` | Public | Get seat stage-view preview coordinates, stage distance & angle |
 | POST | `/api/events` | Admin | Create event (and provision venue seats if linked) |
 | PUT | `/api/events/{id}` | Admin | Update event |
 | DELETE | `/api/events/{id}` | Admin | Delete eligible event |
@@ -54,13 +56,29 @@ Search query parameters:
 
 Support pagination if practical, without changing the required endpoint contract.
 
-### Bookings
+### Bookings & Seat Locks
 
 | Method | Endpoint | Access | Purpose |
 |---|---|---|---|
-| POST | `/api/events/{id}/book` | User | Book tickets |
+| POST | `/api/events/{id}/seat-locks` | User | Acquire transactional 5-minute temporary lock on seats |
+| GET | `/api/seat-locks/me` | User | List active temporary locks owned by current user |
+| DELETE | `/api/seat-locks/{lock_id}` | Lock owner | Manually release held seats & trigger waitlist FIFO |
+| POST | `/api/events/{id}/book` | User | Book tickets (validates & converts active locks atomically) |
 | GET | `/api/bookings/me` | User | List own bookings |
-| POST | `/api/bookings/{id}/cancel` | Booking owner | Cancel booking |
+| GET | `/api/bookings/{id}` | Booking owner | Get single booking details & QR payload |
+| POST | `/api/bookings/{id}/cancel` | Booking owner | Cancel booking & trigger waitlist FIFO processing |
+
+### Smart Waitlist & In-App Notifications
+
+| Method | Endpoint | Access | Purpose |
+|---|---|---|---|
+| POST | `/api/events/{id}/waitlist` | User | Join FIFO waitlist (`VIP`/`Premium`/`General`/`Any`, qty `1..4`) |
+| GET | `/api/waitlist/me` | User | List current user's waitlist entries |
+| GET | `/api/waitlist/{entry_id}` | Entry owner | Get specific waitlist entry status |
+| DELETE | `/api/waitlist/{entry_id}` | Entry owner | Cancel/leave waitlist entry |
+| GET | `/api/notifications/me` | User | List user's in-app notifications |
+| PATCH | `/api/notifications/{notification_id}/read` | Notification owner | Mark an in-app notification read |
+| POST | `/api/admin/events/{event_id}/waitlist/process` | Admin | Trigger FIFO expiration & notification pass manually |
 
 ### Admin dashboard
 
@@ -186,6 +204,7 @@ The server locks the target `event_seats` (and `events`) rows inside a PostgreSQ
 - `seat_number`: integer, required
 - `label`: string, required (e.g. `VIP-A1`)
 - `pos_x`, `pos_y`, `pos_z`: numeric/float layout coordinates for 2D/3D rendering
+- `stage_distance`, `view_angle`: nullable floats estimating distance (m) & angle toward stage
 
 ### event_seats
 - `id`: UUID primary key
@@ -195,12 +214,44 @@ The server locks the target `event_seats` (and `events`) rows inside a PostgreSQ
 - `status`: `available` or `booked`
 - Unique constraint on `(event_id, seat_id)`
 
+### seat_locks
+- `id`: UUID primary key
+- `lock_group_id`: UUID (groups seats locked together in one selection)
+- `event_id`: foreign key to `events.id` (`ON DELETE CASCADE`)
+- `seat_id`: foreign key to `event_seats.id` (`ON DELETE CASCADE`)
+- `user_id`: foreign key to `users.id` (`ON DELETE CASCADE`)
+- `created_at`, `expires_at`: timezone-aware UTC timestamps
+- `status`: `'active'`, `'expired'`, `'released'`, or `'converted'`
+- Partial unique index `uq_active_seat_lock` on `(seat_id) WHERE status = 'active'` and composite index `ix_seat_locks_event_status_expires`
+
 ### booking_seats
 - `id`: UUID primary key
 - `booking_id`: foreign key to `bookings.id`
 - `event_seat_id`: foreign key to `event_seats.id`
 - `seat_price_at_booking`: numeric/decimal, non-negative
 - `is_active`: boolean (partial unique index on `(event_seat_id) WHERE is_active = true`)
+
+### waitlist_entries
+- `id`: UUID primary key
+- `event_id`: foreign key to `events.id` (`ON DELETE CASCADE`)
+- `user_id`: foreign key to `users.id` (`ON DELETE CASCADE`)
+- `preferred_section_id`: nullable foreign key to `seating_sections.id` (`NULL` = Any available section)
+- `ticket_quantity`: integer (`1..4`)
+- `status`: `'waiting'`, `'notified'`, `'fulfilled'`, `'cancelled'`, or `'expired'`
+- `created_at`, `updated_at`: timezone-aware UTC timestamps
+- `notified_at`, `expires_at`: nullable timezone-aware timestamps (`15`-minute notification window)
+- Partial unique indexes `uq_waitlist_active_section` and `uq_waitlist_active_any` preventing duplicate active waitlists, plus FIFO index `ix_waitlist_fifo (event_id, status, created_at)`
+
+### notifications
+- `id`: UUID primary key
+- `user_id`: foreign key to `users.id` (`ON DELETE CASCADE`)
+- `event_id`: nullable foreign key to `events.id` (`ON DELETE CASCADE`)
+- `waitlist_entry_id`: nullable foreign key to `waitlist_entries.id` (`ON DELETE SET NULL`)
+- `type`: string (e.g. `'waitlist_available'`)
+- `title`, `message`: strings
+- `is_read`: boolean
+- `created_at`: timezone-aware UTC timestamp
+- Composite index `ix_notifications_user_read_created (user_id, is_read, created_at)`
 
 ### bookings
 - `id`: UUID primary key
@@ -259,19 +310,31 @@ backend/
     models/
       user.py
       event.py
+      venue.py
+      seat_lock.py
+      waitlist.py
       booking.py
     schemas/
       auth.py
       event.py
+      venue.py
+      seat_lock.py
+      waitlist.py
       booking.py
     routes/
       auth.py
+      venues.py
       events.py
+      seat_locks.py
+      waitlist.py
       bookings.py
       admin.py
     services/
       auth_service.py
+      venue_service.py
       event_service.py
+      seat_lock_service.py
+      waitlist_service.py
       booking_service.py
     core/
       config.py
@@ -282,7 +345,12 @@ backend/
     test_auth.py
     test_events.py
     test_bookings.py
-    test_admin.py
+    test_poster_upload.py
+    test_seating_models.py
+    test_seat_booking.py
+    test_seat_preview.py
+    test_seat_locks.py
+    test_waitlist.py
   requirements.txt
   alembic.ini
   .env.example

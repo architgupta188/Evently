@@ -57,24 +57,33 @@ Redirect unauthenticated users to login when they attempt a protected route. Aft
 - `TicketPrice`
 - `BookTicketsButton`
 
-### Seat selection, checkout & digital QR ticket
-- `SeatMapContainer` (2D / 3D view toggle, zone legend, selected seat tray)
-- `SeatMap2D` (SVG stage, rows, hover/tap inspection, zoom/pan controls)
-- `SeatMap3D` (Three.js / React Three Fiber interactive 3D venue with orbit & touch support)
+### Seat selection, locks, preview & digital QR ticket
+- `SeatMapContainer` (2D / 3D view toggle, group booking helper, `"View from Seat"` trigger, selected seat tray)
+- `SeatMap2D` (SVG stage, rows, hover/tap inspection, viewing sightline direction beam, lock states, zoom/pan controls)
+- `SeatMap3D` (Three.js / React Three Fiber interactive 3D venue with seat POV camera animation, orbit & touch support)
+- `SeatPreviewModal` / `SeatViewPreview` (Seat metadata, stage distance, angle, approximate 3D stage perspective, `"Select This Seat"`)
+- `SeatLockTimer` (5-minute countdown banner, `"Release Hold"`, expiration alert & auto-clear)
+- `SeatLegend` (Available / Selected by You / Held by Another User / Booked indicators)
 - `TicketQuantitySelector` (fallback for unmapped events)
-- `OrderSummary`
+- `OrderSummary` / `CheckoutSummary`
 - `SimulatedCheckoutNotice`
 - `ConfirmBookingButton`
-- `BookingConfirmation`
-- `DigitalTicket` (QR code + Booking ID + reserved seats breakdown)
+- `BookingConfirmation` / `DigitalTicket` (QR code + Booking ID + reserved seats breakdown)
 - `BookingReference`
 
-### My bookings
+### Waitlist & in-app notifications
+- `WaitlistForm` (`VIP` / `Premium` / `General` / `Any`, qty `1..4`, join status & error handling)
+- `WaitlistStatus` (waiting / notified 15-min countdown / fulfilled / cancelled / expired states)
+- `WaitlistCard` (event info, confirm booking action, cancel/leave waitlist)
+- Header Notification Bell popover (`PublicHeader`) syncing `/api/notifications/me` and `/api/waitlist/me`
+
+### My bookings & waitlist dashboard
 - `BookingList`
 - `BookingCard`
 - `BookingStatus`
 - `CancelBookingButton`
 - `CancelConfirmationDialog`
+- `My Waitlist & Priority Alerts` dashboard section (`WaitlistCard`)
 
 ### Admin
 - `DashboardMetricCard`
@@ -165,6 +174,8 @@ Create one API client in `src/services/api.ts`:
 Suggested service modules:
 - `authService.ts`
 - `eventService.ts`
+- `seatLockService.ts`
+- `waitlistService.ts`
 - `bookingService.ts`
 - `adminService.ts`
 
@@ -172,7 +183,8 @@ Suggested service modules:
 
 - Visitors can browse and search without login.
 - Booking requires login.
-- Disable booking when an event is sold out or has started.
+- Disable booking when an event is sold out or has started (while surfacing the Smart Waitlist UI for sold-out events/sections).
+- Selecting seats acquires a PostgreSQL 5-minute temporary lock and renders a live countdown (`SeatLockTimer`).
 - Validate quantity in the UI for usability, but always validate again on the backend.
 - Show loading, empty, success and error states.
 - Ask for confirmation before cancellation.
@@ -182,15 +194,16 @@ Suggested service modules:
 
 ## 7. Design tokens
 
-Use a restrained palette:
-- Brand orange: `#F97316` (or a consistent accessible orange variant).
-- Warm white background: `#FAFAF9`.
-- Main text: `#171717`.
-- Muted text: `#737373`.
-- Borders: `#E7E5E4`.
-- Admin surfaces: deep charcoal/navy with orange accents.
+Dark Neon palette:
+- Primary neon orange: `#FF6B00`
+- Secondary neon pink: `#EC4899`
+- Accent violet: `#8B5CF6`
+- Midnight background: `#0B0F1A`
+- Surface slate: `#1E293B` / `#111827`
+- Primary text: `#F8FAFC`
+- Typography: `Plus Jakarta Sans` (headings) + `Inter` (body text)
 
-Use consistent spacing, rounded cards, clear typography and visible focus states. Avoid excessive gradients, shadows and motion.
+Use consistent spacing, rounded cards, subtle borders, accessible contrast, and visible focus states. Restrained Framer Motion transitions enhance usability without affecting performance.
 
 ## 8. Suggested frontend folder structure
 
@@ -201,6 +214,8 @@ frontend/
     components/
       common/
       events/
+      seats/
+      waitlist/
       bookings/
       admin/
     layouts/

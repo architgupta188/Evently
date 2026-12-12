@@ -46,13 +46,12 @@ Authorization must be enforced by the backend, not only by hiding frontend contr
 
 ## 4. Design direction
 
-- Visual style: premium, modern and uncluttered.
-- User-facing experience: light theme with white surfaces and orange accents.
-- Admin experience: dark dashboard theme, retaining the white/orange brand accents.
-- Homepage: prominent hero area followed by event cards.
-- Motion: subtle hover states and restrained transitions; avoid distracting animation.
-- Responsive layouts for mobile, tablet and desktop.
-- Accessible labels, keyboard focus states, readable contrast and clear validation messages.
+- Visual style: premium cinematic **Dark Neon** theme across discovery, event details, interactive seating, checkout, and admin views.
+- Color palette: Primary `#FF6B00`, Secondary `#EC4899`, Electric Accent `#8B5CF6`, Midnight Background `#0B0F1A`, Slate Surface `#1E293B` / `#111827`, Crisp Light Text `#F8FAFC`.
+- Typography: `Plus Jakarta Sans` headings paired with `Inter` body copy.
+- Homepage: concert & stand-up hero banner, Featured Spotlight with countdown, curated Live Concerts & Stand-up Comedy sections, search/filters, wishlist saves, and recommendations.
+- Motion: restrained Framer Motion transitions and interactive hover feedback without harming performance.
+- Responsive layouts for mobile, tablet and desktop with accessible labels, keyboard focus states, readable contrast, and honest availability indicators.
 
 ## 5. Functional requirements
 
@@ -106,12 +105,29 @@ Each successful booking stores:
 
 ### 5.4 Interactive 2D/3D Seat Map, Simulated Checkout & Digital QR Ticket
 - Interactive venue seat map with a **2D (SVG)** and **3D (Three.js / React Three Fiber)** view toggle.
-- Displays a stage, clearly organized rows grouped by pricing zone (`VIP`, `Premium`, `General`), and distinct colors for `available`, `selected`, and `booked` seats.
-- Supports hover/focus seat inspection (seat number, section, price), smooth zoom/rotation/selection animations, mobile touch gestures, and live total price calculation.
+- Displays a stage, clearly organized rows grouped by pricing zone (`VIP`, `Premium`, `General`), and distinct colors/labels for `available`, `selected / reserved by you`, `locked by another user`, and `booked` seats.
+- Supports hover/focus seat inspection (seat number, section, price), smooth zoom/rotation/selection animations, mobile touch gestures, group adjacent seat selection, and live total price calculation.
 - Clearly labels checkout as simulated; no real payment is processed.
 - On successful booking (and in My Bookings), displays a digital ticket with Booking ID, seat details, and a scannable QR code.
 
-### 5.5 Admin dashboard
+### 5.5 Seat View Preview ("View from Seat")
+- Allows users inspecting or selecting any seat to open a **View from Seat** modal backed by `GET /api/events/{event_id}/seats/{seat_id}/preview`.
+- Displays seat label, pricing zone, row, seat number, INR price, stage distance estimate, and horizontal viewing angle (`pos_x`, `pos_y`, `pos_z`, `stage_distance`, `view_angle`).
+- Renders an honest approximate 3D stage perspective using the existing Three.js / React Three Fiber engine alongside a 2D SVG sightline ray toward the stage and direct **"Select This Seat"** action.
+
+### 5.6 Temporary Seat Lock (5-Minute Hold)
+- Selecting seats acquires a PostgreSQL-enforced 5-minute reservation (`POST /api/events/{event_id}/seat-locks`, `SEAT_LOCK_SECONDS=300`) stored in `seat_locks` with timezone-aware `expires_at` and partial unique constraint `uq_active_seat_lock`.
+- Shows a live countdown timer (`"Your seats are reserved for MM:SS minutes."`), supports manual hold release (`DELETE /api/seat-locks/{lock_id}`), and blocks other users from locking or booking actively held seats.
+- Expired locks cannot confirm a booking; stale locks are expired both inline on seat/booking reads and by a scheduled background cleanup worker (`30s` interval).
+- Valid checkout atomically converts held locks into booked seats (`status='converted'`) and rolls back cleanly on any failure.
+
+### 5.7 Smart Waitlist & In-App Notifications
+- When an event or seating section (`VIP`, `Premium`, `General`, or `Any`) is sold out, users can join the PostgreSQL-backed FIFO waitlist (`POST /api/events/{event_id}/waitlist`, up to `4` tickets per request).
+- Prevents duplicate active entries per `(user, event, preferred_section)` (`409 Conflict`).
+- When seats open via booking cancellation, seat addition, manual lock release, or scheduled lock/notification expiry, FIFO processing notifies eligible waiting users in strict `created_at ASC` order without overselling available inventory.
+- Notified users receive an in-app `notifications` entry and a configurable **15-minute priority booking window** (`WAITLIST_NOTIFICATION_MINUTES=15`). Notifications never silently auto-create bookings; users must explicitly confirm checkout.
+
+### 5.8 Admin dashboard
 Show these three required metrics:
 - Total events.
 - Total bookings.

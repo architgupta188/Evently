@@ -1,6 +1,6 @@
 # Evently — Automated Test & Verification Report
 
-**Date:** 2026-12-11  
+**Date:** 2026-12-12  
 **Database Engine:** PostgreSQL 17 (`evently_test` isolated from development `evently`)  
 **Backend Suite:** `pytest` (Python 3.12.13, FastAPI, SQLAlchemy 2.1, Alembic 1.20)  
 **Frontend Suite:** `vitest` + React Testing Library (`jsdom`) + `tsc -b && vite build`
@@ -11,14 +11,14 @@
 
 | Layer | Command | Result | Duration | Notes |
 |---|---|---|---|---|
-| Backend integration & unit tests | `cd backend && .venv/bin/pytest` | **42 passed, 0 failed** | 3.23s | Executed against live PostgreSQL 17 `evently_test` with Alembic migration `01956e4fc6b5` applied; `503` health test mocks DB failure and S3 adapter test verifies missing-config `ValueError` |
-| Frontend component & unit tests | `cd frontend && npm run test` | **23 passed, 0 failed** (10 files) | 2.25s | Service/API modules mocked per `FRONTEND_SCHEMA.md`; WebGL 3D view verified with clean headless fallback in jsdom |
-| Frontend production build | `cd frontend && npm run build` | **Passed** | 1.52s | `tsc -b` strict TypeScript check + Vite bundle (Dark Neon UI + Framer Motion + Three.js) |
-| Live Chrome E2E (Pre-redesign functional baseline) | Chrome DevTools E2E on `http://localhost:5173` | **All core + expansion flows passed** | — | Verified category filtering, zone availability, 2D/3D seat selection, QR ticket & mobile layout prior to Dark Neon UI redesign; post-redesign Chrome DevTools run was blocked on `chrome://inspect/#remote-debugging` (`DevToolsActivePort` not active) |
+| Backend integration & unit tests | `cd backend && .venv/bin/pytest` | **51 passed, 0 failed** | 6.14s | Executed against live PostgreSQL 17 `evently_test` at Alembic revision `e620c6a3a971`; includes 5-thread/8-thread/6-thread barrier concurrency tests; `503` health test mocks DB failure and S3 adapter test verifies missing-config `ValueError` |
+| Frontend component & unit tests | `cd frontend && npm run test` | **26 passed, 0 failed** (11 files) | 2.98s | Service/API modules mocked per `FRONTEND_SCHEMA.md`; includes seat-lock timer/expiry/hold tests and Smart Waitlist + Notifications dashboard tests |
+| Frontend production build | `cd frontend && npm run build` | **Passed** | 1.74s | `tsc -b` strict TypeScript check + Vite bundle (Dark Neon UI + Framer Motion + Three.js) |
+| Live Chrome E2E (Pre-redesign functional baseline) | Chrome DevTools E2E on `http://localhost:5173` | **All core + expansion flows passed** | — | Verified category filtering, zone availability, 2D/3D seat selection, QR ticket & mobile layout prior to Dark Neon UI redesign; live API health (`http://127.0.0.1:8000/api/health` -> `connected`) and Vite (`http://localhost:5173` -> `200`) verified on latest code |
 
 ---
 
-## Backend Test Coverage (`42 tests` in `backend/tests/`)
+## Backend Test Coverage (`51 tests` in `backend/tests/`)
 
 ### Health, Configuration & Security (`test_health.py` — 7 tests)
 - `test_settings_loads_expected_defaults`: verifies `.env` settings & multi-origin CORS parsing.
@@ -74,9 +74,24 @@
 - **Multi-threaded seat contention & deadlock prevention** (`test_concurrent_users_cannot_book_same_seat_and_opposite_order_no_deadlock`): verifies 6 simultaneous threads competing for the same seat produce exactly 1 confirmed booking and 5 `409 Conflict` errors, and two concurrent requests reserving `[seatA, seatB]` and `[seatB, seatA]` resolve deterministically without PostgreSQL deadlock.
 - `test_add_seats_on_mapped_event_creates_real_event_seats`: verifies adding seats to a mapped event provisions corresponding `event_seats` rows.
 
+### Seat View Preview (`test_seat_preview.py` — 1 test)
+- `test_seat_preview_returns_metadata_and_handles_invalid_or_cross_event_seats`: verifies `GET /api/events/{event_id}/seats/{seat_id}/preview` returns `stage_distance`, `view_angle`, section, row, seat number, and INR price, handles `null` metadata gracefully, and rejects invalid or cross-event seats (`404`).
+
+### Temporary 5-Minute Seat Locks (`test_seat_locks.py` — 4 tests)
+- `test_user_can_lock_and_release_seats_and_conflicts_with_other_users`: verifies acquiring a lock (`POST /api/events/{id}/seat-locks`), privacy-safe lock availability polling (`/seats/availability`), conflict blocking (`409`) against other users, ownership checks on `DELETE /api/seat-locks/{lock_id}`, and lock release freeing seats.
+- `test_booked_seats_cannot_be_locked_and_expired_locks_cannot_book`: rejects locking booked seats, expires locks past `expires_at`, rejects checkout using expired locks (`409`), and allows subsequent users to lock timed-out seats.
+- `test_concurrent_seat_lock_requests_allow_only_one_holder`: 5-thread `threading.Barrier` test against live PostgreSQL (`uq_active_seat_lock` + `SELECT ... FOR UPDATE`) proving only 1 user acquires a contested seat lock while 4 fail cleanly with `409 Conflict`.
+- `test_lock_replacement_and_failed_booking_rollback_preserves_inventory`: verifies replacing a user's lock selection, atomic conversion on valid checkout (`status='converted'`), and clean rollback if a booking transaction fails.
+
+### Smart Waitlist, FIFO Processing & In-App Notifications (`test_waitlist.py` — 4 tests)
+- `test_waitlist_join_duplicate_rejection_validation_and_cancel`: enforces max 4 tickets per request, duplicate active rejection (`409 Conflict`) for both named sections and `Any`, ownership guards (`403`), and clean re-join after cancellation.
+- `test_sold_out_event_fifo_processing_no_oversell_and_no_auto_booking`: verifies FIFO ordering (`created_at ASC`), cancelled entry skipping, section matching, zero-oversell cap across partial openings, in-app `notifications` creation + mark-read, non-auto-booking guarantee (`GET /api/bookings/me == []`), booking fulfillment (`fulfilled`), and 15-minute expiry promoting the next waiting user.
+- `test_lock_release_and_seat_addition_trigger_waitlist_fifo`: verifies releasing a seat lock or adding event seats automatically triggers FIFO waitlist notifications.
+- `test_scheduled_expiry_cleanup_cycle_releases_expired_lock_and_notifies_waitlist`: verifies `run_expiry_cleanup_cycle` expires overdue seat locks and notifies the next waiting waitlist user.
+
 ---
 
-## Frontend Test Coverage (`23 tests` across 10 files in `frontend/tests/`)
+## Frontend Test Coverage (`26 tests` across 11 files in `frontend/tests/`)
 
 - `tests/App.test.tsx` (1): Renders Evently shell and hero headline.
 - `tests/format.test.ts` (1): INR (`₹`) formatting (`₹999.00`, `₹1,998.50`, `₹0.00`).
@@ -88,6 +103,7 @@
 - `tests/AdminDashboard.test.tsx` (3): Renders admin metrics (`Total Events`, `Total Bookings`, `Available Seats`), adds seats, displays `409` delete conflict errors, creates new events, and uploads event posters via `FormData`.
 - `tests/SeatSelection.test.tsx` (3): Verifies `Live Concerts` and `Stand-up Comedy` category filter pills, 2D SVG seat select/deselect with hover inspector and automatic INR total recalculation, 2D/3D view toggle, seat-level booking payload `{ seatIds }` and QR ticket display, zone availability progress bar on `EventDetailsPage`, and the `My Bookings` Digital Ticket QR modal.
 - `tests/ModernizationFeatures.test.tsx` (3): Verifies Dark Neon separate `Live Concerts` & `Stand-up Comedy` sections, Featured Spotlight banner, curated event posters, Wishlist toggle + filter, smart `For You` recommendations, Event Countdown blocks, Waitlist alert signup + Header Bell notifications popover, `2 Together` Group Booking adjacent seat selection, Stage Sightline Preview, and `Download QR` export.
+- `tests/AdvancedBookingFeatures.test.tsx` (3): Verifies acquiring 5-minute seat locks on click, disabling seats locked by another user, manual lock release (`Release Hold`), passing `lockId` into `bookTickets`, live `SeatLockTimer` countdown expiry alert + selection clear, and authenticated Smart Waitlist joining (`VIP`/`Any`, qty 1–4), Header Bell notification read toggling, and `My Waitlist & Priority Alerts` cancellation cleanly.
 
 ---
 
