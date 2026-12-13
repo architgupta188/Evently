@@ -29,7 +29,6 @@ logger = logging.getLogger(__name__)
 async def _expiry_cleanup_worker(interval_seconds: int = 30) -> None:
     """Periodically expire stale seat locks and waitlist windows in PostgreSQL."""
     while True:
-        await asyncio.sleep(interval_seconds)
         db = SessionLocal()
         try:
             waitlist_service.run_expiry_cleanup_cycle(db)
@@ -38,17 +37,28 @@ async def _expiry_cleanup_worker(interval_seconds: int = 30) -> None:
             db.rollback()
         finally:
             db.close()
+        await asyncio.sleep(max(interval_seconds, 5))
 
 
 def create_app() -> FastAPI:
     settings = Settings()
     docs_enabled = settings.app_env != "production"
 
+    if (
+        settings.app_env == "production"
+        and settings.storage_provider.strip().lower() == "local"
+    ):
+        logger.warning(
+            "STORAGE_PROVIDER=local in production uses ephemeral filesystem storage; configure STORAGE_PROVIDER=s3 for durable poster persistence"
+        )
+
     @asynccontextmanager
     async def lifespan(_app: FastAPI):
         cleanup_task: asyncio.Task[None] | None = None
         if settings.app_env != "test" and not os.getenv("PYTEST_CURRENT_TEST"):
-            cleanup_task = asyncio.create_task(_expiry_cleanup_worker(30))
+            cleanup_task = asyncio.create_task(
+                _expiry_cleanup_worker(settings.expiry_cleanup_interval_seconds)
+            )
         try:
             yield
         finally:
@@ -80,6 +90,7 @@ def create_app() -> FastAPI:
     application.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origins,
+        allow_origin_regex=settings.frontend_origin_regex,
         allow_credentials=True,
         allow_methods=["*"],
         allow_headers=["*"],

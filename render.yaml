@@ -2,10 +2,10 @@ services:
   - type: web
     name: evently-api
     runtime: python
+    plan: free
     rootDir: backend
     buildCommand: pip install -r requirements.txt
-    preDeployCommand: alembic upgrade head
-    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    startCommand: alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port $PORT --workers 1
     healthCheckPath: /api/health
     envVars:
       - key: APP_ENV
@@ -22,6 +22,14 @@ services:
         value: "60"
       - key: FRONTEND_ORIGIN
         sync: false
+      - key: FRONTEND_ORIGIN_REGEX
+        sync: false
+      - key: SEAT_LOCK_SECONDS
+        value: "300"
+      - key: WAITLIST_NOTIFICATION_MINUTES
+        value: "15"
+      - key: EXPIRY_CLEANUP_INTERVAL_SECONDS
+        value: "30"
       - key: STORAGE_PROVIDER
         value: s3
       - key: STORAGE_BUCKET
@@ -31,6 +39,16 @@ services:
       - key: STORAGE_SECRET_KEY
         sync: false
       - key: STORAGE_ENDPOINT
+        sync: false
+      - key: STORAGE_PUBLIC_URL
+        sync: false
+      - key: STORAGE_REGION
+        value: auto
+      - key: ADMIN_NAME
+        value: Evently Admin
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
         sync: false
 
 databases:

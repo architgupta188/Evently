@@ -63,11 +63,15 @@ class S3StorageAdapter:
         access_key: str,
         secret_key: str,
         endpoint: str | None = None,
+        public_url: str | None = None,
+        region: str | None = None,
     ) -> None:
         self.bucket = bucket
         self.access_key = access_key
         self.secret_key = secret_key
         self.endpoint = endpoint
+        self.public_url = public_url
+        self.region = region
 
     def save(self, data: bytes, *, extension: str, content_type: str) -> str:
         import boto3  # type: ignore[import-not-found]
@@ -76,6 +80,7 @@ class S3StorageAdapter:
         client = boto3.client(
             "s3",
             endpoint_url=self.endpoint or None,
+            region_name=self.region or None,
             aws_access_key_id=self.access_key,
             aws_secret_access_key=self.secret_key,
         )
@@ -85,6 +90,8 @@ class S3StorageAdapter:
             Body=data,
             ContentType=content_type,
         )
+        if self.public_url:
+            return f"{self.public_url.rstrip('/')}/{key}"
         if self.endpoint:
             return f"{self.endpoint.rstrip('/')}/{self.bucket}/{key}"
         return f"https://{self.bucket}.s3.amazonaws.com/{key}"
@@ -105,5 +112,7 @@ def get_storage_adapter(settings: Settings | None = None) -> StorageAdapter:
             access_key=cfg.storage_access_key,
             secret_key=cfg.storage_secret_key,
             endpoint=cfg.storage_endpoint,
+            public_url=cfg.storage_public_url,
+            region=cfg.storage_region,
         )
     raise ValueError(f"Unsupported STORAGE_PROVIDER: {cfg.storage_provider}")

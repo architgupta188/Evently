@@ -89,3 +89,59 @@ def test_unhandled_exception_does_not_leak_stack_trace_or_secrets():
     assert res.json() == {"detail": "Internal server error"}
     assert "secret_password_leaked" not in res.text
 
+
+def test_database_url_normalizes_render_postgres_schemes(monkeypatch):
+    monkeypatch.setenv("JWT_SECRET_KEY", "super-secret-value")
+
+    monkeypatch.setenv("DATABASE_URL", "postgres://user:pass@dpg-host/evently")
+    assert (
+        Settings().database_url
+        == "postgresql+psycopg://user:pass@dpg-host/evently"
+    )
+
+    monkeypatch.setenv("DATABASE_URL", "postgresql://user:pass@dpg-host/evently?sslmode=require")
+    assert (
+        Settings().database_url
+        == "postgresql+psycopg://user:pass@dpg-host/evently?sslmode=require"
+    )
+
+
+def test_cors_allows_vercel_origin_and_optional_preview_regex(monkeypatch):
+    from app.main import create_app
+
+    monkeypatch.setenv("FRONTEND_ORIGIN", "https://evently.vercel.app")
+    monkeypatch.setenv("FRONTEND_ORIGIN_REGEX", r"https://evently-.*\.vercel\.app")
+    client = TestClient(create_app())
+
+    prod_preflight = client.options(
+        "/api/health",
+        headers={
+            "Origin": "https://evently.vercel.app",
+            "Access-Control-Request-Method": "GET",
+        },
+    )
+    assert prod_preflight.status_code == 200
+    assert prod_preflight.headers.get("access-control-allow-origin") == "https://evently.vercel.app"
+
+    preview_preflight = client.options(
+        "/api/health",
+        headers={
+            "Origin": "https://evently-pr-42.vercel.app",
+            "Access-Control-Request-Method": "GET",
+        },
+    )
+    assert preview_preflight.status_code == 200
+    assert (
+        preview_preflight.headers.get("access-control-allow-origin")
+        == "https://evently-pr-42.vercel.app"
+    )
+
+    blocked_preflight = client.options(
+        "/api/health",
+        headers={
+            "Origin": "https://evil.example.com",
+            "Access-Control-Request-Method": "GET",
+        },
+    )
+    assert blocked_preflight.headers.get("access-control-allow-origin") is None
+

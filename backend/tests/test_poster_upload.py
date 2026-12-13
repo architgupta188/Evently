@@ -118,3 +118,39 @@ def test_storage_adapter_validates_s3_config():
         assert False, "Expected ValueError for unconfigured S3 storage"
     except ValueError as exc:
         assert "storage_bucket" in str(exc).lower()
+
+
+def test_s3_storage_adapter_uploads_and_prefers_public_url(monkeypatch):
+    import sys
+    from types import SimpleNamespace
+    from unittest.mock import MagicMock
+
+    mock_s3_client = MagicMock()
+    mock_boto3 = SimpleNamespace(client=MagicMock(return_value=mock_s3_client))
+    monkeypatch.setitem(sys.modules, "boto3", mock_boto3)
+
+    adapter = get_storage_adapter(
+        Settings(
+            database_url="postgresql+psycopg://u:p@localhost:5432/db",
+            jwt_secret_key="secret",
+            storage_provider="s3",
+            storage_bucket="evently-posters",
+            storage_access_key="ak",
+            storage_secret_key="sk",
+            storage_endpoint="https://acct.r2.cloudflarestorage.com",
+            storage_public_url="https://pub-demo.r2.dev/",
+            storage_region="auto",
+        )
+    )
+    url = adapter.save(VALID_PNG_BYTES, extension="png", content_type="image/png")
+
+    mock_boto3.client.assert_called_once_with(
+        "s3",
+        endpoint_url="https://acct.r2.cloudflarestorage.com",
+        region_name="auto",
+        aws_access_key_id="ak",
+        aws_secret_access_key="sk",
+    )
+    mock_s3_client.put_object.assert_called_once()
+    assert url.startswith("https://pub-demo.r2.dev/posters/")
+    assert url.endswith(".png")
