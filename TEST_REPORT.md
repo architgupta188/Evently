@@ -1,6 +1,6 @@
 # Evently — Automated Test & Verification Report
 
-**Date:** 2026-12-12  
+**Date:** 2026-12-13  
 **Database Engine:** PostgreSQL 17 (`evently_test` isolated from development `evently`)  
 **Backend Suite:** `pytest` (Python 3.12.13, FastAPI, SQLAlchemy 2.1, Alembic 1.20)  
 **Frontend Suite:** `vitest` + React Testing Library (`jsdom`) + `tsc -b && vite build`
@@ -11,16 +11,17 @@
 
 | Layer | Command | Result | Duration | Notes |
 |---|---|---|---|---|
-| Backend integration & unit tests | `cd backend && .venv/bin/pytest` | **51 passed, 0 failed** | 6.14s | Executed against live PostgreSQL 17 `evently_test` at Alembic revision `e620c6a3a971`; includes 5-thread/8-thread/6-thread barrier concurrency tests; `503` health test mocks DB failure and S3 adapter test verifies missing-config `ValueError` |
-| Frontend component & unit tests | `cd frontend && npm run test` | **26 passed, 0 failed** (11 files) | 2.98s | Service/API modules mocked per `FRONTEND_SCHEMA.md`; includes seat-lock timer/expiry/hold tests and Smart Waitlist + Notifications dashboard tests |
-| Frontend production build | `cd frontend && npm run build` | **Passed** | 1.74s | `tsc -b` strict TypeScript check + Vite bundle (Dark Neon UI + Framer Motion + Three.js) |
-| Live Chrome E2E (Pre-redesign functional baseline) | Chrome DevTools E2E on `http://localhost:5173` | **All core + expansion flows passed** | — | Verified category filtering, zone availability, 2D/3D seat selection, QR ticket & mobile layout prior to Dark Neon UI redesign; live API health (`http://127.0.0.1:8000/api/health` -> `connected`) and Vite (`http://localhost:5173` -> `200`) verified on latest code |
+| Backend integration & unit tests | `cd backend && .venv/bin/pytest` | **54 passed, 0 failed** | 6.61s | Executed against live PostgreSQL 17 `evently_test` at Alembic revision `e620c6a3a971`; includes multi-thread barrier concurrency tests, Render PostgreSQL URL normalization, Vercel CORS preflight regex, and mocked `S3StorageAdapter` public URL verification |
+| Production startup & health probe | `APP_ENV=production` `create_app()` + `TestClient` | **Passed (`200 OK`)** | — | Verified `GET /api/health -> {"status": "ok", "database": "connected"}` and Swagger docs disabled (`GET /docs -> 404`) under `APP_ENV=production` & `STORAGE_PROVIDER=s3` |
+| Frontend component & unit tests | `cd frontend && npm run test` | **26 passed, 0 failed** (11 files) | 2.45s | Service/API modules mocked; covers discovery, auth routing, 2D SVG seat selection, 5-minute lock countdown/release/expiry, Smart Waitlist + Notifications, QR tickets, and admin workflows |
+| Frontend production build | `cd frontend && npm run build` | **Passed** | 1.05s | `tsc -b` strict TypeScript check + Vite production bundle (`dist/index.html 0.98 kB`, CSS `57.28 kB`, JS `617.85 kB`) |
+| Live Browser Screenshots & UI Flow | Chrome E2E on `http://localhost:5173` | **All core & advanced flows verified** | — | Verified Warm Cream & Wine editorial UI, `Live Concerts` & `Stand-up Comedy` discovery, 2D SVG seat map, stage sightline preview, QR tickets, mobile responsiveness, and Admin console (`docs/screenshots/`) |
 
 ---
 
-## Backend Test Coverage (`51 tests` in `backend/tests/`)
+## Backend Test Coverage (`54 tests` in `backend/tests/`)
 
-### Health, Configuration & Security (`test_health.py` — 7 tests)
+### Health, Configuration, Deployment & Security (`test_health.py` — 9 tests)
 - `test_settings_loads_expected_defaults`: verifies `.env` settings & multi-origin CORS parsing.
 - `test_check_database_connection_returns_true_on_select_1`: verifies SQLAlchemy `SELECT 1` probe.
 - `test_check_database_connection_returns_false_on_sqlalchemy_error`: verifies graceful failure handling.
@@ -28,6 +29,8 @@
 - `test_health_returns_503_without_leaking_secrets_when_db_unreachable`: verifies `503` without DB credentials.
 - `test_live_postgresql_connection_and_health_endpoint`: verifies live PostgreSQL 17 `evently_test` connection.
 - `test_unhandled_exception_does_not_leak_stack_trace_or_secrets`: verifies HTTP `500` JSON omits stack traces/secrets.
+- `test_database_url_normalizes_render_postgres_schemes`: verifies `postgres://` and `postgresql://` normalize to `postgresql+psycopg://`.
+- `test_cors_allows_vercel_origin_and_optional_preview_regex`: verifies exact `FRONTEND_ORIGIN` and `FRONTEND_ORIGIN_REGEX` allow Vercel prod/preview origins while blocking untrusted origins.
 
 ### Database Models & Constraints (`test_models.py` — 3 tests)
 - `test_create_user_and_enforce_unique_email_and_role_constraint`: verifies UUID PK, `timestamptz`, unique email, and `role IN ('user', 'admin')`.
@@ -61,11 +64,12 @@
 - **8-thread barrier concurrency test** (`ThreadPoolExecutor` + `threading.Barrier(8)`) against live PostgreSQL `evently_test` (`SELECT ... FOR UPDATE`): 3 succeed, 5 rejected, `available_seats == 0`.
 - **5-thread double-cancellation concurrency test** (`threading.Barrier(5)`): 1 succeeds, 4 fail with `409 Conflict`, seats restored exactly once, audit history contains `['cancelled', 'created']`.
 
-### Poster Upload & Storage Adapter (`test_poster_upload.py` — 4 tests)
+### Poster Upload & Storage Adapter (`test_poster_upload.py` — 5 tests)
 - Admin authorization enforcement (`401`/`403`).
 - Magic-byte signature validation (`400`) and 5 MB max file limit (`413`).
 - Local storage saves file, updates `event.poster_url`, and serves uploaded image via `/uploads/...`.
-- `S3StorageAdapter` validates required S3 environment variables.
+- `S3StorageAdapter` validates required S3 environment variables (`ValueError` when missing).
+- `S3StorageAdapter` uploads via `boto3` client (mocked) with configured endpoint/region and prefers `STORAGE_PUBLIC_URL` for public poster links.
 
 ### Venue Hierarchy, Interactive Seat Selection & Double-Booking Prevention (`test_seating_models.py`, `test_seat_booking.py` — 5 tests)
 - `test_seating_hierarchy_and_active_booking_seat_partial_unique_index`: verifies `venues → seating_sections → seats → event_seats → booking_seats` relational constraints and partial unique index `uq_active_booking_seat` (`WHERE is_active = true`).
@@ -99,18 +103,18 @@
 - `tests/HomePage.test.tsx` (2): Renders upcoming event cards with `₹` pricing and seat counts, triggers `searchEvents` filters, and renders API error states.
 - `tests/EventDetailsPage.test.tsx` (2): Disables booking button for sold-out and started events.
 - `tests/AuthAndRoutes.test.tsx` (3): Redirects unauthenticated checkout visits to `/login` and returns after login; blocks standard users on `/admin`; navigates cleanly to `/` when logging out from `/my-bookings`.
-- `tests/CheckoutAndBookings.test.tsx` (2): Validates quantity bounds before submit, renders simulated checkout notice and confirmed Booking ID, confirms cancellation via dialog, and handles cancel API errors.
+- `tests/CheckoutAndBookings.test.tsx` (2): Validates quantity bounds before submit, renders confirmed Booking ID, confirms cancellation via dialog, and handles cancel API errors.
 - `tests/AdminDashboard.test.tsx` (3): Renders admin metrics (`Total Events`, `Total Bookings`, `Available Seats`), adds seats, displays `409` delete conflict errors, creates new events, and uploads event posters via `FormData`.
-- `tests/SeatSelection.test.tsx` (3): Verifies `Live Concerts` and `Stand-up Comedy` category filter pills, 2D SVG seat select/deselect with hover inspector and automatic INR total recalculation, 2D/3D view toggle, seat-level booking payload `{ seatIds }` and QR ticket display, zone availability progress bar on `EventDetailsPage`, and the `My Bookings` Digital Ticket QR modal.
-- `tests/ModernizationFeatures.test.tsx` (3): Verifies Dark Neon separate `Live Concerts` & `Stand-up Comedy` sections, Featured Spotlight banner, curated event posters, Wishlist toggle + filter, smart `For You` recommendations, Event Countdown blocks, Waitlist alert signup + Header Bell notifications popover, `2 Together` Group Booking adjacent seat selection, Stage Sightline Preview, and `Download QR` export.
+- `tests/SeatSelection.test.tsx` (3): Verifies `Live Concerts` and `Stand-up Comedy` category filter pills, 2D SVG seat select/deselect with hover inspector and automatic INR total recalculation, seat-level booking payload `{ seatIds }` and QR ticket display, zone availability progress bar on `EventDetailsPage`, and the `My Bookings` Digital Ticket QR modal.
+- `tests/ModernizationFeatures.test.tsx` (3): Verifies separate `Live Concerts` & `Stand-up Comedy` sections, Featured Spotlight banner, curated event posters, Wishlist toggle + filter, smart `For You` recommendations, Event Countdown blocks, Smart Waitlist + Header Bell notifications popover, `2 Together` Group Booking adjacent seat selection, Stage Sightline Preview, and `Download QR` export.
 - `tests/AdvancedBookingFeatures.test.tsx` (3): Verifies acquiring 5-minute seat locks on click, disabling seats locked by another user, manual lock release (`Release Hold`), passing `lockId` into `bookTickets`, live `SeatLockTimer` countdown expiry alert + selection clear, and authenticated Smart Waitlist joining (`VIP`/`Any`, qty 1–4), Header Bell notification read toggling, and `My Waitlist & Priority Alerts` cancellation cleanly.
 
 ---
 
-## Live Browser E2E Verification (`2026-12-11`)
+## Live Browser E2E Verification & Screenshots (`2026-12-13`)
 
-1. **Homepage Categories (`1440×900`):** Verified `Live Concerts` & `Stand-up Comedy` filter pills, stand-up poster placeholders (`docs/screenshots/home-desktop.png`), and clean filtering via `/api/events/search`.
-2. **Event Details & Availability Indicator:** Verified `Seats available` progress bar (`82 / 82 seats left`) and zone pricing badges (`VIP ₹1,999.00`, `Premium ₹1,499.00`, `General ₹999.00`) (`docs/screenshots/event-details.png`).
-3. **2D SVG & 3D Three.js Seat Selection:** Hovered seats to inspect label/section/price, selected `VIP-A1` + `GEN-F1` (`₹2,998.00`) in 2D SVG (`docs/screenshots/seat-map-2d.png`), toggled into interactive 3D WebGL scene (`docs/screenshots/seat-map-3d.png`) and tested zoom/reset controls, and verified selection persistence back in 2D.
-4. **Booking Confirmation & QR Digital Ticket:** Confirmed booking (`5bbdf4d2-92be-4ff2-b1b2-78ce608af350`), rendered QR code (`docs/screenshots/booking-confirmation.png`), and verified `My Bookings` QR ticket modal (`docs/screenshots/my-bookings.png`, `docs/screenshots/my-bookings-qr-modal.png`).
-5. **Mobile Seat Selection (`390×844`):** Verified responsive 2D seat map with stage clearance, zoom controls, newly booked seats marked unavailable (`80 / 82 seats left`), and zero console/network errors (`docs/screenshots/seat-map-mobile.png`).
+1. **Homepage Discovery (`1440×900` & `390×844`):** Verified Warm Cream & Wine editorial layout, `Live Concerts` & `Stand-up Comedy` sections with real concert/comedy photography, wishlist filter, and mobile layout (`docs/screenshots/home-desktop.png`, `docs/screenshots/home-mobile.png`).
+2. **Event Details & Availability Indicator:** Verified `Seats available` progress bar, live countdown, and zone pricing badges (`VIP`, `Premium`, `General`) (`docs/screenshots/event-details.png`).
+3. **Interactive 2D SVG Seat Selection & Stage Sightline Preview:** Hovered and selected seats in 2D SVG with live `SeatLockTimer` countdown and interactive stage sightline preview modal (`docs/screenshots/seat-map-2d.png`, `docs/screenshots/seat-view-preview.png`, `docs/screenshots/seat-map-mobile.png`).
+4. **Booking Confirmation, My Bookings & QR Digital Ticket:** Confirmed booking, rendered downloadable QR ticket (`docs/screenshots/booking-confirmation.png`), and verified `My Bookings` waitlist dashboard + QR modal (`docs/screenshots/my-bookings.png`, `docs/screenshots/my-bookings-qr-modal.png`).
+5. **Admin Dashboard:** Verified summary metrics, event management table, and creation controls (`docs/screenshots/admin-dashboard.png`).
